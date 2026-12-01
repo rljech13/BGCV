@@ -8,7 +8,7 @@ import subprocess
 import sys
 from uuid import uuid4
 
-from .project import (Project, STAGES, PATH_OPTIONS, atomic, attach, checkpoint,
+from .project import (Project, STAGES, PATH_OPTIONS, atomic, attach, checkpoint, executable_from,
                       init, now, path_from, record_decision, signature, verify_record)
 from .sequence import sha256
 from .naming import COMMAND_NAMES, STUDY_STEPS
@@ -35,7 +35,9 @@ def options_argv(project, tid, stage):
             values = value if isinstance(value, list) else [value]
             if not values or any(not isinstance(v, (str, int, float)) or type(v) is bool for v in values):
                 raise ValueError('Invalid option value: '+key)
-            if key in PATH_OPTIONS:
+            if key == 'tiberius_python':
+                values = [str(executable_from(project.root,v)) for v in values]
+            elif key in PATH_OPTIONS:
                 values = [str(path_from(project.root, v)) for v in values]
             if key == 'tiberius_model' and (str(value).startswith(('.', '/', '~')) or '/' in str(value)):
                 values = [str(path_from(project.root, value))]
@@ -254,7 +256,7 @@ def queue_spec(project, prepared):
     files = {str(p.relative_to(source)): sha256(p) for package in packages for p in (source/package).rglob('*')
              if p.is_file() and p.suffix in {'.py', '.txt', '.js', '.json'} and '__pycache__' not in p.parts}
     command = list(prepared['argv'])
-    command[0] = str(path_from(project.root, profile['python'])) if profile.get('python') else sys.executable
+    command[0] = str(executable_from(project.root, profile['python'])) if profile.get('python') else sys.executable
     windows = prepared['windows']; ids = [r['locus_id'] for r in windows['regions']]
     spec = dict(panel=prepared['target'], name=project.data['name']+' / '+prepared['target'],
                 job_id=prepared['config_sha256'][:24], loci=len(ids), locus_ids=ids,

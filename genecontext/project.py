@@ -62,6 +62,13 @@ def path_from(base, value):
     return (base/Path(value).expanduser()).resolve()
 
 
+def executable_from(base, value):
+    """Keep a venv executable's invocation path; resolving its symlink loses it."""
+    if not isinstance(value,str) or not value.strip():
+        raise ValueError('Expected a nonempty executable path')
+    return Path(os.path.abspath(base/Path(value).expanduser()))
+
+
 class Project:
     def __init__(self, path):
         path = Path(path).expanduser().resolve()

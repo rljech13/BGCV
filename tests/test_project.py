@@ -215,7 +215,8 @@ class ProjectSafety(unittest.TestCase):
                 self.assertEqual(len(binaries),1);self.assertTrue(binaries[0].endswith('review-windows-arm64.exe'))
                 self.assertIsNone(archive.testzip())
                 saved=json.loads(archive.read('Gene_context_review/review_data.json'))
-                self.assertTrue(saved['portable_available'])
+                self.assertEqual(saved,json.loads((source/'review_data.json').read_text()))
+                self.assertIn('"portable_available":true',archive.read('Gene_context_review/report.html').decode())
             self.assertEqual(hashes(source),before)
 
     def test_shared_queue_reuses_existing_ticket_without_starting_a_dispatcher(self):

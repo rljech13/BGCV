@@ -106,7 +106,7 @@ def write_dataset(root, data):
     path.write_text(json.dumps(data,ensure_ascii=True,separators=(',',':'))+'\n')
 
 
-def write_kit(root,data,bin_dir=None,platforms=None,*,page=None):
+def write_kit(root,data,bin_dir=None,platforms=None,*,page=None,exact_dataset=None,retained_files=None):
     """The tiny app is independent of source scientific trees and environments."""
     data=dict(data,portable_available=True)
     if page is not None:
@@ -115,6 +115,8 @@ def write_kit(root,data,bin_dir=None,platforms=None,*,page=None):
         page,count=re.subn(r'(<script id="interactiveReviewData" type="application/json">).*?(</script>)',lambda m:m[1]+text+m[2],page,count=1,flags=re.S)
         if count!=1:raise ValueError('Expected one embedded review dataset')
     root=Path(root);write_dataset(root,data)
+    if exact_dataset is not None:
+        (root/'review_data.json').write_bytes(exact_dataset)
     binary_root=Path(bin_dir or os.environ.get('GCF_REVIEW_BIN_DIR') or Path(__file__).parent/'vendor/review')
     if not binary_root.is_dir() or not list(binary_root.glob('review-*')):
         raise ValueError('Build the optional local launcher with scripts/build_review.py and set GCF_REVIEW_BIN_DIR; ordinary report generation needs no launcher')
@@ -148,6 +150,13 @@ exec ".review/bin/review-$os-$arch" --root "$PWD"
     files['THIRD_PARTY.txt']=b'The local launcher uses the Go standard library. MAFFT is downloaded separately from its official distribution with a pinned SHA256. MAFFT Unix portable packages are BSD; the Windows all-in-one package is GPL and includes MSYS. Upstream sources and notices: https://mafft.ddbj.nig.ac.jp/alignment/software/ . Package notices are retained in the extracted runtime. The residue palette follows Jalview GeCoS Blossom.\n'
     files['LICENSE-GCF.txt']=(Path(__file__).parent/'vendor/review/LICENSE-GCF.txt').read_bytes()
     files['LICENSE-Go.txt']=(binary_root/'LICENSE-Go.txt').read_bytes()
+    for name, raw in (retained_files or {}).items():
+        if Path(name).is_absolute() or '..' in Path(name).parts or name in files:
+            raise ValueError('Invalid retained review artifact: '+name)
+        files[name]=raw
+    if 'manifest.json' in files:
+        names=['manifest.json','review_data.json','report.html']
+        files['seal.json']=(json.dumps({name:hashlib.sha256(files[name]).hexdigest() for name in names},indent=2)+'\n').encode()
     (root/'LICENSE-Go.txt').write_bytes(files['LICENSE-Go.txt'])
     (root/'REVIEW_RUNTIME.txt').write_bytes(files['README.txt']+b'\n'+files['THIRD_PARTY.txt'])
     checks={n:hashlib.sha256(v).hexdigest() for n,v in files.items()}
@@ -162,6 +171,59 @@ exec ".review/bin/review-$os-$arch" --root "$PWD"
             z.writestr(info,raw)
     return dict(schema=data['schema'],review_id=data['review_id'],sequences=len(data['sequences']),selected=len(data['selected']),
         app_zip_sha256=hashlib.sha256((root/'review_app.zip').read_bytes()).hexdigest(),app_zip_bytes=(root/'review_app.zip').stat().st_size)
+
+
+def saved_review_files(source, data):
+    """Export saved evidence and choices, never arbitrary caches or source trees."""
+    source=Path(source);files={}
+    def read(path):
+        if path.is_symlink() or not path.resolve().is_relative_to(source.resolve()):
+            raise ValueError('Saved review artifact must be a local regular file')
+        return path.read_bytes()
+    def sealed(folder, seal_name):
+        path=folder/seal_name;raw=read(path);seals=json.loads(raw)
+        if not isinstance(seals,dict) or not seals:raise ValueError('Empty saved review seal')
+        for name,digest in seals.items():
+            if Path(name).is_absolute() or '..' in Path(name).parts:
+                raise ValueError('Invalid saved review artifact path')
+            entry=folder/name;content=read(entry)
+            if hashlib.sha256(content).hexdigest()!=digest:
+                raise ValueError('Saved review checksum failed: '+name)
+            files[str(entry.relative_to(source))]=content
+        files[str(path.relative_to(source))]=raw
+    state=source/'.review/session-state.json'
+    if state.exists():
+        raw=read(state);saved=json.loads(raw)
+        if saved.get('schema')!='gcf_portable_session_v2' or saved.get('dataset_sha256')!=hashlib.sha256(read(source/'review_data.json')).hexdigest():
+            raise ValueError('Saved session belongs to another dataset')
+        files['.review/session-state.json']=raw
+    results=source/'review_results'
+    if results.exists():
+        import re
+        for folder in sorted(results.iterdir()):
+            if not re.fullmatch('[a-f0-9]{20,64}',folder.name):
+                raise ValueError('Unfinished or unknown saved review result; finish calculation before exporting')
+            result=json.loads(read(folder/'result.json'))
+            if result.get('id')!=folder.name or result.get('review_id')!=data['review_id']:
+                raise ValueError('Saved result belongs to another review')
+            sealed(folder,'checksums.json')
+    snapshots=source/'stage4-results'
+    if snapshots.exists():
+        import re
+        for folder in sorted(snapshots.iterdir()):
+            if not re.fullmatch('[a-f0-9]{64}',folder.name):
+                raise ValueError('Unfinished evidence report; finish calculation before exporting')
+            raw=read(folder/'Stage4-input.json');envelope=json.loads(raw)
+            if hashlib.sha256(envelope['payload'].encode()).hexdigest()!=envelope.get('sha256'):
+                raise ValueError('Saved evidence-report input checksum failed')
+            handoff=json.loads(envelope['payload'])
+            if handoff.get('alignment_review_id')!=data['review_id']:
+                raise ValueError('Saved evidence report belongs to another review')
+            files[str((folder/'Stage4-input.json').relative_to(source))]=raw
+            sealed(folder/'dossier','seal.json')
+    if data.get('workflow')=='gcf_alignment_first_v1':
+        files['manifest.json']=read(source/'manifest.json')
+    return files
 
 
 def package_review(args):
@@ -196,5 +258,8 @@ def package_review(args):
         arch={'arm64':'arm64','aarch64':'arm64','x86_64':'amd64','AMD64':'amd64'}.get(platform.machine())
         if not osname or not arch:raise ValueError('Choose a supported viewer platform explicitly')
         chosen=osname+'-'+arch
+    retained=saved_review_files(source,data)
     root=new_output(target)
-    return write_kit(root,data,platforms=None if chosen=='all' else {chosen},page=page)
+    return write_kit(root,data,platforms=None if chosen=='all' else {chosen},page=page,
+                     exact_dataset=(source/'review_data.json').read_bytes(),
+                     retained_files=retained)

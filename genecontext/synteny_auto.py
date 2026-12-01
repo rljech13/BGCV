@@ -585,7 +585,10 @@ def runtime_options(review_app):
     allowed={'genomes','synteny_cache','synteny_frame','synteny_species_tree','synteny_offline','synteny_mode','score_references'}
     if value.get('schema')!='gcf_synteny_runtime_v1' or set(value['options'])-allowed:
         raise ValueError('Unexpected synteny runtime configuration')
-    return value['options']
+    options=dict(value['options'])
+    for key in ['genomes','synteny_cache','synteny_frame','synteny_species_tree','score_references']:
+        if options.get(key):options[key]=str((root/Path(options[key]).expanduser()).resolve())
+    return options
 
 
 def runtime_identity(review_app):

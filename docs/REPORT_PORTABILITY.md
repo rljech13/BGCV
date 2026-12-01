@@ -31,6 +31,15 @@ build with `--platform all` and package with `--platform all` to include the
 six configured OS/CPU launchers. Move the entire extracted folder, not only
 its HTML. On a different OS/CPU, include that destination's launcher.
 
+Exporting an existing session preserves the exact dataset bytes, saved choices,
+checksum-verified alignment/tree results and sealed linked evidence reports.
+Opening the exported package restores those results without recalculation.
+Finish active calculations before exporting. Genome files, scientific caches
+and machine-specific runtime configuration are external inputs; the review ZIP
+does not copy them. To calculate a new full score after a move, configure the
+matching datasets, fixed species frame and scoring references on the new machine.
+Paths in a checksum-bound `synteny.runtime.json` may be relative to the app folder.
+
 To rebuild a wheel from this checkout, run `python scripts/build_wheel.py
 --out DIST` with uv available. Add `--runtime RUNTIME` to bundle the checked
 launchers. The command pins the build backend and uses the Git revision's

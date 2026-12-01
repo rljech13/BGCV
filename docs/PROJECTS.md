@@ -99,6 +99,10 @@ explicit local computation, or configure `queue` with the existing deployment's
 the reviewed package. The tool creates no competing dispatcher. Live server
 jobs and their pinned source stay untouched.
 
+The configured queue Python is invoked through its original environment path.
+Do not replace a venv's `bin/python` with its resolved system-interpreter target;
+that bypasses the environment's installed dependencies.
+
 The study runner currently targets Linux/macOS; Windows users can run analysis
 under WSL. Optional portable review launchers also support Windows. External
 search/prediction tools and appropriate organism models are separate dependencies.
