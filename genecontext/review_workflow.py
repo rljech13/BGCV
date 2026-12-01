@@ -59,14 +59,14 @@ def serve(args):
     page = editor_page((app / "report.html").read_text(encoding="utf-8"))
     helper = helper_path(app)
     capabilities = subprocess.run([str(helper), "-help"], capture_output=True, text=True, timeout=10)
-    if "-stage4-python" not in capabilities.stderr + capabilities.stdout:
+    if "-report-python" not in capabilities.stderr + capabilities.stdout:
         raise ValueError("Update the portable review runtime to use linked Stage 3; the saved app can be reused")
     with tempfile.TemporaryDirectory(prefix="gcf-workflow-page-") as scratch:
         path = Path(scratch) / "report.html"
         path.write_text(page, encoding="utf-8")
-        command = [str(helper), "-root", str(app), "-editor-page", str(path), "-stage4-python", sys.executable]
+        command = [str(helper), "-root", str(app), "-editor-page", str(path), "-report-python", sys.executable]
         if args.structures:
-            command.extend(["-stage4-structures", str(Path(args.structures).resolve(strict=True))])
+            command.extend(["-report-structures", str(Path(args.structures).resolve(strict=True))])
         if args.no_browser:
             command.append("-no-browser")
         return subprocess.call(command)

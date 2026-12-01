@@ -417,7 +417,8 @@ def extract_genome(gid, own, entry, prediction_intervals, lmap, source_genomes, 
             requests[c['region_id']]=(c['contig'],c['window_start'],c['window_end'])
     gene_names={};annotation=[];staged=[];staged_features=[]
     if entry.get('gff3'):
-        genes,parsed,_=parse_annotation(entry['gff3']);gene_names={g:rec['name'] for g,rec in genes.items()}
+        from .early_synteny import parse_dataset_annotation
+        genes,parsed,_=parse_dataset_annotation(entry);gene_names={g:rec['name'] for g,rec in genes.items()}
         for r in own:
             for item in parsed.values():
                 m=item['model']
@@ -429,7 +430,15 @@ def extract_genome(gid, own, entry, prediction_intervals, lmap, source_genomes, 
         expected=source_genomes[gid].get('annotation_inputs',{}).get('gff3',{}).get('sha256')
         if expected and expected!=receipt['annotation_sha256']:raise ValueError('Annotation differs from stage 1 dataset; use its matching release')
         from .annotation_context import read_features
-        staged_features=read_features(entry['gff3'],own)
+        from .assembly_input import assembly_report, canonical_contigs
+        report = assembly_report(entry)
+        expected_report = source_genomes[gid].get('annotation_inputs',{}).get('assembly_report',{}).get('sha256')
+        if expected_report and (report is None or sha256(report) != expected_report):
+            raise ValueError('Assembly sequence aliases differ from stage 1 dataset')
+        if report is not None:
+            receipt['assembly_report_sha256'] = sha256(report)
+        aliases, _ = canonical_contigs(report)
+        staged_features=read_features(entry['gff3'],own,contig_aliases=aliases)
         del genes,parsed
     pieces,lengths=extract_intervals(fasta,requests)
     if (fasta.stat().st_size,fasta.stat().st_mtime_ns)!=(before.st_size,before.st_mtime_ns):raise ValueError('FASTA changed during extraction')

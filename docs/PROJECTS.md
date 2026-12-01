@@ -25,6 +25,15 @@ names with underscores; unknown options fail validation. Input/output and
 handoff paths are owned by the project, never arbitrary option overrides.
 Global options can be overridden within a target's `options` object.
 
+For annotations using chromosome names different from NCBI genomic FASTA
+accessions, supply the matching official `assembly_report` in the genome TSV.
+Discovery, model extraction and context review use its exact sequence-name,
+GenBank, RefSeq and UCSC equivalences. The parsed annotation uses RefSeq
+accessions when present, otherwise GenBank accessions; the genomic FASTA must
+use that accession namespace. Original GFF/GTF files stay unchanged. Conflicting
+aliases and coordinates outside the declared sequence length are rejected.
+The report hash is retained with the annotation inputs and cache identity.
+
 ## Commands
 
 | Command | Effect |

@@ -9,7 +9,7 @@ from .sequence import sha256
 from .early_synteny import attributes, datasets
 
 
-def read_features(path, regions):
+def read_features(path, regions, *, contig_aliases=None):
     by_contig=defaultdict(list)
     for r in regions:by_contig[r['contig']].append(r)
     features=[]
@@ -19,6 +19,7 @@ def read_features(path, regions):
             if line.startswith('#') or not line.strip():continue
             f=line.rstrip('\n').split('\t')
             if len(f)!=9:raise ValueError('Invalid GFF3 context row')
+            f[0] = (contig_aliases or {}).get(f[0], f[0])
             if f[0] not in by_contig or not (f[2]=='gene' or f[2]=='pseudogene' or f[2].endswith('_gene')):continue
             a,b=int(f[3])-1,int(f[4]);attrs=attributes(f[8]);gid=attrs.get('ID')
             if not gid or not 0<=a<b:raise ValueError('Invalid annotated gene identity/coordinates')
@@ -46,7 +47,9 @@ def collect(data, manifest):
         path=Path(entry['gff3']);before=path.stat();actual=sha256(path)
         if actual!=expected:raise ValueError('Annotation context differs from the original annotation: '+gid)
         own=[r for r in data['regions'] if r['genome_id']==gid]
-        found=read_features(path,own)
+        from .assembly_input import assembly_report, canonical_contigs
+        aliases, _ = canonical_contigs(assembly_report(entry))
+        found=read_features(path,own,contig_aliases=aliases)
         if (path.stat().st_size,path.stat().st_mtime_ns)!=(before.st_size,before.st_mtime_ns):
             raise ValueError('Annotation changed during context extraction: '+gid)
         features.extend(found);sources.append(dict(genome_id=gid,status='completed',gff3=str(path),sha256=actual,observations=len(found)))

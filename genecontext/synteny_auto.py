@@ -13,7 +13,7 @@ import shutil
 import tempfile
 
 from .early_synteny import (datasets, parse_annotation, fasta_records, cache_lock,
-                            verified_cache, seal_cache, build_catalog, iter_products, AA)
+                            verified_cache, seal_cache, build_catalog, iter_products, AA, parse_dataset_annotation)
 from .protein_loci import resolve_protein_loci
 from .sequence import read_fasta, write_fasta, sha256
 from .tools import Runner
@@ -74,7 +74,7 @@ def dump(path,value):
 
 def preparation_dependencies():
     return {name:sha256(Path(__file__).with_name(name))for name in
-            ['synteny_auto.py','early_synteny.py','protein_loci.py','annotation_input.py','stage2_quality.py']}
+            ['synteny_auto.py','early_synteny.py','protein_loci.py','annotation_input.py','assembly_input.py','stage2_quality.py']}
 
 
 def cached(cache,category,identity,build):
@@ -124,7 +124,7 @@ def load_genome(row,cache,runner):
         if (proof.get('genome_id')!=row['genome_id']or proof.get('snapshot_sha256')!=initial['gff3']
                 or not proof.get('source_sha256')or proof.get('source_sha256')!=proof.get('expected_sha256')):
             raise ValueError('Annotation provenance does not match the selected dataset')
-    genes,models,_=parse_annotation(row['gff3'])
+    genes,models,_=parse_dataset_annotation(row)
     aliases_by_contig,lengths=contig_aliases(report,genes)
     gtf=annotation_input.is_gtf(row['gff3'])
     if row.get('protein'):

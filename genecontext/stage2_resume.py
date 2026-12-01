@@ -43,7 +43,7 @@ def prepare(args, plan, by_genome, protein_db, versions, predictor):
     inputs = {}; snapshots = {}
     for gid in selected:
         inputs[gid] = {}; snapshots[gid] = {}
-        for field in ['fasta', 'gff3']:
+        for field in ['fasta', 'gff3', 'assembly_report']:
             if by_genome[gid].get(field):
                 path = by_genome[gid][field]; before = fingerprint(path)
                 inputs[gid][field] = sha256(path)

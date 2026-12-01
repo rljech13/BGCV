@@ -10,7 +10,10 @@ resource policy. This applies across genes and chats.
 
 A prepared spec contains `panel`, `name`, `job_id`, `loci`, `locus_ids`,
 `source_review_id`, optional `group_id`, `source`, `source_files` (SHA-256), and
-`command` (an argument array beginning with Python, `-m genecontext stage2`).
+`command` (an argument array beginning with Python, `-m bgcv prepare-models`).
+An older deployed enqueue frontend must accept that current command before a
+new job is submitted. Preserve its existing queue, dispatcher, pinned jobs and
+resource policy; do not restore obsolete public commands or start another pool.
 The command includes the verified input draft, matching genomes, model and
 protein catalogues, reviewed full-window budget, output directory and at most
 32 threads. The queue derives input fingerprints, preserves FIFO order, and

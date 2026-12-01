@@ -90,7 +90,7 @@ def attributes(raw):
             for k, v in [item.split('=', 1)]}
 
 
-def parse_annotation(path):
+def parse_annotation(path, *, contig_aliases=None):
     genes, meta, models, protein_ids, regions = {}, {}, {}, defaultdict(set), {}
     from .stage2_quality import annotation_flags
     gtf = annotation_input.is_gtf(path)
@@ -101,6 +101,7 @@ def parse_annotation(path):
                 break
             if line.startswith('##sequence-region '):
                 _, contig, begin, end = line.split()
+                contig = (contig_aliases or {}).get(contig, contig)
                 regions[contig] = (int(begin)-1, int(end))
             if line.startswith('#') or not line.strip():
                 continue
@@ -108,6 +109,7 @@ def parse_annotation(path):
             if len(fields) != 9:
                 raise ValueError(f'Invalid GFF3 row {number}')
             contig, _, kind, start, end, _, strand, phase, raw = fields
+            contig = (contig_aliases or {}).get(contig, contig)
             start, end = int(start)-1, int(end)
             if not 0 <= start < end:
                 raise ValueError('Invalid GFF3 coordinates')
@@ -179,6 +181,20 @@ def parse_annotation(path):
     for gene in genes.values():
         gene['coding'] = bool(gene['models'])
     return genes, retained, regions
+
+
+def parse_dataset_annotation(row):
+    from .assembly_input import assembly_report, canonical_contigs
+    aliases, lengths = canonical_contigs(assembly_report(row))
+    genes, models, regions = parse_annotation(row['gff3'], contig_aliases=aliases)
+    for contig, length in lengths.items():
+        if contig in regions and regions[contig][1] > length:
+            raise ValueError('Annotation sequence region exceeds the assembly sequence length')
+        regions.setdefault(contig, (0, length))
+    for gene in genes.values():
+        if gene['contig'] in lengths and gene['end'] > lengths[gene['contig']]:
+            raise ValueError('Annotation exceeds the assembly sequence length')
+    return genes, models, regions
 
 
 def fasta_records(path):
@@ -296,8 +312,14 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
     if use_genome and (fasta is None or not fasta.is_file()):
         raise ValueError('Need supplied protein/CDS FASTA or a genomic FASTA to derive products')
     input_paths=[gff]+([fasta] if use_genome else [])+[Path(row[k]) for k in ['protein','cds','annotation_provenance'] if row.get(k)]
+    from . import assembly_input
+    report = assembly_input.assembly_report(row)
+    if report is not None:
+        input_paths.append(report)
     initial_stats={str(p):(p.stat().st_size,p.stat().st_mtime_ns) for p in input_paths}
     inputs = {'gff3': dict(path=str(gff), sha256=sha256(gff))}
+    if report is not None:
+        inputs['assembly_report'] = dict(path=str(report), sha256=sha256(report))
     if use_genome:
         inputs['fasta']=dict(path=str(fasta),sha256=known_fasta_digest or sha256(fasta))
     if row.get('protein'):
@@ -315,6 +337,7 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
         inputs['gff3']['derivation']=provenance
     gtf = annotation_input.is_gtf(gff)
     identity = dict(schema=SCHEMA, implementation_sha256=sha256(Path(__file__)),
+                    assembly_parser_sha256=sha256(Path(assembly_input.__file__)),
                     protein_loci_sha256=sha256(Path(protein_loci.__file__)),
                     inputs={k:v['sha256'] for k,v in inputs.items()})
     if gtf:
@@ -324,7 +347,7 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
         reused = verified_cache(destination, identity)
         if not reused:
             tmp = Path(tempfile.mkdtemp(prefix=key+'.building-', dir=destination.parent))
-            genes, models, regions = parse_annotation(gff)
+            genes, models, regions = parse_dataset_annotation(row)
             unavailable_products=[]
             aliases = defaultdict(set); sequences = defaultdict(list)
             for mid, item in models.items():

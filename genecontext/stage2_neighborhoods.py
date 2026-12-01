@@ -2,7 +2,7 @@
 from collections import defaultdict
 from pathlib import Path
 
-from .early_synteny import GeneIndex, datasets, parse_annotation
+from .early_synteny import GeneIndex, datasets, parse_dataset_annotation
 from .sequence import sha256
 
 
@@ -38,7 +38,7 @@ def annotation_neighborhoods(data, regions, manifest, requested=10, minimum=5):
         expected = genomes[gid].get('annotation_inputs', {}).get('gff3', {}).get('sha256')
         if expected and digest != expected:
             raise ValueError('Annotation differs from stage 1 dataset: ' + gid)
-        genes, models, _ = parse_annotation(path)
+        genes, models, _ = parse_dataset_annotation(entry)
         del models
         index = GeneIndex(dict(genes=list(genes.values())))
         for r in own:
