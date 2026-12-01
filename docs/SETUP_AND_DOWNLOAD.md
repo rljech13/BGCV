@@ -19,6 +19,28 @@ Create the environment from the repository root so `pip: -e .` resolves correctl
 
 With existing tools, use Python >=3.10 and install the package with `python -m pip install -e .`. Alternatively, run `python -m bgcv` from this checkout. External tools must be on PATH. Linux/macOS are supported where tool builds are available; use Linux under WSL on Windows. Miniprot needs x86_64 or ARM hardware. See [validation](VALIDATION.md) for tested environments.
 
+### All four conservation components
+
+The base environment supplies sequence and synteny dependencies. For a report
+with imported AlphaFold Server mmCIF files and whole-chain structural
+comparisons, also install:
+
+```bash
+python -m pip install '.[structures]'
+conda install -c conda-forge -c bioconda usalign
+```
+
+US-align must be on PATH, or supplied with `report --usalign /path/to/USalign`.
+An existing exact-sequence structure catalogue is still required; installing
+these dependencies does not predict structures. A missing structural comparison
+retains its unavailable status and 25-point budget. See
+[the four-component score](CONSERVATION_SCORE.md).
+
+For a pinned US-align source build, use the official
+[repository](https://github.com/pylelab/USalign), record its commit and binary
+hash, and compile with C++11 or later. For example, on macOS with Apple clang:
+`make 'CFLAGS=-O3 -ffast-math -std=c++11' USalign`.
+
 ## Predictor and naming caches
 
 The default predictor cache is `~/.cache/gene-context/tiberius`: `runtime/` contains Python packages; `models/vertebrates/` and `models/mammalia/` contain verified weights and archives. Both model archives total 66,174,115 bytes; extracted model files total 71,436,162 bytes. Allow about 2 GB on macOS or 3 GB on Linux for the runtime and models, excluding genomes/results. These two models are shared across species. Setup writes `setup.log` and a runtime receipt, and checks the model archives and extracted files against pinned hashes.
@@ -53,7 +75,7 @@ chicken	data/chicken/genome.fna.gz	data/chicken/genomic.gff.gz	vertebrates
 human	data/human/genome.fna.gz		mammalia
 ```
 
-Use unique genome IDs. Paths are relative to this TSV, or absolute. Empty `gff3` means no annotation. The GFF3 must match the exact assembly and FASTA contig IDs. A `.fai` index does not replace its FASTA. A chromosome or locus excerpt is processed as the supplied sequence, not as a whole genome.
+Use unique genome IDs. Paths are relative to this TSV, or absolute. Empty `gff3` means no annotation. The GFF3 must match the exact assembly. If its contig names differ from the FASTA, supply the matching NCBI assembly report in an `assembly_report` column: BGCV reconciles chromosome names and sequence accessions using that report, rejecting conflicting mappings. A `.fai` index does not replace its FASTA. A chromosome or locus excerpt is processed as the supplied sequence, not as a whole genome.
 
 `tiberius_model` selects shared model weights, not a species-specific download. Omitted values use `vertebrates`; choose `mammalia` for mammals. You can instead pass `--prediction-models models.tsv` (`genome_id`, `model`). For custom unmasked Tiberius models, use a directory path relative to the TSV. Every selected window is predicted from DNA before its proteins are identified.
 
