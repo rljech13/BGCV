@@ -255,7 +255,7 @@ class AutomaticContractTests(unittest.TestCase):
             root=Path(td);fixture(root);review=root/'review';review.mkdir()
             path=review/'synteny.runtime.json';path.write_text(json.dumps(dict(schema='gcf_synteny_runtime_v1',options=dict(genomes=str(root/'genomes.tsv')))))
             (review/'seal.json').write_text(json.dumps({path.name:sha256(path)}))
-            self.assertEqual(runtime_options(review)['genomes'],str(root/'genomes.tsv'))
+            self.assertEqual(Path(runtime_options(review)['genomes']).resolve(),(root/'genomes.tsv').resolve())
             before=runtime_identity(review);(root/'a.faa').write_text('>changed\nMA\n')
             self.assertNotEqual(before,runtime_identity(review))
             path.write_text('{}')
