@@ -1,4 +1,8 @@
-# Gene Context Finder
+> Compatibility guide for an older engine/checkpoint route. Current BGCV uses
+> three public stages and the commands in [COMMANDS.md](COMMANDS.md). Numeric
+> keys in saved artifacts retain their original meaning.
+
+# Batch Gene Conservation Visualizer
 
 Find candidate genes and their surroundings in a set of genomes using DNA or protein sequences.
 
@@ -32,8 +36,8 @@ git clone https://github.com/rljech13/gene-context-finder.git
 cd gene-context-finder
 conda env create -f environment.yml
 conda activate gene-context
-gene-context setup-predictor --with-reference
-gene-context doctor
+bgcv setup-predictor --with-reference
+bgcv doctor
 ```
 
 Setup creates an isolated CPU runtime and downloads both shared models (66.2 MB compressed in total), plus Swiss-Prot for protein identification. No GPU is required. Allow about 2 GB on macOS or 3 GB on Linux for the predictor installation, in addition to genomes and results. See [setup](SETUP_AND_DOWNLOAD.md) for cache locations and offline use.
@@ -59,14 +63,14 @@ Add one row per assembly. Paths are relative to `genomes.tsv`, or absolute. Leav
 A chicken Pou5f3 [protein query](../examples/queries/chicken_Pou5f3.protein.faa) is included, with [CDS and provenance](../examples/queries/README.md). Put your query proteins in `targets.faa`.
 
 ```bash
-gene-context search --query targets.faa --query-type protein \
+bgcv search-loci --query targets.faa --query-type protein \
   --genomes genomes.tsv --out results/01_search --threads 8
 ```
 
 **Stop 1:** open `results/01_search/review/report.html`. Fill `loci.decisions.tsv`: inspect one or several candidate loci, exclude a pair, or leave it explicitly unresolved. Rankings remain suggestions.
 
 ```bash
-gene-context contexts --review results/01_search/review \
+bgcv prepare-contexts --review results/01_search/review \
   --decisions results/01_search/review/loci.decisions.tsv \
   --out results/02_contexts --threads 8
 ```
@@ -76,7 +80,7 @@ This extracts the selected windows and predicts their genes with Tiberius on CPU
 For additional evidence before choosing, `check-targets` compares the saved proteins against a small local reference panel including close paralogs. It reports coverage of both proteins and competing matches without downloading data or changing decisions. See the [reference check](TARGET_REFERENCE_CHECK.md).
 
 ```bash
-gene-context compare-reviewed --review results/02_contexts \
+bgcv compare-contexts-reviewed --review results/02_contexts \
   --models results/02_contexts/models.decisions.tsv \
   --neighbors results/02_contexts/neighbors.decisions.tsv \
   --out results/03_comparison --threads 8
@@ -84,7 +88,7 @@ gene-context compare-reviewed --review results/02_contexts \
 
 The final command reuses the saved predictions. It compares only explicitly kept targets/neighbours and writes `results/03_comparison/report.html`: context maps, synteny, local genomic DNA blocks, protein alignments and codon-guided CDS alignments. Changing the chosen model changes the actual sequences used downstream.
 
-Use `--query-type cds` for spliced coding DNA, or `--query-type dna` for genomic/noncoding regions. Use `--window` on `contexts` to change the default 50 kb flanks. After setup, `--offline` on `contexts` requires cached predictor/reference files. Paths and caches are explained in the [stage-by-stage instructions](STAGED_WORKFLOW.md).
+Use `--query-type cds` for spliced coding DNA, or `--query-type dna` for genomic/noncoding regions. Use `--window` on `prepare-contexts` to change the default 50 kb flanks. After setup, `--offline` on `prepare-contexts` requires cached predictor/reference files. Paths and caches are explained in the [stage-by-stage instructions](STAGED_WORKFLOW.md).
 
 ## 3. Outputs to inspect
 
@@ -105,13 +109,13 @@ Each stage needs a new/empty output directory. Evidence is sealed; edit the deci
 ## Reuse existing work
 
 ```bash
-gene-context review-search --results previous/search --out results/01_review
-gene-context review-contexts --results previous/comparison --out results/02_review
+bgcv import-loci --results previous/search --out results/01_review
+bgcv import-contexts --results previous/comparison --out results/02_review
 ```
 
 These generate review checkpoints without repeating search or prediction. Imported automatic selections remain unapproved. See [reuse and decision formats](STAGED_WORKFLOW.md).
 
-The existing `analyze` and `compare` commands still provide uninterrupted diagnostic runs and bypass manual review stops. `run` and `align` remain available for extraction/ordinary multiple alignments. See [automatic comparison](COMPARATIVE_ANALYSIS.md).
+The existing `diagnose` and `compare-contexts` commands still provide uninterrupted diagnostic runs and bypass manual review stops. `quick-run` and `realign` remain available for extraction/ordinary multiple alignments. See [automatic comparison](COMPARATIVE_ANALYSIS.md).
 
 **Validation:** the [18-assembly NANOG/POU5 audit](VERTEBRATES18_VALIDATION.md) exposed other-family selections, copy ambiguity and incomplete models. This is why explicit review precedes comparative interpretation. The staged workflow adds review gates; automatic family/copy classification remains future work.
 

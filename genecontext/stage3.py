@@ -251,7 +251,7 @@ def run(args):
     # status distinguishes an unrequested analysis from measured zero matches.
     dna,blocks,categories=compare_dna(args,root,selected if genomic_context else [],windows,runner,errors)
     genomic_status=dict(status=('completed_with_errors' if errors else 'completed') if genomic_context else 'not_requested',
-        requested=genomic_context,reason='' if genomic_context else 'Stage 3 prepares selected protein/CDS sequences and alignments for Stage 4; genomic windows are optional.')
+        requested=genomic_context,reason='' if genomic_context else 'Stage 2 prepares selected protein/CDS sequences and alignments for Stage 3; genomic windows are optional.')
     timings['genomic_alignment_seconds']=time.perf_counter()-step;step=time.perf_counter()
     context=reviewed_neighbors(data,state,selected);synteny=synteny_pairs(selected,context)
     write_tsv(root/'reviewed_neighbors.tsv',context,['locus_id','genome_id','model_id','physical_id','name','contig','start','end','strand','evidence','homology_group','correspondence_status'])
@@ -277,7 +277,7 @@ def run(args):
     timings['report_seconds']=time.perf_counter()-step;manifest['elapsed_seconds']=time.perf_counter()-started;manifest['resources']=resource_usage()
     dump(root/'manifest.json',manifest)
     dump(root/'seal.json',{str(p.relative_to(root)):sha256(p) for p in root.rglob('*') if p.is_file() and p.name!='seal.json'})
-    print('Stage 3 report: '+str(root/'report.html'))
+    print('Stage 2 report: '+str(root/'report.html'))
     return 1 if errors else 0
 
 

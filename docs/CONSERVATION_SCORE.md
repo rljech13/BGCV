@@ -1,7 +1,6 @@
 # Manuscript conservation score: B + A + S + D
 
-The final evidence report (manuscript Stage 3; legacy CLI `stage4` or alias
-`evidence-report`) uses the exact retained models. Each of four components has a
+The final evidence report (manuscript Stage 3; command `bgcv report`) uses the exact retained models. Each of four components has a
 fixed budget of 25. Trees are a qualitative review result and add no points.
 This implements the current working manuscript, not a calibrated probability
 of orthology or conserved function. New normalization/calibration proposals are
@@ -25,8 +24,8 @@ does not choose the reference producing the highest score. Fix it in an input:
 IDs are the `group` and reference `id` in the saved `review_data.json`; saved
 query IDs/accession aliases can also identify a unique supplied target protein.
 Paralog/outgroup-only references are not scoring targets. Use
-`--score-references references.json` with `evidence-report`, or set
-`options.stage4.score_references` in a study's `project.json`. Paths in project
+`--score-references references.json` with `bgcv report`, or set
+`options.report.score_references` in a study's `project.json`. Paths in project
 configuration are relative to the project. New native review workspaces carry
 this configuration in their checksum-bound local runtime. Changing its contents
 invalidates reuse of the former result. No species/gene-specific reference is

@@ -72,7 +72,7 @@ class NativeReviewApply(unittest.TestCase):
         self.stage3 = self.root / 'stage3'; self.stage3.mkdir(); four_taxa_source(self.stage3)
         self.reference = self.root / 'species.nwk'; self.reference.write_text('((A,B),(C,D));')
         self.native = self.root / 'native'
-        args = parser().parse_args(['stage4', '--results', str(self.stage3), '--out', str(self.native), '--species-tree', str(self.reference)])
+        args = parser().parse_args(['report', '--results', str(self.stage3), '--out', str(self.native), '--species-tree', str(self.reference)])
         with patch('genecontext.stage4.build_tree', side_effect=synthetic_tree), redirect_stdout(StringIO()): run(args)
         self.native_hashes = self.sealed_hashes(self.native)
         self.stage3_hashes = self.sealed_hashes(self.stage3)

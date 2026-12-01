@@ -66,7 +66,7 @@ class NanogRegression(unittest.TestCase):
 
     def run_search(self,label,manifest,extra=()):
         out=self.root/label
-        result=subprocess.run([sys.executable,'-m','genecontext','run','--query',str(self.query),'--query-type','protein',
+        result=subprocess.run([sys.executable,'-m','bgcv','quick-run','--query',str(self.query),'--query-type','protein',
             '--genomes',str(manifest),'--out',str(out),'--threads','1','--skip-alignments',*extra],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         return out

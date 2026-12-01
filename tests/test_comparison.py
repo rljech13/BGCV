@@ -143,15 +143,15 @@ class ComparativeIntegration(unittest.TestCase):
 
     def execute(self,command,expected=0):
         # Preserve v0.2 annotation-first regression controls explicitly.
-        if command[0] in {'analyze', 'compare'} and '--context-mode' not in command:
+        if command[0] in {'diagnose', 'compare-contexts'} and '--context-mode' not in command:
             command = [*command, '--context-mode', 'annotation', '--context-reference', 'none']
-        run=subprocess.run([sys.executable,'-m','genecontext',*map(str,command)],capture_output=True,text=True)
+        run=subprocess.run([sys.executable,'-m','bgcv',*map(str,command)],capture_output=True,text=True)
         self.assertEqual(run.returncode,expected,run.stdout+run.stderr)
         return run
 
     def test_full_analysis_synteny_dna_proteins_and_unannotated_context(self):
         output=self.root/'analysis'
-        self.execute(['analyze','--query',self.query,'--query-type','protein','--genomes',self.manifest,
+        self.execute(['diagnose','--query',self.query,'--query-type','protein','--genomes',self.manifest,
                       '--out',output,'--threads','1','--window','5000'])
         comparison=output/'comparison'
         manifest=json.loads((comparison/'manifest.json').read_text())
@@ -194,7 +194,7 @@ class ComparativeIntegration(unittest.TestCase):
         write_fasta(self.query,[('ref_one',self.proteins['TARGET']),('ref_two',self.proteins['TARGET'])])
         groups=self.root/'groups.tsv';groups.write_text('query\tgroup\nref_one\tMY_GENE\nref_two\tMY_GENE\n')
         output=self.root/'grouped'
-        self.execute(['analyze','--query',self.query,'--query-type','protein','--genomes',manifest,
+        self.execute(['diagnose','--query',self.query,'--query-type','protein','--genomes',manifest,
                       '--out',output,'--query-groups',groups,'--threads','1'])
         loci=table(output/'comparison/loci.tsv')
         self.assertEqual(len(loci),1)
@@ -213,7 +213,7 @@ class ComparativeIntegration(unittest.TestCase):
         manifest=self.root/'dna.tsv'
         manifest.write_text('genome_id\tfasta\tgff3\nfirst\t'+self.rows[0][1]+'\nsecond\t'+self.rows[0][1]+'\n')
         output=self.root/'dna_analysis'
-        self.execute(['analyze','--query',query,'--query-type','dna','--genomes',manifest,
+        self.execute(['diagnose','--query',query,'--query-type','dna','--genomes',manifest,
                       '--out',output,'--threads','1','--window','300'])
         comparison=output/'comparison'
         self.assertEqual({r['status'] for r in table(comparison/'loci.tsv')},{'dna_region'})
@@ -222,7 +222,7 @@ class ComparativeIntegration(unittest.TestCase):
         self.assertEqual(pairs['q0001']['identity'],'')
         self.assertEqual(pairs['q0002']['status'],'aligned_blocks')
         original=(output/'search/manifest.json').read_bytes()
-        self.execute(['compare','--results',output/'search','--out',self.root/'again','--threads','1','--window','200'])
+        self.execute(['compare-contexts','--results',output/'search','--out',self.root/'again','--threads','1','--window','200'])
         self.assertEqual((output/'search/manifest.json').read_bytes(),original)
 
     def test_external_context_references_and_failed_genome_remain_visible(self):
@@ -232,7 +232,7 @@ class ComparativeIntegration(unittest.TestCase):
         refs=self.root/'references.faa'
         write_fasta(refs,[('reference_alpha',self.proteins['A']),('reference_beta',self.proteins['B'])])
         output=self.root/'external'
-        self.execute(['analyze','--query',self.query,'--query-type','protein','--genomes',manifest,
+        self.execute(['diagnose','--query',self.query,'--query-type','protein','--genomes',manifest,
                       '--out',output,'--context-proteins',refs,'--threads','1'],expected=1)
         summary=table(output/'comparison/summary.tsv')
         self.assertEqual(summary[0]['status'],'source_search_error')
@@ -267,7 +267,7 @@ class ComparativeIntegration(unittest.TestCase):
         write_fasta(seqdir/'cds.fna',[('partial_model',fragment)])
         write_fasta(seqdir/'protein.faa',[('partial_model',translate(fragment))])
         output=self.root/'partial_output';output.mkdir()
-        args=parser().parse_args(['compare','--results',str(source),'--out',str(output),'--threads','1','--include-partial'])
+        args=parser().parse_args(['compare-contexts','--results',str(source),'--out',str(output),'--threads','1','--include-partial'])
         groups=[dict(id='q0001',name='target',queries=['q0001'])]
         queries=[dict(id='q0001',protein=self.proteins['TARGET'],coding='')]
         selected=[dict(group='q0001',query='q0001',model_id='partial_model',locus_id='L000001',status='partial')]

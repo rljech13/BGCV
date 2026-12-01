@@ -34,12 +34,12 @@ class ReviewUnits(unittest.TestCase):
         write_tsv(self.source/'models.tsv',rows,list(rows[0]));write_tsv(self.source/'dna_regions.tsv',[],['region_id','query','genome_id'])
         seq=self.source/'sequences/q0001';seq.mkdir(parents=True)
         write_fasta(seq/'protein.faa',[(r['model_id'],'M'+'A'*99) for r in rows]);write_fasta(seq/'cds.fna',[(r['model_id'],'ATG'+'GCT'*99+'TAA') for r in rows])
-        self.review=self.root/'review';review_search(parser().parse_args(['review-search','--results',str(self.source),'--out',str(self.review)]))
+        self.review=self.root/'review';review_search(parser().parse_args(['import-loci','--results',str(self.source),'--out',str(self.review)]))
 
     def tearDown(self):self.tmp.cleanup()
 
     def args(self):
-        return parser().parse_args(['contexts','--review',str(self.review),'--decisions',str(self.review/'loci.decisions.tsv'),'--out',str(self.root/'contexts')])
+        return parser().parse_args(['prepare-contexts','--review',str(self.review),'--decisions',str(self.review/'loci.decisions.tsv'),'--out',str(self.root/'contexts')])
 
     def choose(self):
         edit(self.review/'loci.decisions.tsv',lambda r:r.update(decision='inspect' if r['genome_id']=='g' else 'unresolved',model_ids='first;second' if r['genome_id']=='g' else '',notes='No candidate in the control' if r['genome_id']=='missing' else 'Inspect both copies'))
@@ -74,7 +74,7 @@ class ReviewUnits(unittest.TestCase):
 
     def test_decisions_from_another_checkpoint_cannot_be_replayed(self):
         self.choose();other=self.root/'another_review'
-        review_search(parser().parse_args(['review-search','--results',str(self.source),'--out',str(other)]))
+        review_search(parser().parse_args(['import-loci','--results',str(self.source),'--out',str(other)]))
         args=self.args();args.review=str(other)
         with self.assertRaisesRegex(ValueError,'another review checkpoint'):contexts(args)
 
@@ -116,7 +116,7 @@ class StagedTiberiusIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from genecontext.tiberius_backend import runtime_info,runtime_python,ensure_model
-        args=parser().parse_args(['compare','--results','unused','--out','unused'])
+        args=parser().parse_args(['compare-contexts','--results','unused','--out','unused'])
         cls.python=os.environ.get('GENE_CONTEXT_TIBERIUS_PYTHON') or runtime_python(args)
         try:runtime_info(cls.python);ensure_model('vertebrates',args.predictor_cache,offline=True)
         except (ValueError,OSError) as e:raise unittest.SkipTest(str(e))
@@ -130,16 +130,16 @@ class StagedTiberiusIntegration(unittest.TestCase):
             inputs=root/'genomes.tsv';write_tsv(inputs,genome_rows,['genome_id','fasta'])
             search=root/'01';stage2=root/'02';out=root/'03'
             def run(command,expected=0):
-                result=subprocess.run([sys.executable,'-m','genecontext',*map(str,command)],capture_output=True,text=True)
+                result=subprocess.run([sys.executable,'-m','bgcv',*map(str,command)],capture_output=True,text=True)
                 self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
                 return result
-            run(['search','--query',fixtures/'PTGS2.reference.faa','--query-type','protein','--genomes',inputs,'--out',search,'--threads','1'])
+            run(['search-loci','--query',fixtures/'PTGS2.reference.faa','--query-type','protein','--genomes',inputs,'--out',search,'--threads','1'])
             gate=search/'review';self.assertEqual(json.loads((gate/'manifest.json').read_text())['status'],'awaiting_review')
             self.assertFalse((search/'comparison').exists())
-            run(['contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2],2)
+            run(['prepare-contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2],2)
             self.assertFalse(stage2.exists())
             edit(gate/'loci.decisions.tsv',lambda r:r.update(decision='inspect',model_ids=r['suggested_model_id'],notes='Computational PTGS2 control'))
-            run(['contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2,'--tiberius-python',self.python,'--offline','--context-reference','none','--threads','1'])
+            run(['prepare-contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2,'--tiberius-python',self.python,'--offline','--context-reference','none','--threads','1'])
             self.assertFalse((stage2/'dna_pairs.tsv').exists());self.assertFalse((stage2/'queries').exists())
             state=json.loads((stage2/'state.json').read_text());proof=json.loads((stage2/'context_prediction.json').read_text())
             self.assertEqual(len(proof['batches']),2)
@@ -147,16 +147,16 @@ class StagedTiberiusIntegration(unittest.TestCase):
             for r in state['observations']:
                 matching=[o for o in state['options'] if o['genome_id']==r['genome_id'] and o['origin']=='prediction' and o['eligible_target'] and o['protein_aa']>=500]
                 self.assertTrue(matching);seed=next(x for x in state['selected'] if x['genome_id']==r['genome_id']);options[r['genome_id']]=min(matching,key=lambda o:abs(o['start']-seed['target_start']))
-            run(['compare-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out],2)
+            run(['compare-contexts-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out],2)
             self.assertFalse(out.exists())
             edit(stage2/'models.decisions.tsv',lambda r:r.update(decision='keep',option_id=options[r['genome_id']]['option_id'],target_name='PTGS2_control',allow_partial='yes',allow_short_flanks='yes',notes='Explicit control: fixture ends truncate the requested flanks'))
             # A choice of targets alone cannot silently approve the other genes.
             neighbors=table(stage2/'neighbors.decisions.tsv');self.assertGreaterEqual(len(neighbors),4)
-            run(['compare-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out],2)
+            run(['compare-contexts-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out],2)
             self.assertFalse(out.exists())
             edit(stage2/'neighbors.decisions.tsv',lambda r:r.update(decision='unnamed',notes='Keep unnamed control predictions'))
             before={str(p.relative_to(stage2)):sha256(p) for p in stage2.rglob('predictions.gff3')}
-            run(['compare-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out,'--threads','1'])
+            run(['compare-contexts-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out,'--threads','1'])
             manifest=json.loads((out/'manifest.json').read_text());self.assertEqual(manifest['status'],'completed',manifest['errors'])
             self.assertTrue(manifest['review']['prediction_reused'])
             self.assertEqual({str(p.relative_to(stage2)):sha256(p) for p in stage2.rglob('predictions.gff3')},before)
@@ -181,17 +181,17 @@ class StagedDNAIntegration(unittest.TestCase):
                 path=root/(gid+'.fa');write_fasta(path,[('chr',dna)]);rows.append(dict(genome_id=gid,fasta=str(path)))
             write_tsv(inputs,rows,['genome_id','fasta'])
             def run(command):
-                result=subprocess.run([sys.executable,'-m','genecontext',*map(str,command)],capture_output=True,text=True)
+                result=subprocess.run([sys.executable,'-m','bgcv',*map(str,command)],capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             stage1=root/'01';stage2=root/'02';out=root/'03'
-            run(['search','--query',query,'--query-type','dna','--genomes',inputs,'--out',stage1,'--threads','1'])
+            run(['search-loci','--query',query,'--query-type','dna','--genomes',inputs,'--out',stage1,'--threads','1'])
             gate=stage1/'review'
             edit(gate/'loci.decisions.tsv',lambda r:r.update(decision='inspect',model_ids=r['suggested_model_id']))
-            run(['contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2,'--window','100','--context-mode','annotation','--context-reference','none','--threads','1'])
+            run(['prepare-contexts','--review',gate,'--decisions',gate/'loci.decisions.tsv','--out',stage2,'--window','100','--context-mode','annotation','--context-reference','none','--threads','1'])
             options=table(stage2/'model_options.tsv');self.assertEqual({r['origin'] for r in options},{'dna_only'})
             lookup={r['genome_id']:r['option_id'] for r in options}
             edit(stage2/'models.decisions.tsv',lambda r:r.update(decision='keep',option_id=lookup[r['genome_id']]))
-            run(['compare-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out,'--threads','1'])
+            run(['compare-contexts-reviewed','--review',stage2,'--models',stage2/'models.decisions.tsv','--neighbors',stage2/'neighbors.decisions.tsv','--out',out,'--threads','1'])
             self.assertEqual((out/'reviewed_target_proteins.faa').stat().st_size,0)
             self.assertEqual({r['status'] for r in table(out/'loci.tsv')},{'dna_region'})
             self.assertEqual(len(table(out/'dna_pairs.tsv')),1)

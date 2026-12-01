@@ -518,7 +518,7 @@ def review_contexts(args):
     proteins=optional_fasta(protein_path)
     windows={r['locus_id']:read_fasta(previous/r['window_fasta'],preserve_case=True)[r['locus_id']] for r in selected if not r.get('comparison_error')}
     root=new_root(args.out,previous);_copy_evidence(previous,root)
-    config=parser().parse_args(['compare','--results',str(source),'--out',str(root)])
+    config=parser().parse_args(['compare-contexts','--results',str(source),'--out',str(root)])
     for key,value in old['parameters'].items():setattr(config,key,value)
     config.results=str(source);config.out=str(root);config._imported_contexts=True
     config._locus_review=dict(status='imported_unreviewed_selection',previous_comparison=str(previous),note='Original automatic loci are not approved. Stage 2 still requires an explicit keep/exclude/unresolved choice for every pair. Alternative loci not present here require Stage 1 and new context extraction.')

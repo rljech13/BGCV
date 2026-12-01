@@ -1,23 +1,23 @@
-# Gene Context Finder
+# Batch Gene Conservation Visualizer
 
 Find, review and compare gene loci across user-supplied genomes and reference panels.
 
-The primary workflow is **configure study → Stage 1 locus review → Stage 2 model choice, alignment and tree → Stage 3 synteny and final model decisions → Stage 4 dossier**. Each transition uses the exact saved review and results. Gene names, families, species and references are configuration inputs. The [project guide](PROJECTS.md) covers multi-target studies, checkpoint adoption and execution. The [portable review guide](REPORT_PORTABILITY.md) covers editing a saved analysis from its Stage 4 dossier.
+The primary workflow has three stages: **1 — discover and select loci; 2 — prepare and review coding models, alignment, tree and synteny; 3 — export the evidence report and conservation score**. Use `bgcv discover`, `bgcv prepare-models`, `bgcv review` and `bgcv report`, or the study commands below. [COMMANDS.md](COMMANDS.md) lists every public name and its compatible old alias.
 
 After installation, try a project using the bundled small POU5 control windows:
 
 ```sh
-gene-context project init --name 'POU5 controls' --out results/pou5-study \
+bgcv project init --name 'POU5 controls' --out results/pou5-study \
   --targets examples/studies/pou5.targets.tsv \
   --genomes examples/queries/pou5_test/controls.genomes.tsv
-gene-context project validate --project results/pou5-study
-gene-context project run --project results/pou5-study --target all --stage stage1
-gene-context project report --project results/pou5-study
+bgcv project validate --project results/pou5-study
+bgcv project run --project results/pou5-study --target all --stage discover
+bgcv project report --project results/pou5-study
 ```
 
 Open `project-report.html` in the study directory. Review Stage 1, import its export with `project decisions`, then explicitly run the next stage. New projects default to planning-only Stage 2 until a compute executor is configured. The six control windows are not whole-genome validation. Existing calculations continue on their pinned source; use `project attach` on the owning host after they complete, without copying or editing their data.
 
-The [Stage 4 dossier](STAGE4.md) uses the reviewed Stage 3 handoff with its saved
+The [Stage 3 dossier](STAGE4.md) uses the reviewed Stage 2 handoff with its saved
 alignment, tree and synteny. It presents the selected models, score components and
 available exact-sequence structures. Imported legacy reports also support an
 explicit preview. Generating a dossier starts no folding jobs.
@@ -30,7 +30,7 @@ The first review stop is **stage 1**: search all supplied genomes, assemble loca
 git clone https://github.com/rljech13/gene-context-finder.git
 cd gene-context-finder
 conda env create -f environment.yml
-conda activate gene-context
+conda activate bgcv
 ```
 
 Stage 1 needs BLAST+ and samtools, already listed in `environment.yml`. Miniprot is optional. Genome annotation and annotated proteins/CDS enable the fast early-synteny pass; missing annotation is reported explicitly. This stage does not need Tiberius, model weights or Swiss-Prot.
@@ -40,7 +40,7 @@ Stage 1 needs BLAST+ and samtools, already listed in `environment.yml`. Miniprot
 The included [test panel](../examples/queries/pou5_test/README.md) contains 16 annotated transcript/CDS variants from human, zebrafish, chicken and Xenopus tropicalis. Source gene symbols and accession versions are retained. The POU5 group includes separately labelled family members and is not a one-to-one orthology assertion.
 
 ```bash
-gene-context stage1 --gene POU5 \
+bgcv discover --gene POU5 \
   --query examples/queries/pou5_test/proteins.faa --query-type protein \
   --query-metadata examples/queries/pou5_test/queries.tsv \
   --genomes examples/queries/pou5_test/controls.genomes.tsv \
@@ -64,12 +64,12 @@ stops retain their existing meaning. See [the optimization plan](OPTIMIZATION_PL
 Open `results/pou5_stage1/report.html`. Inspect the ranked loci, query tracks and available early-synteny evidence. Select loci, choose a short reason and save each pair decision. Validate and download the decision TSV. The next stage does not start automatically. The small control-window example does not include full annotation/proteome datasets, so its early context is explicitly unavailable; for study assemblies, include `gff3` and `protein` or `cds` in the genome TSV. Additional reference datasets can be supplied with `--source-datasets`.
 
 ```bash
-gene-context stage1-select --results results/pou5_stage1 \
+bgcv select-loci --results results/pou5_stage1 \
   --decisions /path/to/downloaded/loci.decisions.tsv \
   --out results/pou5_selected
 ```
 
-The output contains selected loci and windows in TSV/BED, a validation summary and the decision snapshot. It does not start gene prediction. The [stage 1 guide](STAGE1.md) explains automatic context preparation, source-query resolution, caching, the review screen and reuse of a saved search through `stage1-context`.
+The output contains selected loci and windows in TSV/BED, a validation summary and the decision snapshot. It does not start gene prediction. The [stage 1 guide](STAGE1.md) explains automatic context preparation, source-query resolution, caching, the review screen and reuse of a saved search through `discovery-context`.
 
 On host2, use the [constrained launcher](LIMITED_EXPERIMENTS.md) for every experiment. Its shared hard limit is 250 GiB RAM with swap disabled; use absolute `/mnt/data` paths. The installed source snapshot must contain v0.6.0 or later.
 
@@ -77,12 +77,12 @@ On host2, use the [constrained launcher](LIMITED_EXPERIMENTS.md) for every exper
 
 Prepare a broad local protein reference once, then run the selected windows through Tiberius and BLASTP:
 
-The default stage-2 planner first refreshes ten coding neighbors per side from the matching full GFF3, without a distance cutoff. Run `stage2-plan` with `--genomes` to inspect the complete intervals and captured gene counts. Missing/short neighborhoods and oversized windows block prediction; dry planning retains their full spans for review. See [window planning](STAGE2.md#reannotation-bounds-from-preliminary-synteny).
+The default stage-2 planner first refreshes ten coding neighbors per side from the matching full GFF3, without a distance cutoff. Run `plan-models` with `--genomes` to inspect the complete intervals and captured gene counts. Missing/short neighborhoods and oversized windows block prediction; dry planning retains their full spans for review. See [window planning](STAGE2.md#reannotation-bounds-from-preliminary-synteny).
 
 ```bash
-gene-context prepare-stage2-db --download-vertebrates --out /mnt/project/references/vertebrates_reviewed
-gene-context setup-predictor --predictor-cache /mnt/project/cache/tiberius --models vertebrates mammalia
-gene-context stage2 --results results/pou5_stage1 --selection results/pou5_selected \
+bgcv prepare-protein-database --download-vertebrates --out /mnt/project/references/vertebrates_reviewed
+bgcv setup-predictor --predictor-cache /mnt/project/cache/tiberius --models vertebrates mammalia
+bgcv prepare-models --results results/pou5_stage1 --selection results/pou5_selected \
   --genomes /mnt/project/genomes.tsv --protein-db /mnt/project/references/vertebrates_reviewed \
   --predictor-cache /mnt/project/cache/tiberius --out results/pou5_stage2 --threads 8
 ```
@@ -100,7 +100,7 @@ HMM. The default remains one process per uncached window.
 For a smaller standalone HTML, keep the original and create a sibling file:
 
 ```bash
-gene-context compact-report --report results/pou5_stage2/report.html \
+bgcv compact-report --report results/pou5_stage2/report.html \
   --out results/pou5_stage2/report.compact.html
 ```
 
@@ -109,23 +109,23 @@ file size; it does not reduce the hydrated evidence or demonstrate lower browser
 memory use. The compact file uses native browser gzip decompression and offers a
 link to the original if that capability is unavailable.
 
-At Stage 1, **Groups for stage 2 — families or copies** lets you assign selected loci to named sets across assemblies. Download each group's JSON and submit it as `stage2 --draft` to its own output directory. Full grouped drafts and TSVs require `--analysis-group ID_OR_NAME`. This reuses the saved BLAST evidence and keeps families in separate Stage 2 reports; see [Stage 1 grouping](STAGE1.md#separate-familycopy-groups-after-stop-1).
+At Stage 1, **Groups for stage 2 — families or copies** lets you assign selected loci to named sets across assemblies. Download each group's JSON and submit it as `prepare-models --draft` to its own output directory. Full grouped drafts and TSVs require `--analysis-group ID_OR_NAME`. This reuses the saved BLAST evidence and keeps families in separate Stage 2 reports; see [Stage 1 grouping](STAGE1.md#separate-familycopy-groups-after-stop-1).
 
 ## Review models, alignment, tree and synteny
 
-For a current study, run `gene-context project review --project STUDY --target ID`
+For a current study, run `bgcv project review --project STUDY --target ID`
 after completing or attaching Stage 2. Open the saved workspace in a
 [local review session](REPORT_PORTABILITY.md) to build or revise its alignment
 and tree. Confirm them to open the synteny section and save final model
 decisions. Export `Stage4-input.json`, register it with `project handoff`, and
-run `project run --stage stage4`. A linked session also offers **Open updated Stage 4**.
+run `project run --stage report`. A linked session also offers **Open updated Stage 3**.
 
 ### Historical comparison reports
 
 For a legacy native Stage 2 report, download `stage2.decisions.json` and run:
 
 ```bash
-gene-context stage3 --results results/pou5_stage2 \
+bgcv compare-models --results results/pou5_stage2 \
   --decisions /path/to/stage2.decisions.json \
   --out results/pou5_comparison --threads 8
 ```
@@ -135,21 +135,21 @@ This reuses the selected sequences, runs protein/codon and local genomic compari
 The report ends with two tables: at most one target representative per gene/genome, and separate cases for additional copies or uncertain assignments. Initial choices are explicit suggestions with source identity, CDS quality and reference identity/coverage evidence. You can change the representative, select none, and record the reason. Download split package exports the current tables and exact CDS/protein FASTAs. To apply exported choices to a separate full report without rerunning alignments:
 
 ```bash
-gene-context stage3-finalize --results results/pou5_comparison \
+bgcv finalize-models --results results/pou5_comparison \
   --decisions /path/to/stage3.final.decisions.json \
   --out results/pou5_final
 ```
 
 This final assignment retains the original Stage 2 selection and all-by-all comparisons; it does not resolve orthology automatically.
 
-In the current Stage 3 synteny review, **Approve model as reference** records a
+In the current Stage 2 synteny review, **Approve model as reference** records a
 separate approval for preparing structure-prediction input for the exact protein.
 For existing completed reports, see [report migration](COMPLETED_REVIEW_REBUILD.md)
 and [post-synteny approval](SYNTENY_REFERENCE.md).
 
 ## Earlier pipeline
 
-The earlier `search → contexts → compare-reviewed` workflow is preserved and documented in [the legacy workflow](LEGACY_WORKFLOW.md). Its model-first checkpoints differ from the new locus-first stage. Use the new `stage2` command for locus-first selections. Legacy `contexts` and `compare-reviewed` retain their different checkpoint format; they are not consumers of the new Stage 2 decisions.
+The earlier `search-loci → contexts → compare-reviewed` workflow is preserved and documented in [the legacy workflow](LEGACY_WORKFLOW.md). Its model-first checkpoints differ from the new locus-first stage. Use the new `prepare-models` command for locus-first selections. Legacy `prepare-contexts` and `compare-contexts-reviewed` retain their different checkpoint format; they are not consumers of the new Stage 2 decisions.
 
 ## Tests
 
@@ -162,27 +162,27 @@ Tests use local fixtures. Tool-dependent integration tests skip when executables
 Refresh an existing review into the compact layout without rerunning any search:
 
 ```bash
-gene-context stage1-report --results results/nanog_stage1 --out results/nanog_compact
+bgcv discovery-report --results results/nanog_stage1 --out results/nanog_compact
 ```
 
 The original evidence and review/decision IDs are retained. The default view shows the first ten candidate loci in combined review order, each with a compact support table for every query variant. The score combines coverage- and identity-weighted BLAST support across source groups; contributions are available in Details and review_ranking.tsv. Synteny and technical details are collapsed; opening Synteny shows all available query-source neighborhoods. Curated GeneIDs can bind source neighborhoods across isoform differences while retaining sequence-discrepancy flags. See [metric definitions](STAGE1_METRICS.md).
 
 Stage 1 retains at most **20 candidate loci per gene in each assembly** before preliminary synteny and manual review. Each assembly keeps its best loci by the existing weighted BLAST review ranking (bit score, query coverage and aligned identity across supplied source groups); synteny does not change this ordering. This is a review-pool limit, not a biological rejection of omitted hits. Raw search evidence is retained.
 
-Use `--max-loci-per-assembly N` (1–20) with `stage1` for a smaller pool. To restrict a completed checkpoint without another search or synteny calculation:
+Use `--max-loci-per-assembly N` (1–20) with `discover` for a smaller pool. To restrict a completed checkpoint without another search or synteny calculation:
 
 ```sh
-gene-context stage1-limit --results original_checkpoint --out review_top20
+bgcv limit-loci --results original_checkpoint --out review_top20
 ```
 
 The new checkpoint has its own review ID and blank decisions, retains the original locus IDs and full evidence for each kept locus, and points to the verified original checkpoint for raw BLAST files. Keep that original directory available. Old decisions belong to the original review and are not automatically approved for the restricted pool.
 
-### Automatic S in Stage 4
+### Automatic S in Stage 3
 
-`stage4 --genomes genomes.tsv` prepares and scores synteny automatically (default
+`report --genomes genomes.tsv` prepares and scores synteny automatically (default
 `--synteny-mode auto`). Managed projects pass the manifest themselves. Shared
 controls: `--synteny-cache`, `--synteny-offline`, and either `--synteny-frame` or
 `--synteny-species-tree` (independent rooted ultrametric Newick). `--synteny-mode
 none` explicitly disables S. `synteny-auto --models selected_models.tsv --genomes
 genomes.tsv --out new_folder` performs the same calculation without rebuilding
-Stage 4. See `docs/SYNTENY_SCORE.md` for input columns and interpretation.
+Stage 3. See `docs/SYNTENY_SCORE.md` for input columns and interpretation.

@@ -850,8 +850,8 @@ func main() {
 	root := flag.String("root", "", "Report folder")
 	noBrowser := flag.Bool("no-browser", false, "Do not open a browser")
 	editorPage := flag.String("editor-page", "", "Generated view of the saved review app")
-	stage4Python := flag.String("stage4-python", "", "Installed Python for in-session Stage 4 reports")
-	stage4Structures := flag.String("stage4-structures", "", "Optional local exact structure catalogue")
+	stage4Python := flag.String("report-python", "", "Installed Python for in-session Stage 3 reports")
+	stage4Structures := flag.String("report-structures", "", "Optional local exact structure catalogue")
 	flag.Parse()
 	if *root == "" {
 		exe, _ := os.Executable()

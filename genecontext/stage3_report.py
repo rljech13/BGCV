@@ -85,7 +85,7 @@ Protein alignments include selected models and the supplied query proteins; CDS 
 
 sequence_reference_sheet.tsv contains the sequence guidance and closest supplied protein reference (ranked by identity times the smaller coverage). reference_comparisons.tsv contains the exact comparable positions, identity, both coverage directions and pair-alignment paths. Pair downloads are projections of the stored multiple alignment with double-gap columns removed, not new pairwise optimization. A close match does not establish orthology or functional interchangeability. Sequence guidance retains the exact manual choice and reports integrity, source disagreement and naming limits; it is not experimental validation.
 
-The default Stage 3 prepares exact selected source sequences, model quality, protein and codon-guided CDS alignments, identity and coverage matrices, within-genome copy comparisons, and saved Stage 2 context for review before Stage 4. Complete native proteins are retained for structural prediction; tree filtering and trimming must be recorded separately, without overwriting them. Final model assignments still require review.
+The default Stage 2 prepares exact selected source sequences, model quality, protein and codon-guided CDS alignments, identity and coverage matrices, within-genome copy comparisons, and saved Stage 2 context for review before Stage 3. Complete native proteins are retained for structural prediction; tree filtering and trimming must be recorded separately, without overwriting them. Final model assignments still require review.
 
 Related copies may share a comparison group. Copy numbers in short display labels are local to each genome and do not assign cross-species orthology. Query references guide protein alignment and are excluded from the selected-copy conservation profile. The species-balanced profile gives each observed species one vote, divided equally among its observed copies at that column.
 
@@ -103,7 +103,7 @@ Use Change choice or Use as target to choose one representative, or no represent
 
 To materialize exported choices as another sealed full report without recomputing alignments:
 
-gene-context stage3-finalize --results COMPLETED_STAGE3 --decisions stage3.final.decisions.json --out NEW_FINAL_REPORT
+bgcv finalize-models --results COMPLETED_STAGE3 --decisions stage3.final.decisions.json --out NEW_FINAL_REPORT
 
 The command checks the exact review and selected sequence set, one valid model per gene/genome, and a reason for each assignment. Original Stage 2 decisions, exact sequences and all-by-all alignments are retained. Selected copies moved to Separate cases are not biologically rejected and remain in the all-by-all alignments. Neither table reintroduces models discarded at Stage 2. finalization.evidence.json records selection evidence and grouping; finalization.decisions.json stores the presentation's assignment state.
 

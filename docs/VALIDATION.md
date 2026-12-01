@@ -75,4 +75,4 @@ On 2026-11-05, the earlier v0.1.1 suite of 28 tests also passed on a Linux compu
 
 ## Comparative reports (v0.2.0)
 
-The new `analyze` and `compare` commands add grouped query references, context-gene inference, provisional homology anchors, local synteny, pairwise genomic DNA blocks, and protein/codon comparisons. See [comparative methods](COMPARATIVE_ANALYSIS.md) and [comparative validation](COMPARATIVE_VALIDATION.md). The original biological pilot above is retained as evidence for its own source version and parameters.
+The new `diagnose` and `compare-contexts` commands add grouped query references, context-gene inference, provisional homology anchors, local synteny, pairwise genomic DNA blocks, and protein/codon comparisons. See [comparative methods](COMPARATIVE_ANALYSIS.md) and [comparative validation](COMPARATIVE_VALIDATION.md). The original biological pilot above is retained as evidence for its own source version and parameters.

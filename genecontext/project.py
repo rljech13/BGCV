@@ -16,6 +16,7 @@ import socket
 from uuid import uuid4
 
 from .sequence import sha256
+from .naming import internal_stage, stage_options
 
 SCHEMA = 'gene_context_project_v1'
 STAGES = ('stage1', 'stage2', 'stage3', 'stage4')
@@ -97,14 +98,16 @@ class Project:
                 raise ValueError('Target query_type must be protein, cds or dna: '+tid)
             path_from(self.root, target.get('query'))
             self.targets[tid] = target
-            self.check_options(target.get('options', {}))
-        self.check_options(self.data.get('options', {}))
-        execution = self.data.get('execution', {})
+            target['options'] = stage_options(target.get('options', {}))
+            self.check_options(target['options'])
+        self.data['options'] = stage_options(self.data.get('options', {}))
+        self.check_options(self.data['options'])
+        execution = stage_options(self.data.get('execution', {}))
         if not isinstance(execution, dict) or set(execution)-{'stage2'}:
-            raise ValueError('Only execution.stage2 is configurable')
+            raise ValueError('Only execution.prepare-models is configurable (legacy key: stage2)')
         profile = execution.get('stage2', {'mode': 'plan'})
         if not isinstance(profile, dict) or profile.get('mode') not in {'plan', 'local', 'queue'}:
-            raise ValueError('execution.stage2.mode must be plan, local or queue')
+            raise ValueError('execution.prepare-models.mode must be plan, local or queue')
         if set(profile)-{'mode', 'entrypoint', 'root', 'source', 'python'}:
             raise ValueError('Unknown stage2 execution field')
         if profile['mode'] == 'queue':
@@ -131,6 +134,7 @@ class Project:
         return self.targets[tid]
 
     def options(self, tid, stage):
+        stage = internal_stage(stage)
         return dict(self.data.get('options', {}).get(stage, {}),
                     **self.target(tid).get('options', {}).get(stage, {}))
 
@@ -299,7 +303,7 @@ def validate_decision(project, tid, run, path):
         state = validate_choices(json.loads(path.read_text()), evidence['spec'])
         return dict(review_id=state['review_id'], ready=all(c['reviewed'] for c in state['choices'].values()),
                     selected=len(state['choices']))
-    raise ValueError('Stage 4 is an export; review decisions belong to Stage 1–3')
+    raise ValueError('Stage 3 is the evidence report; save locus decisions in Stage 1 and model/context decisions in Stage 2')
 
 
 def attach(project, tid, stage, source, new_attempt=False):
@@ -386,7 +390,7 @@ def init(args):
                 target[key] = os.path.relpath(path_from(target_file.parent, row[key]), root)
         targets.append(target)
     data = dict(schema=SCHEMA, name=args.name, workflow='sequential_v2', genomes=os.path.relpath(genomes, root), targets=targets,
-                options={}, execution=dict(stage2=dict(mode=args.stage2_executor)))
+                options={}, execution={'prepare-models': dict(mode=args.stage2_executor)})
     # Validate using a temporary config outside the user's results, then publish.
     root.mkdir(parents=True, exist_ok=True)
     config = root/'project.json'

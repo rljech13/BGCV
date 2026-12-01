@@ -79,11 +79,12 @@ def write_report(project):
             cells.append('<td>'+''.join(parts)+'</td>')
         body.append('<tr><th>'+escape(target['gene'])+'<small>'+escape(tid)+'</small></th>'+''.join(cells)+'</tr>')
     html='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gene Context study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
-<h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
+<title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
+<p>Batch Gene Conservation Visualizer (BGCV)</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
 <p>Each review remains explicit. Opening this overview starts no calculations and approves no models. Historical attempts and exact decisions remain in the project ledger.</p>
 <div class="scroll"><table><thead><tr><th>Gene / group</th><th>Stage 1 · candidate loci</th><th>Stage 2 · model and context review</th><th>Stage 3 · evidence and scoring</th></tr></thead><tbody>__ROWS__</tbody></table></div>
-__SCORES__<p>Refresh with <code>gene-context project report --project /path/to/project.json</code>. Server checkpoints should be viewed on their owning host or through its existing viewer.</p></html>'''.replace('__NAME__',escape(project.data['name'])).replace('__ROWS__',''.join(body)).replace('__SCORES__',conservation_matrix(project,rows))
+__SCORES__<p>Refresh with <code>bgcv project report --project /path/to/project.json</code>. Server checkpoints should be viewed on their owning host or through its existing viewer.</p></html>'''.replace('__NAME__',escape(project.data['name'])).replace('__ROWS__',''.join(body)).replace('__SCORES__',conservation_matrix(project,rows))
     path=project.root/'project-report.html'
-    if path.exists()and '<title>Gene Context study</title>'not in path.read_text():raise ValueError('Refusing to replace an unrelated project-report.html')
+    if path.exists() and not any(title in path.read_text() for title in ['<title>Gene Context study</title>', '<title>BGCV · study</title>']):
+        raise ValueError('Refusing to replace an unrelated project-report.html')
     path.write_text(html);return dict(report=str(path),calculations_started=False)

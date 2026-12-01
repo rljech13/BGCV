@@ -2,18 +2,18 @@
 
 For the recommended workflow with manual locus/CDS/neighbour decisions, use [staged review](STAGED_WORKFLOW.md). The automatic commands described below bypass those review stops.
 
-`analyze` accepts your sequences and your genome table. Gene names, species and reference assemblies are not built into the algorithm. Protein/CDS inputs use the standard nuclear genetic code; arbitrary DNA can also be compared as matched regions.
+`diagnose` accepts your sequences and your genome table. Gene names, species and reference assemblies are not built into the algorithm. Protein/CDS inputs use the standard nuclear genetic code; arbitrary DNA can also be compared as matched regions.
 
 The default context workflow predicts genes from the DNA of **every window**, then identifies the predicted proteins. See [window prediction](WINDOW_PREDICTION.md) for model selection, database preparation and outputs. Since v0.4, Tiberius on CPU is the default predictor. Use optional `tiberius_model` values (`vertebrates` or `mammalia`) or `--prediction-models models.tsv`; omitted values use `vertebrates`. The legacy v0.2 context workflow is explicitly selected with `--context-mode annotation`.
 
 ## One command
 
 ```bash
-gene-context analyze --query targets.faa --query-type protein \
+bgcv diagnose --query targets.faa --query-type protein \
   --genomes genomes.tsv --out results/analysis --threads 8 --window 50000
 ```
 
-Open `results/analysis/report.html`. Each target has a page with selected loci, gene-context diagrams, local DNA blocks, and protein/codon comparisons. The complete search inventory is retained under `search/`; comparative outputs are under `comparison/`.
+Open `results/analysis/report.html`. Each target has a page with selected loci, bgcv diagrams, local DNA blocks, and protein/codon comparisons. The complete search inventory is retained under `search/`; comparative outputs are under `comparison/`.
 
 The window includes the entire target plus the requested number of bases on each side. It uses the annotated gene envelope when the selected GFF3 model supplies one; otherwise it uses coding-model or DNA-hit boundaries. It is clipped at contig ends, oriented with the target, and records its native coordinates and SHA-256. Flanks do not establish a transcription start site or promoter boundary.
 
@@ -82,7 +82,7 @@ The page shows pairwise amino-acid identity/coverage and a position profile. Que
 ## Reuse saved searches
 
 ```bash
-gene-context compare --results results/previous_search \
+bgcv compare-contexts --results results/previous_search \
   --out results/new_comparison --threads 8 --window 50000 \
   --prediction-models examples/vertebrates18.models.tsv --offline
 ```

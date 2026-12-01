@@ -106,7 +106,7 @@ class Stage1Integration(unittest.TestCase):
             dict(genome_id='copies',fasta='genome.fna'),dict(genome_id='empty',fasta='empty.fna'),
             dict(genome_id='broken',fasta='missing.fna')],['genome_id','fasta'])
         cls.output=cls.root/'result'
-        cls.argv=['stage1','--gene','TEST','--query',str(cls.root/'queries.faa'),'--query-type','protein',
+        cls.argv=['discover','--gene','TEST','--query',str(cls.root/'queries.faa'),'--query-type','protein',
             '--query-metadata',str(cls.root/'queries.tsv'),'--genomes',str(cls.root/'genomes.tsv'),
             '--out',str(cls.output),'--refine','none','--threads','2']
         cls.code=search(parser().parse_args(cls.argv))
@@ -141,13 +141,13 @@ class Stage1Integration(unittest.TestCase):
     def test_refilter_uses_saved_evidence_without_subprocesses(self):
         destination=self.root/'filtered'
         with patch('subprocess.run',side_effect=AssertionError('No tools should run')):
-            refilter(parser().parse_args(['stage1-filter','--results',str(self.output),'--out',str(destination),'--min-identity','1']))
+            refilter(parser().parse_args(['filter-loci','--results',str(self.output),'--out',str(destination),'--min-identity','1']))
         self.assertEqual(len(table(destination/'loci.tsv')),len(table(self.output/'loci.tsv')))
         self.assertNotEqual(verify(destination)[1]['review_id'],verify(self.output)[1]['review_id'])
 
     def test_pending_decisions_block_before_output_creation(self):
         out=self.root/'pending_out'
-        args=parser().parse_args(['stage1-select','--results',str(self.output),'--decisions',str(self.output/'loci.decisions.tsv'),'--out',str(out)])
+        args=parser().parse_args(['select-loci','--results',str(self.output),'--decisions',str(self.output/'loci.decisions.tsv'),'--out',str(out)])
         with self.assertRaisesRegex(ValueError,'(?i)pending'):approve(args)
         self.assertFalse(out.exists())
 
@@ -156,7 +156,7 @@ class Stage1Integration(unittest.TestCase):
         row=next(r for r in rows if r['locus_id']);start,end=map(int,row['anchor_intervals'].split(':'))
         row['anchor_intervals']=f'{start}:{start+100};{end-100}:{end}'
         write_tsv(path,rows,list(rows[0]));out=self.root/'approved'
-        approve(parser().parse_args(['stage1-select','--results',str(self.output),'--decisions',str(path),'--out',str(out)]))
+        approve(parser().parse_args(['select-loci','--results',str(self.output),'--decisions',str(path),'--out',str(out)]))
         selected=table(out/'approved_loci.tsv');self.assertEqual(len(selected),3)
         self.assertTrue(any(r['region_id'].endswith('__part2') for r in selected))
         self.assertTrue((out/'synteny_windows.bed').exists())
@@ -164,7 +164,7 @@ class Stage1Integration(unittest.TestCase):
     def test_unknown_or_cross_checkpoint_decisions_are_rejected(self):
         path,rows=self.edit_decisions('wrong.tsv');rows[0]['review_id']='wrong';write_tsv(path,rows,list(rows[0]))
         with self.assertRaisesRegex(ValueError,'checkpoint'):
-            approve(parser().parse_args(['stage1-select','--results',str(self.output),'--decisions',str(path),'--out',str(self.root/'wrongout')]))
+            approve(parser().parse_args(['select-loci','--results',str(self.output),'--decisions',str(path),'--out',str(self.root/'wrongout')]))
 
     def test_editing_decisions_is_allowed_but_changing_evidence_is_detected(self):
         copy=self.root/'tamper_check';shutil.copytree(self.output,copy)
@@ -178,7 +178,7 @@ class Stage1Integration(unittest.TestCase):
         manifest=self.root/'one.tsv';write_tsv(manifest,[dict(genome_id='copies',fasta='genome.fna')],['genome_id','fasta'])
         for kind in ['cds','dna']:
             output=self.root/('route_'+kind)
-            args=parser().parse_args(['stage1','--gene','TEST','--query',str(query),'--query-type',kind,
+            args=parser().parse_args(['discover','--gene','TEST','--query',str(query),'--query-type',kind,
                 '--genomes',str(manifest),'--out',str(output),'--refine','none','--threads','2'])
             self.assertEqual(search(args),0)
             _,data=verify(output)
@@ -226,7 +226,7 @@ class POU5ReferenceControls(unittest.TestCase):
         panel_root=Path(__file__).resolve().parents[1]/'examples/queries/pou5_test'
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)/'out'
-            args=parser().parse_args(['stage1','--gene','POU5','--query',str(panel_root/'proteins.faa'),
+            args=parser().parse_args(['discover','--gene','POU5','--query',str(panel_root/'proteins.faa'),
                 '--query-type','protein','--query-metadata',str(panel_root/'queries.tsv'),
                 '--genomes',str(panel_root/'controls.genomes.tsv'),'--out',str(root),'--threads','2','--refine','miniprot'])
             self.assertEqual(search(args),0)

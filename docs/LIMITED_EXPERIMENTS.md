@@ -10,7 +10,7 @@ The user-systemd slice is `gcfexperiments.slice`:
 
 ```ini
 [Unit]
-Description=Gene Context Finder experiments: shared hard memory budget
+Description=Batch Gene Conservation Visualizer experiments: shared hard memory budget
 
 [Slice]
 MemoryAccounting=yes
@@ -42,7 +42,7 @@ Run from a shell on host2, choosing a fresh result directory:
 ```bash
 GCF_ROOT=/mnt/data/i.rubinshteyn/gene_context_experiments
 python3 "$GCF_ROOT/submit.py" --name panel-repeat --threads 32 -- \
-  /usr/bin/python3 -m genecontext check-targets \
+  /usr/bin/python3 -m bgcv check-targets \
   --proteins "$GCF_ROOT/inputs/manual_review_v050_2026-11-06/02_models/model_options.proteins.faa" \
   --references "$GCF_ROOT/inputs/target_reference_check_2026-11-06/reference_panel.faa" \
   --reference-labels "$GCF_ROOT/inputs/target_reference_check_2026-11-06/reference_labels.tsv" \

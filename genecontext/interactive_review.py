@@ -142,7 +142,7 @@ exec ".review/bin/review-$os-$arch" --root "$PWD"
         elif hashlib.sha256(dest.read_bytes()).digest()!=hashlib.sha256(p.read_bytes()).digest():
             raise ValueError('Use a new output directory for changed launcher binaries')
         files['.review/bin/'+p.name]=p.read_bytes()
-    mini='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gene context · interactive alignment</title></head><body><main style="max-width:1400px;margin:24px auto;padding:16px"><h1>Gene context · CDS model comparison</h1><p>Exact native models and query references. Original decisions are retained; comparison membership does not approve a target.</p></main></body></html>'
+    mini='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BGCV · interactive alignment</title></head><body><main style="max-width:1400px;margin:24px auto;padding:16px"><h1>BGCV · CDS model comparison</h1><p>Exact native models and query references. Original decisions are retained; comparison membership does not approve a target.</p></main></body></html>'
     files['report.html']=(page if page is not None else attach(mini,data)).encode()
     files['README.txt']=b'Extract all files. Start Start_review.command (macOS), Start_review.sh (Linux), or Start_review.cmd (Windows). No Python/Conda/Docker is required. The launcher opens the report on localhost. MAFFT is used from PATH when suitable; otherwise the verified official portable package is downloaded only when Recalculate is pressed. Finish and clean up waits for all calculations and saved results. Other live report sessions retain their leased MAFFT. Native inputs, comments, imported choices and review_results remain. A disconnected tab does not abort a calculation. Unsupported native MAFFT architectures need a preinstalled compatible MAFFT. Source history is not human final approval.\n'
     files['THIRD_PARTY.txt']=b'The local launcher uses the Go standard library. MAFFT is downloaded separately from its official distribution with a pinned SHA256. MAFFT Unix portable packages are BSD; the Windows all-in-one package is GPL and includes MSYS. Upstream sources and notices: https://mafft.ddbj.nig.ac.jp/alignment/software/ . Package notices are retained in the extracted runtime. The residue palette follows Jalview GeCoS Blossom.\n'
@@ -188,7 +188,7 @@ def package_review(args):
     elif data.get('stage')==3:
         from .stage4 import checked_source
         _,manifest=checked_source(source);review_id=manifest['source_review_id']
-    else:raise ValueError('Portable review requires Stage 2 or Stage 3')
+    else:raise ValueError('Portable review requires Stage 2 or Stage 2')
     if data['review_id']!=review_id:raise ValueError('Review dataset belongs to another checkpoint')
     chosen=args.platform
     if chosen=='current':

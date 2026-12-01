@@ -58,7 +58,7 @@ Run this once in the parent after discovery workers merge, before the final repo
 A standalone pilot can enrich saved discovery without another genome search:
 
 ```bash
-python -m genecontext.early_synteny --results SAVED_STAGE1 \
+python -m bgcv.early_synteny --results SAVED_STAGE1 \
   --genomes DATASETS_TSV --source-genomes SOURCE_DATASETS_TSV \
   --cache SHARED_CACHE --out NEW_OUTPUT --threads 8
 ```

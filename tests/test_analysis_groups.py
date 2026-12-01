@@ -94,7 +94,7 @@ class AnalysisGroups(unittest.TestCase):
             (source/'seal.json').write_text(json.dumps({'evidence.json':sha256(source/'evidence.json')}))
             path=root/'groups.json';path.write_text(json.dumps(draft))
             for gid,expected in [('A',{'a1','a2'}),('B',{'b1','b3'}),('C',{'c2'})]:
-                args=parser().parse_args(['stage2-plan','--window-policy','pre-synteny','--results',str(source),'--draft',str(path),
+                args=parser().parse_args(['plan-models','--window-policy','pre-synteny','--results',str(source),'--draft',str(path),
                                          '--analysis-group',gid,'--out',str(root/gid)])
                 self.assertEqual(plan(args),0)
                 result=json.loads((root/gid/'window_plan.json').read_text())

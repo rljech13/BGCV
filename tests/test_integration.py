@@ -68,7 +68,7 @@ class IntegrationTests(unittest.TestCase):
         manifest = self.root / f"{name}.tsv"
         manifest.write_text("genome_id\tfasta\tgff3\n" + "\n".join("\t".join(row) for row in rows)+"\n")
         output = self.root / name
-        command = [sys.executable, "-m", "genecontext", "run", "--query", str(query),
+        command = [sys.executable, "-m", "bgcv", 'quick-run', "--query", str(query),
                    "--query-type", kind, "--genomes", str(manifest), "--out", str(output),
                    "--threads", "1", "--flank", "100", "--context", "1000", *extra]
         result = subprocess.run(command, capture_output=True, text=True)
@@ -98,7 +98,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(len(list((output/"genomes/positive").glob("*.context.svg"))), len(models))
         original_manifest = (output/"manifest.json").read_bytes()
         realigned = self.root/"realigned"
-        result = subprocess.run([sys.executable, "-m", "genecontext", "align", "--results", str(output),
+        result = subprocess.run([sys.executable, "-m", "bgcv", 'realign', "--results", str(output),
             "--out", str(realigned), "--threads", "1", "--dna-alignment", "fast"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((output/"manifest.json").read_bytes(), original_manifest)

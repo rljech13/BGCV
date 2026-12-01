@@ -1,5 +1,8 @@
 # Development and review
 
+Use `bgcv` or `python -m bgcv`; the Python distribution is
+`batch-gene-conservation-visualizer`. See [command names](docs/COMMANDS.md).
+
 Current development and release preparation take place on `main`. The package
 version is a development version; a GitHub commit is not a stable release or
 scientific approval of the study results. Open a feature branch and a pull
@@ -19,8 +22,8 @@ Activate the environment (`source .venv/bin/activate` on macOS/Linux or
 ```sh
 python -m pip install -e '.[structures]'
 python -m pip check
-gene-context --help
-gene-context doctor
+bgcv --help
+bgcv doctor
 python -m unittest discover -s tests -v
 ```
 

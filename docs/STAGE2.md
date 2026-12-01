@@ -1,17 +1,17 @@
-# Stage 2: selected windows → gene models → Stage 2
+# Stage 2: prepare coding models (`bgcv prepare-models`)
 
-This release handles **protein-coding gene models**. Noncoding-RNA prediction is not implemented. This command accepts the locus-first `stage1` checkpoint. It does **not** use the older model-first `contexts` input format. It stops before alignments; [stage 3](STAGE3.md) consumes its reviewed choices for conservation comparisons and selected-sequence exports.
+This release handles **protein-coding gene models**. Noncoding-RNA prediction is not implemented. This command accepts the locus-first `discover` checkpoint. It does **not** use the older model-first `prepare-contexts` input format. This command prepares models before alignment. Continue within Stage 2 using `bgcv review` (or `bgcv project review`) for model choice, alignment, tree and synteny. [Legacy comparison commands](STAGE3.md) remain supported. Stage 3 is the final `bgcv report`.
 
 ## Prepare the protein reference once
 
 Use a local catalogue built from a broad protein FASTA (e.g. a versioned vertebrate RefSeq export), or explicitly download reviewed vertebrate UniProtKB proteins and their available isoforms:
 
 ```bash
-python -m genecontext prepare-stage2-db \
+python -m bgcv prepare-protein-database \
   --download-vertebrates --out /mnt/project/references/vertebrates_reviewed
 
 # Alternatively:
-python -m genecontext prepare-stage2-db \
+python -m bgcv prepare-protein-database \
   --fasta /mnt/project/references/vertebrates.faa.gz \
   --out /mnt/project/references/custom_db
 ```
@@ -25,7 +25,7 @@ Reference symbol case alone does not create a competing gene (`NKX2-3` / `Nkx2-3
 The tested CPU runtime and `vertebrates`/`mammalia` weights are shared between windows/species. No model per species is required. Configure an explicit non-home cache:
 
 ```bash
-python -m genecontext setup-predictor \
+python -m bgcv setup-predictor \
   --predictor-cache /mnt/project/cache/tiberius \
   --models vertebrates mammalia
 ```
@@ -33,7 +33,7 @@ python -m genecontext setup-predictor \
 ## Start from saved selections
 
 ```bash
-python -m genecontext stage2 \
+python -m bgcv prepare-models \
   --results /mnt/project/nanog_stage1 \
   --selection /mnt/project/nanog_selected \
   --genomes /mnt/project/genomes.tsv \
@@ -42,13 +42,13 @@ python -m genecontext stage2 \
   --out /mnt/project/nanog_stage2 --threads 8
 ```
 
-`--selection` is a `stage1-select` output. Its decision snapshot, source evidence fingerprint and review ID must match the checkpoint. Alternatively use `--decisions loci.decisions.tsv`, or `--draft loci.review.draft.json`. A draft with any unsaved pair is refused unless `--committed-only` is explicitly set. With that flag, unsaved pairs and their checkboxes are omitted and listed in provenance. They never become biological approvals. `--only-genomes ID ...` explicitly narrows an approved set for a pilot.
+`--selection` is a `select-loci` output. Its decision snapshot, source evidence fingerprint and review ID must match the checkpoint. Alternatively use `--decisions loci.decisions.tsv`, or `--draft loci.review.draft.json`. A draft with any unsaved pair is refused unless `--committed-only` is explicitly set. With that flag, unsaved pairs and their checkboxes are omitted and listed in provenance. They never become biological approvals. `--only-genomes ID ...` explicitly narrows an approved set for a pilot.
 
 The genomic FASTA is required even if stage 1 searched only annotation proteins. Dataset TSV fields are `genome_id,fasta` and optional `annotation,protein,cds,species,assembly_accession,annotation_provenance`. The annotation can be GFF3 or GTF. See stage 1 for path resolution and the legacy `gff3` column. A stage 1 FASTA hash, when present, must match; contig lengths and annotation hashes are checked. For protein-only discoveries without a genomic hash, stage 2 records a **new** genome fingerprint and identifies that weaker cross-stage identity check explicitly. The caller must supply the matching assembly.
 
 ## Continue an interrupted run
 
-Repeat the original `stage2` command with `--resume`, including the same `--out`.
+Repeat the original `prepare-models` command with `--resume`, including the same `--out`.
 The run checks source evidence, selections, genomic/annotation content hashes,
 protein database, runtime/weights, tools, parameters and implementation before
 reusing an extraction checkpoint or completed protein-search step. Every cache
@@ -101,9 +101,9 @@ Main files:
 - `evidence.json`: authoritative models, all near-best assignments, selection provenance, parameters and timings; raw searches remain under the search subdirectories.
 - `models.decisions.tsv`, `regions.decisions.tsv`, `neighbors.decisions.tsv`: initially pending/empty; excluded from the evidence seal so they remain editable.
 
-`stage2-report --results RESULT --out NEW_PRESENTATION` refreshes the offline report without prediction or BLAST. For an older coding-only checkpoint, add `--genomes /mnt/project/genomes.tsv` to attach all overlapping gene-level features from the original GFF3 files. Each GFF must match the original annotation SHA-256. The sealed `annotation_context.json` supplement is bound to the unchanged evidence hash; CDS models, scientific evidence and review IDs remain unchanged. New stage-2 runs retain these features automatically. It preserves the stage 2 review ID and pending/manual TSVs. Portable report drafts include that exact review ID; another checkpoint's draft is rejected.
+`models-report --results RESULT --out NEW_PRESENTATION` refreshes the offline report without prediction or BLAST. For an older coding-only checkpoint, add `--genomes /mnt/project/genomes.tsv` to attach all overlapping gene-level features from the original GFF3 files. Each GFF must match the original annotation SHA-256. The sealed `annotation_context.json` supplement is bound to the unchanged evidence hash; CDS models, scientific evidence and review IDs remain unchanged. New stage-2 runs retain these features automatically. It preserves the stage 2 review ID and pending/manual TSVs. Portable report drafts include that exact review ID; another checkpoint's draft is rejected.
 
-To repeat broad-database naming after updating the catalogue or identifier rules, use `stage2-reidentify --results RESULT --protein-db DATABASE --out NEW_RESULT --threads 8`. It verifies the sealed parent, preserves genomic windows, prediction models, target-query support and neighbor searches, and repeats only broad BLASTP identification. The parent stays unchanged. The new evidence gets a new review ID and pending decisions, so previous model approvals cannot silently carry over to revised names.
+To repeat broad-database naming after updating the catalogue or identifier rules, use `reidentify-models --results RESULT --protein-db DATABASE --out NEW_RESULT --threads 8`. It verifies the sealed parent, preserves genomic windows, prediction models, target-query support and neighbor searches, and repeats only broad BLASTP identification. The parent stays unchanged. The new evidence gets a new review ID and pending decisions, so previous model approvals cannot silently carry over to revised names.
 
 ## Second manual review
 
@@ -125,13 +125,13 @@ A protein-database symbol difference alone does not require an expert exception 
 
 **+ Gene** adds one coding gene from that row's window to the table. Added genes default to **Synteny anchor only**, and are not included until their own decision is saved. Choose **Paralog / target copy** when adding another target copy: it joins the same comparison group and uses its own model interval as the seed. Target-query and family checks still apply. **Also compare another gene** uses a separate comparison-group label and retains the explicit exception checks for unsupported or off-anchor targets. Added-gene purpose is visible directly in its table row. Copy labels under Evidence / options identify each physical locus independently of the comparison group. Adding a gene does not replace the main CDS. The all-model library and original detailed controls remain under advanced review. Excluding or leaving a primary locus unresolved clears its retained model and pair selections. Existing drafts keep their exact decisions; the optional `review_plan` field remembers presentation choices but stage 3 consumes only the authoritative saved `models`/`regions`/`pairs` sections. Disrupted CDS cannot enter comparison. Partial/edge model use requires an explanation where flagged. Unsupported or off-anchor target choices require an explicit expert override and reason. One physical gene has one selected representative; distinct physical copies in a species may share one comparison group, with separate copy labels (gene ID and coordinates by default). The collapsed pair-review table retains the original all-model proposals and their export IDs; source-specific diagram links are presentation evidence, not new review approvals. Pair follow-up requests are separate from target-model decisions. Nothing is selected automatically, and an unselected model is recorded as **not selected**, not as individually reviewed/rejected.
 
-The primary validated export is one `stage2.decisions.json`; optional TSVs are available separately. The report checks target/query/anchor conflicts, explicit expert overrides, duplicate physical targets, comparison labels, partial-model explanations and neighbor-pair region states. [Stage 3](STAGE3.md) repeats these checks on the backend and consumes the JSON. The older `compare-reviewed` command retains its legacy contract.
+The primary validated export is one `stage2.decisions.json`; optional TSVs are available separately. The report checks target/query/anchor conflicts, explicit expert overrides, duplicate physical targets, comparison labels, partial-model explanations and neighbor-pair region states. [Stage 3](STAGE3.md) repeats these checks on the backend and consumes the JSON. The older `compare-contexts-reviewed` command retains its legacy contract.
 
 ## Resource policy and scope
 
 Tiberius uses one canonical prediction interval per worker, batch size one by default, and `--threads` controls CPU use. A thread count is **not** a hard memory bound. On host2 launch **all** experiments, database preparation and predictions through `gene_context_experiments/submit.py`, under the existing aggregate 250 GiB cgroup and zero swap. Keep source snapshots, databases, temporary files and results on `/mnt`. Do not change the `current` symlink merely to run a pilot: use the requested source snapshot as the command's working directory and PYTHONPATH.
 
-This initial implementation does not auto-expand edge windows or add a miniprot rescue. Edge models, missing predictions and disagreements remain visible for manual review. It does not claim to recover every gene or every splice isoform ab initio. After Stage 2, `stage3` performs protein/codon and genomic comparisons and draws the explicitly chosen neighbor context. RNA evidence and biological orthology decisions remain separate from these software measurements.
+This initial implementation does not auto-expand edge windows or add a miniprot rescue. Edge models, missing predictions and disagreements remain visible for manual review. It does not claim to recover every gene or every splice isoform ab initio. After Stage 2, `compare-models` performs protein/codon and genomic comparisons and draws the explicitly chosen neighbor context. RNA evidence and biological orthology decisions remain separate from these software measurements.
 
 The [first real Stage 2 pilot](STAGE2_PILOT.md) documents measured runtime, database scope and annotation/prediction disagreements on three saved NANOG regions.
 
@@ -173,7 +173,7 @@ retains less than 80%; overlapping isoforms and repeated observations are exclud
 For existing checkpoints, recover GFF quality metadata with:
 
 ```bash
-gene-context stage2-quality --results results/pou5_stage2 \
+bgcv check-models --results results/pou5_stage2 \
   --genomes genomes.tsv --out results/pou5_quality
 ```
 
@@ -205,7 +205,7 @@ manually narrowed window remains explicit and blocks automatic prediction.
 command and coverage receipt; it never waives the DNA size limit. Manual window
 bounds retain priority and are not silently enlarged.
 
-`stage2-plan` reads annotations only and requires `--genomes` for this default
+`plan-models` reads annotations only and requires `--genomes` for this default
 policy. It writes the complete candidate intervals even above the execution
 budget, with `ready_for_prediction=false` and exact blockers. No sequence
 extraction, Tiberius or BLAST starts during planning. A window above
@@ -231,7 +231,7 @@ automatic cut through an outer gene.
 Inspect the actual planned bounds before running the predictor:
 
 ```bash
-gene-context stage2-plan --results results/stage1 --selection results/selected \
+bgcv plan-models --results results/stage1 --selection results/selected \
   --genomes genomes.tsv --out results/stage2_window_plan
 ```
 
@@ -239,7 +239,7 @@ gene-context stage2-plan --results results/stage1 --selection results/selected \
 boundary source. `window_plan.json` retains the included gene IDs and coordinates,
 the original window, source checkpoint fingerprint and merged prediction intervals.
 The plan performs no DNA extraction or prediction. The same planner runs inside
-`stage2`; its resolved bounds drive DNA extraction, annotation collection and
+`prepare-models`; its resolved bounds drive DNA extraction, annotation collection and
 Tiberius. The original review decisions remain unchanged.
 
 Changing these bounds requires a fresh stage 2 output and a new Stage 2 review ID;
@@ -278,7 +278,7 @@ For a conflict between an annotation transcript and split DNA-only predictions,
 project a full reference RNA onto the saved genomic window:
 
 ```bash
-gene-context stage2-reconstruct --results results/pou5_stage2 \
+bgcv reconstruct-models --results results/pou5_stage2 \
   --transcripts references.gb.xml --mapping transcript_models.tsv \
   --out results/transcript_reconstruction --threads 4 --attach
 ```
@@ -339,11 +339,11 @@ A **Download group JSON** file from Stage 1 can be passed directly as `--draft`.
 For a full grouped draft, choose a group by stable ID or exact name:
 
 ```bash
-gene-context stage2-plan --results saved_stage1 --draft all_groups.stage1.draft.json \
+bgcv plan-models --results saved_stage1 --draft all_groups.stage1.draft.json \
   --analysis-group 'Family A' --genomes genomes.tsv --out family_A_plan
 ```
 
-`stage2` accepts the same `--analysis-group` option, including with a grouped `--decisions` TSV. Omitting it on a full grouped input is an error, preventing accidental joint processing. A scoped group JSON cannot be switched to another group by a conflicting flag; use the full draft to switch. Pending decisions in other groups are outside the run. Unsaved member pairs remain errors unless the existing explicit `--committed-only` option is used. Membership never approves a locus. Rows outside the chosen group are recorded as outside the analysis scope, with their original source decisions retained; they are not biological exclusions.
+`prepare-models` accepts the same `--analysis-group` option, including with a grouped `--decisions` TSV. Omitting it on a full grouped input is an error, preventing accidental joint processing. A scoped group JSON cannot be switched to another group by a conflicting flag; use the full draft to switch. Pending decisions in other groups are outside the run. Unsaved member pairs remain errors unless the existing explicit `--committed-only` option is used. Membership never approves a locus. Rows outside the chosen group are recorded as outside the analysis scope, with their original source decisions retained; they are not biological exclusions.
 
 Discovery and review IDs are reused from the unchanged stage-1 checkpoint. The default full-annotation planner refreshes neighbor coverage; it retains complete earlier context rather than trusting a sparse old shortlist. Prediction windows are planned only for the chosen group, so even overlapping loci from different groups cannot merge into one run. Each resulting Stage 2 report groups and compares that group's loci independently.
 

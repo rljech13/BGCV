@@ -5,14 +5,14 @@ gene/family labels. The pluripotency deployment is an application, not a
 required server or input catalogue.
 
 The review order is model choice, saved protein/CDS alignment, tree and outgroup,
-confirmation, then Stage 3 synteny and final outcomes. Stage 3 is a distinct step
+confirmation, then Stage 2 synteny and final outcomes. Stage 3 is a distinct step
 on the same page. Existing `?view=synteny` links open its section. Full model
 accessions and stable short identifiers are shown consistently in the model
 list, alignment, outgroup controls and final dossier. Exon/splice marks use the
 provided native CDS coordinates; protein-only references remain unmarked.
 
 Alignment and tree comments belong to exact result identifiers and are carried
-into the Stage 4 handoff and dossier. Changing a model or rebuilding an alignment
+into the Stage 3 handoff and dossier. Changing a model or rebuilding an alignment
 does not silently reuse an old final decision. No calculation starts on opening
 an HTML file or launching the viewer.
 
@@ -25,7 +25,7 @@ an HTML file or launching the viewer.
 | New genome search and model preparation | Python package plus the external scientific tools and suitable predictor models described in the setup guide |
 
 Build a launcher with `python scripts/build_review.py --out RUNTIME`. Set
-`GCF_REVIEW_BIN_DIR` to that directory and run `gene-context review-package`
+`GCF_REVIEW_BIN_DIR` to that directory and run `bgcv review-package`
 on a saved model-review workspace. The default packages the current platform;
 build with `--platform all` and package with `--platform all` to include the
 six configured OS/CPU launchers. Move the entire extracted folder, not only
@@ -56,12 +56,12 @@ results and cache keys. MAFFT records the portable archive and installed
 support files when their location can be resolved. Saved results retain
 their original identifiers.
 
-## Move from a Stage 4 model back to the editor
+## Move from a Stage 3 model back to the editor
 
-Start the linked workspace from an installed Gene Context Finder with the
+Start the linked workspace from an installed Batch Gene Conservation Visualizer with the
 current portable runtime:
 
-    gene-context review-workflow --app path/to/app
+    bgcv review-workflow --app path/to/app
 
 Use the same app folder on each launch. For an app built with an older launcher,
 set `GCF_REVIEW_BIN_DIR` to the directory containing the updated portable runtime.
@@ -69,22 +69,22 @@ The original report and the session state stay in their existing locations.
 Add `--structures path/to/catalogue.json` if the dossier should use a local
 catalogue of exact-sequence structures.
 
-1. In Stage 3, choose **Open updated Stage 4** after confirming the current
+1. In Stage 3, choose **Open updated Stage 3** after confirming the current
    alignment, tree and final model decisions.
 2. From a model row in the dossier, choose **Model choice**, **Alignment**,
    **Tree** or **Synteny**. The app opens that step in the saved review for
    the exact model and comparison group.
 3. Rebuild the affected result, show Stage 3 and confirm the current version.
-   **Open updated Stage 4** saves a new dossier and returns to the model.
+   **Open updated Stage 3** saves a new dossier and returns to the model.
    Final roles remain available when the same models and reviewed synteny
    are retained. A replacement model needs its own final decision.
 
 The saved app contains the editable catalogue, decisions and scientific
-checkpoints. Each Stage 4 snapshot has its input and sealed dossier in
+checkpoints. Each Stage 3 snapshot has its input and sealed dossier in
 `stage4-results/`. The report link to the previous snapshot remains available
 while editing. An exported standalone dossier can be opened offline. Editing
 requires the matching portable app, which contains the prepared candidate pool.
-Reopening a matching Stage 4 from the editor verifies the saved input, the
+Reopening a matching Stage 3 from the editor verifies the saved input, the
 dossier checksums and the prepared synteny evidence before returning its link.
 
 ## Saving and recovery
@@ -106,7 +106,7 @@ waits for saving. A session file is limited to 128 MiB.
 
 `tests/installed_report_smoke.py` must run against an installed wheel from
 outside the checkout. It checks the current rendered assets, exact handoff,
-Stage 4 comments, package contents and preservation of source checkpoints.
+Stage 3 comments, package contents and preservation of source checkpoints.
 
 `tests/report_portability_browser.cjs PROOF_DIRECTORY` launches the compiled
 viewer in Chromium, runs MAFFT on synthetic models, checks migration, saves

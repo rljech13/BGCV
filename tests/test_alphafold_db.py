@@ -112,7 +112,7 @@ class ExactAFDB(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/'source';source.mkdir();_,proteins=fixture(source,True);before=hashes(source)
             protocol=Protocol(root,list(proteins.values()));out=root/'stop4'
-            args=parser().parse_args(['stage4','--results',str(source),'--out',str(out),'--tree','none',
+            args=parser().parse_args(['report','--results',str(source),'--out',str(out),'--tree','none',
                 '--structure-provider','afdb','--structure-cache',str(root/'cache')])
             with patch('genecontext.alphafold_db.Download',return_value=protocol):run(args)
             evidence=json.loads((out/'evidence.json').read_text())
@@ -124,7 +124,7 @@ class ExactAFDB(unittest.TestCase):
     def test_native_stop4_default_never_contacts_a_prediction_or_database_service(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/'source';source.mkdir();fixture(source,True)
-            args=parser().parse_args(['stage4','--results',str(source),'--out',str(root/'stop4'),'--tree','none'])
+            args=parser().parse_args(['report','--results',str(source),'--out',str(root/'stop4'),'--tree','none'])
             with patch('genecontext.alphafold_db.urlopen',side_effect=AssertionError('No network')):run(args)
 
 

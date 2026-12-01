@@ -86,7 +86,7 @@ class TiberiusCacheTests(unittest.TestCase):
     def test_model_map_and_venv_executable_are_preserved(self):
         model_dir = self.root/'local_model'; model_dir.mkdir()
         mapping = self.root/'models.tsv'; mapping.write_text('genome_id\tmodel\nfirst\tmammalia\nsecond\tlocal_model\n')
-        args = parser().parse_args(['compare', '--results', 'unused', '--out', 'unused', '--prediction-models', str(mapping)])
+        args = parser().parse_args(['compare-contexts', '--results', 'unused', '--out', 'unused', '--prediction-models', str(mapping)])
         self.assertEqual(prediction_model(args, {'genome_id':'first'}), 'mammalia')
         self.assertEqual(prediction_model(args, {'genome_id':'second'}), str(model_dir.resolve()))
         mapping.write_text('genome_id\tmodel\nfirst\tmammalia\nfirst\tvertebrates\n')
@@ -101,7 +101,7 @@ class TiberiusCacheTests(unittest.TestCase):
 class TiberiusIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        args = parser().parse_args(['compare', '--results','unused','--out','unused'])
+        args = parser().parse_args(['compare-contexts', '--results','unused','--out','unused'])
         args.predictor_cache = os.environ.get('GENE_CONTEXT_TEST_PREDICTOR_CACHE', args.predictor_cache)
         cls.cache = args.predictor_cache
         cls.python = os.environ.get('GENE_CONTEXT_TIBERIUS_PYTHON') or runtime_python(args)
@@ -138,13 +138,13 @@ class TiberiusIntegration(unittest.TestCase):
         self.temp.cleanup()
 
     def execute(self, command, expected=0):
-        run=subprocess.run([sys.executable,'-m','genecontext',*map(str,command),
+        run=subprocess.run([sys.executable,'-m','bgcv',*map(str,command),
                             '--tiberius-python',self.python,'--predictor-cache',self.cache,'--offline','--threads','1'],capture_output=True,text=True)
         self.assertEqual(run.returncode,expected,run.stdout+run.stderr)
 
     def test_complete_protein_query_pipeline_with_isolated_windows_and_no_gff(self):
         out=self.root/'analysis'
-        self.execute(['analyze','--query',self.query,'--query-type','protein','--genomes',self.genomes,'--out',out,
+        self.execute(['diagnose','--query',self.query,'--query-type','protein','--genomes',self.genomes,'--out',out,
                       '--context-proteins',self.references,'--context-reference','none'])
         result=out/'comparison'; manifest=json.loads((result/'manifest.json').read_text())
         self.assertEqual(manifest['status'],'completed',manifest.get('errors'))
@@ -183,7 +183,7 @@ class TiberiusIntegration(unittest.TestCase):
         sequences = {'short_window': short, 'long_window': short+'N'*30000}
         def predict(ids, name):
             root=self.root/name;root.mkdir()
-            args=parser().parse_args(['compare','--results','unused','--out',str(root),
+            args=parser().parse_args(['compare-contexts','--results','unused','--out',str(root),
                                      '--tiberius-python',self.python,'--predictor-cache',self.cache,'--offline','--threads','1'])
             rows=[dict(locus_id=key,context_predictor_model='vertebrates',window_bp=len(sequences[key])) for key in ids]
             errors=[]
@@ -199,7 +199,7 @@ class TiberiusIntegration(unittest.TestCase):
         query=self.root/'seed.fna'; write_fasta(query,[('noncoding_seed',self.sequence[:400])])
         mapping=self.root/'models.tsv'; mapping.write_text('genome_id\tmodel\nfirst\tvertebrates\nsecond\tmammalia\n')
         out=self.root/'mixed'
-        self.execute(['analyze','--query',query,'--query-type','dna','--genomes',self.genomes,'--out',out,
+        self.execute(['diagnose','--query',query,'--query-type','dna','--genomes',self.genomes,'--out',out,
                       '--prediction-models',mapping,'--context-proteins',self.references,'--context-reference','none'])
         manifest=json.loads((out/'comparison/manifest.json').read_text())
         self.assertEqual({b['model'] for b in manifest['context_prediction']['batches']},{'vertebrates','mammalia'})
@@ -210,7 +210,7 @@ class TiberiusIntegration(unittest.TestCase):
         query=self.root/'seed.fna'; write_fasta(query,[('noncoding_seed',self.sequence[:400])])
         bad=self.root/'bad.faa'; bad.write_text('>invalid\n'+'M'*40+'*'+'A'*40+'\n')
         out=self.root/'failed_identification'
-        self.execute(['analyze','--query',query,'--query-type','dna','--genomes',self.genomes,'--out',out,
+        self.execute(['diagnose','--query',query,'--query-type','dna','--genomes',self.genomes,'--out',out,
                       '--context-proteins',bad,'--context-reference','none'],expected=1)
         neighbors=table(out/'comparison/neighbors.tsv')
         self.assertTrue(neighbors)
@@ -218,7 +218,7 @@ class TiberiusIntegration(unittest.TestCase):
         self.assertTrue((out/'comparison/dna_pairs.tsv').exists())
         self.assertTrue((out/'report.html').exists())
         short=self.root/'short'
-        self.execute(['compare','--results',out/'search','--out',short,'--window','0','--context-reference','none'])
+        self.execute(['compare-contexts','--results',out/'search','--out',short,'--window','0','--context-reference','none'])
         self.assertEqual({r['context_status'] for r in table(short/'loci.tsv')},{'prediction_window_too_short'})
         self.assertEqual(json.loads((short/'manifest.json').read_text())['context_prediction']['batches'],[])
 

@@ -1,6 +1,6 @@
 # Third-party software and data
 
-The root MIT license covers Gene Context Finder's own code. It does not replace
+The root MIT license covers Batch Gene Conservation Visualizer's own code. It does not replace
 licenses on third-party components, downloaded executables, models or data.
 The distribution metadata uses `MIT AND BSD-3-Clause` to include its vendored
 3Dmol assets and Go notice; project-owned code itself remains MIT.

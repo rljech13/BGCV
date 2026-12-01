@@ -1,4 +1,8 @@
-> The current study route is documented in [PROJECTS.md](PROJECTS.md). Numeric native commands below retain their historical engine/checkpoint meaning; current Stage 3 is the separate synteny review.
+> Compatibility guide for an older engine/checkpoint route. Current BGCV uses
+> three public stages and the commands in [COMMANDS.md](COMMANDS.md). Numeric
+> keys in saved artifacts retain their original meaning.
+
+> The current study route is documented in [PROJECTS.md](PROJECTS.md). Numeric native commands below retain their historical engine/checkpoint meaning; synteny review is part of current Stage 2.
 
 # A workflow with two manual review stops
 
@@ -17,7 +21,7 @@ A successful exit from stages 1/2 means that a checkpoint was written. Its manif
 ## Stage 1 — search, then stop
 
 ```bash
-gene-context search --query targets.faa --query-type protein \
+bgcv search-loci --query targets.faa --query-type protein \
   --genomes genomes.tsv --out results/01_search --threads 8
 ```
 
@@ -36,7 +40,7 @@ Several distinct loci can advance for one pair. Pick one seed per locus; all mat
 ## Stage 2 — predict contexts, then stop
 
 ```bash
-gene-context contexts --review results/01_search/review \
+bgcv prepare-contexts --review results/01_search/review \
   --decisions results/01_search/review/loci.decisions.tsv \
   --out results/02_contexts --threads 8
 ```
@@ -67,7 +71,7 @@ If every pair is explicitly excluded/unresolved, the next command writes a termi
 ## Stage 3 — compare the reviewed inputs
 
 ```bash
-gene-context compare-reviewed --review results/02_contexts \
+bgcv compare-contexts-reviewed --review results/02_contexts \
   --models results/02_contexts/models.decisions.tsv \
   --neighbors results/02_contexts/neighbors.decisions.tsv \
   --out results/03_comparison --threads 8
@@ -91,20 +95,20 @@ Original prediction GFF3 remains raw evidence. The final prediction table recomp
 Create Stage 1 from a saved search:
 
 ```bash
-gene-context review-search --results previous/search --out results/01_review
+bgcv import-loci --results previous/search --out results/01_review
 ```
 
 Create Stage 2 from a completed comparative run:
 
 ```bash
-gene-context review-contexts --results previous/comparison --out results/02_review
+bgcv import-contexts --results previous/comparison --out results/02_review
 ```
 
 For a relocated portable report, pass `--search-results PATH_TO_SAVED_SEARCH`. Its manifest/models fingerprints must match the original comparison. The imported selections remain unapproved: every pair still needs a stage-2 decision. This import covers only the previously prepared windows. To inspect another locus, use Stage 1 and run contexts for that locus.
 
 ## Review on one computer, execute on another
 
-Copy the **whole checkpoint directory**, including `seal.json`, rather than just its tables. Its review ID stays the same. Edit the decision files on the reviewing computer. When resuming elsewhere, `contexts` and `compare-reviewed` accept `--search-results PATH_TO_THE_SAME_SEARCH`. Every recorded source fingerprint must match; this changes the source location without regenerating the checkpoint or silently reusing decisions against different evidence.
+Copy the **whole checkpoint directory**, including `seal.json`, rather than just its tables. Its review ID stays the same. Edit the decision files on the reviewing computer. When resuming elsewhere, `prepare-contexts` and `compare-contexts-reviewed` accept `--search-results PATH_TO_THE_SAME_SEARCH`. Every recorded source fingerprint must match; this changes the source location without regenerating the checkpoint or silently reusing decisions against different evidence.
 
 Prediction of newly selected loci still requires the original genome files. Comparison from an existing context checkpoint uses its saved windows/predictions and needs the matching saved search exports, BLAST+ and MAFFT; it does not need the complete genomes or Tiberius runtime.
 
@@ -112,4 +116,4 @@ Prediction of newly selected loci still requires the original genome files. Comp
 
 Each decision row contains the unique `review_id` of its checkpoint. Decisions from a different or regenerated checkpoint are rejected even if model IDs happen to match. Evidence files are sealed by SHA-256. Source manifest, candidate tables and source sequence exports are also checked. Editing a decision TSV is expected; editing a model, window, state file or other sealed evidence invalidates the checkpoint. Create a fresh stage if the evidence needs to change. Unknown IDs, duplicate/missing pair rows and blank decisions stop execution before downstream computation. The decision files are review data, not shell commands.
 
-Existing `analyze`/`compare` commands remain available for uninterrupted diagnostic runs. They bypass these manual gates and should be used explicitly for that purpose. The staged workflow does not yet replace family/copy validation with an automatic classifier: human review supplies that decision.
+Existing `diagnose`/`compare-contexts` commands remain available for uninterrupted diagnostic runs. They bypass these manual gates and should be used explicitly for that purpose. The staged workflow does not yet replace family/copy validation with an automatic classifier: human review supplies that decision.

@@ -43,7 +43,7 @@ class Download:
             time.sleep(max(0, 1-(time.monotonic()-self.last)))
             self.last = time.monotonic()
             try:
-                with urlopen(Request(url, headers={'User-Agent': 'GeneContextFinder/AFDB-prototype', 'Accept': '*/*'}), timeout=25) as response:
+                with urlopen(Request(url, headers={'User-Agent': 'BGCV/AFDB-prototype', 'Accept': '*/*'}), timeout=25) as response:
                     trusted_url(response.url)
                     raw = response.read(maximum+1)
                     if len(raw)>maximum:

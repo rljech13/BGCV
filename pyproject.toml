@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gene-context-finder"
-version = "0.13.3.dev1"
-description = "Find genes and their genomic surroundings from DNA or protein queries"
+name = "batch-gene-conservation-visualizer"
+version = "0.13.3.dev2"
+description = "Batch Gene Conservation Visualizer: discover, review and compare gene models"
 readme = "README.md"
 license = "MIT AND BSD-3-Clause"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "genecontext/vendor/*LICENSE*.txt", "genecontext/vendor/review/LICENSE-*.txt"]
@@ -21,10 +21,10 @@ Repository = "https://github.com/rljech13/gene-context-finder"
 Issues = "https://github.com/rljech13/gene-context-finder/issues"
 
 [project.scripts]
-gene-context = "genecontext.cli:main"
+bgcv = "genecontext.cli:main"
 
 [tool.setuptools]
-packages = ["genecontext"]
+packages = ["bgcv", "genecontext"]
 
 [tool.setuptools.package-data]
 genecontext = ["*.txt", "*.tsv", "*.html", "*.js", "vendor/*.js", "vendor/*.txt", "vendor/*.json", "vendor/review/*.txt", "vendor/review/build.json", "vendor/review/review-*", "vendor/legacy_review/*"]

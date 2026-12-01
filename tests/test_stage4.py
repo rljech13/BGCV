@@ -59,7 +59,7 @@ def pdb(root,sequence):
 
 class Stage4Contract(unittest.TestCase):
     def args(self,source,out,*extra):
-        return parser().parse_args(['stage4','--results',str(source),'--out',str(out),'--tree','none',*extra])
+        return parser().parse_args(['report','--results',str(source),'--out',str(out),'--tree','none',*extra])
 
     def test_preview_is_explicit_no_orthology_or_mrna_claim_and_exact_exports(self):
         with tempfile.TemporaryDirectory() as tmp:

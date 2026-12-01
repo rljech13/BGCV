@@ -10,14 +10,14 @@ Run from a terminal on the machine where you want the analysis to run:
 git clone https://github.com/rljech13/gene-context-finder.git
 cd gene-context-finder
 conda env create -f environment.yml
-conda activate gene-context
-gene-context setup-predictor --with-reference
-gene-context doctor
+conda activate bgcv
+bgcv setup-predictor --with-reference
+bgcv doctor
 ```
 
 Create the environment from the repository root so `pip: -e .` resolves correctly. Mamba can replace conda. The environment provides Python 3.12, Git, samtools, miniprot, BLAST+ (including TBLASTn), MAFFT and IQ-TREE. `setup-predictor` installs the pinned Tiberius 2.0.9 CPU runtime in a separate virtual environment and prepares the two shared models. It avoids TensorFlow CUDA extras; no GPU is required. Existing installations can use `conda env update -f environment.yml` and then run setup.
 
-With existing tools, use Python >=3.10 and install the package with `python -m pip install -e .`. Alternatively, run `python -m genecontext` from this checkout. External tools must be on PATH. Linux/macOS are supported where tool builds are available; use Linux under WSL on Windows. Miniprot needs x86_64 or ARM hardware. See [validation](VALIDATION.md) for tested environments.
+With existing tools, use Python >=3.10 and install the package with `python -m pip install -e .`. Alternatively, run `python -m bgcv` from this checkout. External tools must be on PATH. Linux/macOS are supported where tool builds are available; use Linux under WSL on Windows. Miniprot needs x86_64 or ARM hardware. See [validation](VALIDATION.md) for tested environments.
 
 ## Predictor and naming caches
 
@@ -30,9 +30,9 @@ Swiss-Prot is separate, under `~/.cache/gene-context/references/swissprot`. `--w
 For custom locations, use matching flags during setup **and analysis**:
 
 ```bash
-gene-context setup-predictor --predictor-cache /data/gcf-predictor \
+bgcv setup-predictor --predictor-cache /data/gcf-predictor \
   --reference-cache /data/gcf-references --with-reference
-gene-context analyze --query targets.faa --query-type protein \
+bgcv diagnose --query targets.faa --query-type protein \
   --genomes genomes.tsv --out results/analysis --threads 4 --offline \
   --predictor-cache /data/gcf-predictor --reference-cache /data/gcf-references
 ```
@@ -85,7 +85,7 @@ Check identifiers and CDS/protein agreement. `--query-type cds` expects spliced 
 Run with the local genome table:
 
 ```bash
-gene-context analyze --query queries/chicken_targets.faa --query-type protein \
+bgcv diagnose --query queries/chicken_targets.faa --query-type protein \
   --genomes genomes.tsv --out results/analysis --threads 8
 ```
 
@@ -102,14 +102,14 @@ URL table → download → local files + genomes.tsv → run
 Preview one assembly without downloading:
 
 ```bash
-gene-context download --manifest examples/vertebrates18.download.tsv \
+bgcv download --manifest examples/vertebrates18.download.tsv \
   --out data/vertebrates18 --only GCF_016699485.2 --dry-run
 ```
 
 Download that assembly's genome and available GFF3:
 
 ```bash
-gene-context download --manifest examples/vertebrates18.download.tsv \
+bgcv download --manifest examples/vertebrates18.download.tsv \
   --out data/vertebrates18 --only GCF_016699485.2
 ```
 
@@ -122,7 +122,7 @@ Use the generated table in the search:
 The downloader supplies genome paths. Use the matching model table to select the two shared models:
 
 ```bash
-gene-context analyze --query queries/chicken_targets.faa --query-type protein \
+bgcv diagnose --query queries/chicken_targets.faa --query-type protein \
   --genomes data/vertebrates18/genomes.tsv --out results/downloaded_analysis \
   --prediction-models examples/vertebrates18.models.tsv --threads 8
 ```

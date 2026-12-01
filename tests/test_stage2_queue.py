@@ -51,7 +51,7 @@ class SharedQueueTests(unittest.TestCase):
             root=Path(t);queue=Queue(root/'queue');atomic(queue.root/'state.json',dict(policy=DEFAULTS,jobs=[]))
             source=root/'source';source.mkdir();(source/'evidence.json').write_text('{}')
             draft=root/'draft.json';draft.write_text('{"selection":1}')
-            spec=dict(source='pinned-source',panel='KLF5',command=[sys.executable,'-m','genecontext','stage2','--results',str(source),'--draft',str(draft),'--out',str(root/'a'),'--threads','16'])
+            spec=dict(source='pinned-source',panel='KLF5',command=[sys.executable,'-m','bgcv','prepare-models','--results',str(source),'--draft',str(draft),'--out',str(root/'a'),'--threads','16'])
             self.assertEqual(queue.add(spec),('Q0001',True))
             other=deepcopy(spec);other['command'][other['command'].index('--out')+1]=str(root/'b')
             self.assertEqual(queue.add(other),('Q0001',False))
@@ -63,7 +63,7 @@ class SharedQueueTests(unittest.TestCase):
         with TemporaryDirectory() as t:
             q=Queue(t);atomic(q.root/'state.json',dict(policy=DEFAULTS,jobs=[]))
             with self.assertRaisesRegex(ValueError,'Only a pinned'):q.add(dict(command=['echo','wrong']))
-            with self.assertRaisesRegex(ValueError,'thread budget'):q.add(dict(source='source',command=[sys.executable,'-m','genecontext','stage2','--out',str(Path(t)/'out'),'--threads','65']))
+            with self.assertRaisesRegex(ValueError,'thread budget'):q.add(dict(source='source',command=[sys.executable,'-m','bgcv','prepare-models','--out',str(Path(t)/'out'),'--threads','65']))
 
     def test_migration_renders_completed_legacy_result_before_new_links_exist(self):
         with TemporaryDirectory() as t:

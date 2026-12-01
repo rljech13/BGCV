@@ -21,7 +21,7 @@ function context(){
  let reason='';
  if(!handoff||handoff.review_id!==source||handoff.alignment_review_id!==seed.review_id||handoff.decisions?.review_id!==source)reason='Confirm the selected set in Stage 2, then review its synteny.';
  else if(canonical(selection(handoff.decisions))!==canonical(selection(draft))||(saved&&canonical(selection(saved))!==canonical(selection(draft))))reason='The model selection changed. Confirm the current set in Stage 2 and review its synteny again.';
- else if(saved&&canonical(saved.pairs||{})!==canonical(draft?.pairs||{}))reason='The context changed in another tab. Reload Stage 3 before approving a reference.';
+ else if(saved&&canonical(saved.pairs||{})!==canonical(draft?.pairs||{}))reason='The context changed in another tab. Reload Stage 2 before approving a reference.';
  else if(!chosen.length)reason='The confirmed set contains no target gene models.';
  return {draft,handoff,chosen,reason,signature:handoff?canonical({handoff:snapshot(handoff),synteny_pairs:draft?.pairs||{}}):''};
 }

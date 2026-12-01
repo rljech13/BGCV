@@ -17,7 +17,7 @@ class QuerySources(unittest.TestCase):
             root=Path(t);f=root/'q.faa'
             f.write_text('>sample_NP_123.1 protein [organism=Species one] [GeneID=123]\nM'+'A'*40+'\n>other protein [Species two]\nM'+'C'*40+'\n')
             info=fasta_metadata(f);self.assertEqual(info['sample_NP_123.1']['species'],'Species one');self.assertEqual(info['sample_NP_123.1']['gene_id'],'123');self.assertEqual(info['sample_NP_123.1']['protein'],'NP_123.1')
-            args=parser().parse_args(['stage1','--gene','GENE','--query',str(f),'--query-type','protein','--genomes','unused','--out','unused'])
+            args=parser().parse_args(['discover','--gene','GENE','--query',str(f),'--query-type','protein','--genomes','unused','--out','unused'])
             queries,_=panel(args);self.assertEqual(queries[0]['members'][0]['gene_id'],'123');self.assertIn('[organism=',queries[0]['members'][0]['source_header'])
             meta=root/'meta.tsv';meta.write_text('query\tspecies\tgene_id\nsample_NP_123.1\tSpecies curated\t456\nother\tSpecies two\t\n');args.query_metadata=str(meta)
             queries,_=panel(args);self.assertEqual(queries[0]['members'][0]['species'],'Species curated');self.assertEqual(queries[0]['members'][0]['gene_id'],'456')

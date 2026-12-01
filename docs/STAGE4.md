@@ -1,31 +1,31 @@
 # Evidence and conservation report (manuscript Stage 3)
 
-`stage4` is the compatible backend/CLI name; `evidence-report` is its descriptive
-alias. The saved Stage 2 model/context export feeds this report. The technical
-checkpoint names in historical examples below are retained for compatibility.
+Run `bgcv report` for Stage 3. The saved Stage 2 model/context export feeds
+this report. Older checkpoint schema keys and filenames are retained as data;
+old command spellings are removed. See [COMMANDS.md](COMMANDS.md).
 The current B/A/S/D formula, fixed references, bounds and exports are documented
 in [CONSERVATION_SCORE.md](CONSERVATION_SCORE.md). Trees add no conservation points.
 
 
-Stage 4 reads the exact reviewed Stage 3 handoff and reuses its saved alignment,
+`bgcv report` reads the exact reviewed Stage 2 handoff and reuses its saved alignment,
 tree and synteny. The primary-model table, individual cards and separate-cases
 table show the selected models, their evidence and score components. A linked
 review session lets you [reopen the saved analysis for a particular model](REPORT_PORTABILITY.md#move-from-a-stage-4-model-back-to-the-editor).
 
 ```sh
-gene-context stage4 --handoff Stage4-input.json --out "Stage 4"
+bgcv report --handoff Stage4-input.json --out "Stage 3"
 ```
 
 Use `--structures structures.json` to add an existing exact-sequence structure
 catalogue. Orthology and structure-prediction approvals remain explicit review actions.
 
-### Historical sealed Stage 3 reports
+### Historical sealed comparison checkpoints (technical key `stage3`)
 
 ```sh
-gene-context stage4 --results "Stage 3" --decisions stage3.final.decisions.json --out "Stage 4"
+bgcv report --results "Stage 3" --decisions stage3.final.decisions.json --out "Stage 3"
 ```
 
-Without `--decisions`, the command uses Stage 3's saved finalization state.
+Without `--decisions`, the legacy input route uses the comparison checkpoint’s saved finalization state.
 Unreviewed primary choices are rejected unless `--preview` is explicitly set.
 Preview reports have an unmistakable banner and never become manual approval.
 The saved reference panel and source annotation can support a candidate, but
@@ -39,7 +39,7 @@ Genomic windows and thousands of intermediate alignment files are not copied.
 
 ## Gene trees
 
-Current Stage 4 handoffs reuse the selected Stage 2 tree and preserve the
+Current Stage 3 handoffs reuse the selected Stage 2 tree and preserve the
 available rooted and unrooted Newick views. The tree-building options below are
 for the historical `--results` route. To revise a current tree, open the saved
 editor, rebuild the tree there and regenerate the dossier from Stage 3.
@@ -107,12 +107,12 @@ To attach the viewer to a sealed prototype and reproduce its structural pairs
 with explicit transforms (trees, sequences and manual choices stay unchanged):
 
 ```sh
-gene-context stage4-viewer --results "Stage 4" --out STOP4_WITH_3D --structures structures.json --usalign /path/to/USalign
+bgcv structure-viewer --results "Stage 3" --out STOP4_WITH_3D --structures structures.json --usalign /path/to/USalign
 ```
 
 The optional structure catalogue can restore full atomic coordinates. Every CA
 residue, position and confidence must match the structure already measured in
-Stage 4. The source result and its manual choices stay unchanged. The viewer bundle
+Stage 3. The source result and its manual choices stay unchanged. The viewer bundle
 and license are shipped under `genecontext/vendor/`, pinned by hash in
 `3Dmol-source.json`. Browser WebGL support is required for interactive rendering.
 
@@ -136,7 +136,7 @@ For the new alignment-first route, use the approval JSON downloaded **after
 synteny** (only the approved native proteins may appear in this FASTA):
 
 ```bash
-gene-context af3-prepare --fasta approved.references.faa \
+bgcv af3-prepare --fasta approved.references.faa \
   --approval stage3.synteny.references.json --out SERVER_REQUESTS
 ```
 
@@ -147,8 +147,8 @@ flags as new post-synteny approval.
 For a whole multi-gene/multi-species collection:
 
 ```bash
-gene-context af3-approval --results "Stage 3" --decisions final.json --out final.references.json
-gene-context af3-campaign --fasta all.selected.proteins.faa \
+bgcv af3-approval --results "Stage 3" --decisions final.json --out final.references.json
+bgcv af3-campaign --fasta all.selected.proteins.faa \
   --approval final.references.json \
   --metadata models.by_sequence_id.json --out SERVER_CAMPAIGN \
   --completed prior/verified-result --first-batch-size 28
@@ -168,10 +168,10 @@ looked up by gene name. The Server's documented JSON upload is the initial
 transport; the prototype does not rely on internal browser RPC endpoints.
 
 ```bash
-gene-context stage4 --results "Stage 3" --decisions final.json --out STOP4_SERVER \
+bgcv report --results "Stage 3" --decisions final.json --out STOP4_SERVER \
   --structure-provider alphafold-server --structure-limit 2
 # Or prepare independently from an exact selected FASTA:
-gene-context af3-prepare --fasta final.proteins.faa --approval final.references.json --out SERVER_REQUESTS --limit 2
+bgcv af3-prepare --fasta final.proteins.faa --approval final.references.json --out SERVER_REQUESTS --limit 2
 ```
 
 In AlphaFold Server, upload `upload.server.json`, open each saved draft and submit
@@ -182,8 +182,8 @@ reported without substituting unknown residues. Identical proteins share a job.
 After completion, download the original job ZIP and import it into a new directory:
 
 ```bash
-pip install 'gene-context-finder[structures]'
-gene-context af3-import --requests SERVER_REQUESTS/requests.json \
+python -m pip install '.[structures]'  # from the cloned BGCV repository
+bgcv af3-import --requests SERVER_REQUESTS/requests.json \
   --archive downloaded-job.zip --out SERVER_RESULT \
   --source-url https://alphafoldserver.com/fold/JOB_ID
 ```
@@ -198,8 +198,8 @@ structure follows the Server's ranking. All returned samples,
 MSAs, templates and output terms remain in the original `source.zip`; selected
 raw mmCIF, confidence files and conversion details are also retained. Chain-A PDB
 conversion changes decimal precision; the raw structure is preserved. The
-catalogue can be supplied with `stage4 --structures SERVER_RESULT/catalogue.json`.
-Use a new Stage 4 directory and preserve the existing report and decisions.
+catalogue can be supplied with `report --structures SERVER_RESULT/catalogue.json`.
+Use a new Stage 3 directory and preserve the existing report and decisions.
 
 ### Extension boundary
 
@@ -221,14 +221,14 @@ round trip, not biological functional equivalence or all future service formats.
 
 ### Experimental API preparation and retrieval
 
-Stage 4 can explicitly look up existing exact-sequence monomers through AlphaFold
+Stage 3 can explicitly look up existing exact-sequence monomers through AlphaFold
 DB, or prepare requests for genuinely new AlphaFold 3 predictions. They are
 separate operations and have separate statuses:
 
 ```sh
-gene-context stage4 --results "Stage 3" --decisions final.json --out STOP4_WITH_AFDB \
+bgcv report --results "Stage 3" --decisions final.json --out STOP4_WITH_AFDB \
   --structure-provider afdb --structure-limit 3
-gene-context stage4 --results "Stage 3" --decisions final.json --out STOP4_AF3_REQUESTS \
+bgcv report --results "Stage 3" --decisions final.json --out STOP4_AF3_REQUESTS \
   --structure-provider af3-prepare --structure-limit 3
 ```
 
@@ -252,8 +252,8 @@ a separate choice; see [service access comparison](STRUCTURE_SERVICES.md).
 These steps can also be run separately against an exact protein FASTA:
 
 ```sh
-gene-context structure-fetch --fasta "Stage 3/selected.proteins.faa" --out AFDB_CATALOGUE
-gene-context af3-prepare --fasta final.proteins.faa --approval final.references.json --out AF3_REQUESTS --limit 2
+bgcv structure-fetch --fasta "Stage 3/selected.proteins.faa" --out AFDB_CATALOGUE
+bgcv af3-prepare --fasta final.proteins.faa --approval final.references.json --out AF3_REQUESTS --limit 2
 ```
 
 The AFDB catalogue is accepted by the ordinary offline `--structures` importer.
@@ -263,7 +263,7 @@ response alongside the pinned cache. Network errors are not cached as missing
 models. Verified not-found responses remain pinned until explicit refresh.
 PAE matrices are dimension/value checked and downloadable; domain interpretation
 and a PAE plot are outside this prototype. pLDDT remains separate from measured
-structural similarity. The default `stage4` command is offline. Both structure
+structural similarity. The default `report` command is offline. Both structure
 providers work through `project.json` stage4 options without changing saved
 Stage 1–3 decisions. Downloading or predicting a structure never approves a gene.
 
@@ -304,13 +304,13 @@ neighbor anchors, transcripts and structures remain explicit missing evidence.
 
 ## Automatic synteny S
 
-Stage 4 computes S automatically from the matching original dataset manifest:
+Stage 3 computes S automatically from the matching original dataset manifest:
 
 ```sh
-gene-context stage4 --handoff Stage4-input.json --genomes genomes.tsv --out Stage4
+bgcv report --handoff Stage4-input.json --genomes genomes.tsv --out Stage4
 ```
 
-Projects pass `--genomes` and a shared cache themselves. Both Stage 4 input routes
+Projects pass `--genomes` and a shared cache themselves. Both Stage 3 input routes
 use the same preparer: physical neighbors, full-proteome reciprocal searches,
 unmasked self calibration, independent species frame and bounded joint score.
 There is no manual assembly of scoring JSON. OpenTree/TimeTree relationships are

@@ -35,14 +35,14 @@ type stage4Input struct {
 
 func (a *App) checkStage4Input(envelope stage4Envelope) error {
 	if digest([]byte(envelope.Payload)) != envelope.SHA {
-		return errors.New("Stage 4 input checksum differs")
+		return errors.New("Stage 3 input checksum differs")
 	}
 	var input stage4Input
 	if err := json.Unmarshal([]byte(envelope.Payload), &input); err != nil {
 		return err
 	}
 	if input.SourceReviewID != a.data.SourceReviewID || input.AlignmentReviewID != a.data.ReviewID || len(input.Analyses) == 0 {
-		return errors.New("Stage 4 input belongs to a different review session")
+		return errors.New("Stage 3 input belongs to a different review session")
 	}
 	for _, member := range input.Members {
 		known, ok := a.byID[member.ID]
@@ -75,7 +75,7 @@ func (a *App) checkStage4Input(envelope stage4Envelope) error {
 				return err
 			}
 			if digest(expected) != digest(actual) {
-				return errors.New("Stage 4 input differs from the saved alignment or tree")
+				return errors.New("Stage 3 input differs from the saved alignment or tree")
 			}
 		}
 	}
@@ -83,7 +83,7 @@ func (a *App) checkStage4Input(envelope stage4Envelope) error {
 }
 
 func (a *App) runStage4(input, report string, verifyExisting bool) error {
-	args := []string{"-m", "genecontext", "stage4", "--handoff", input, "--review-app", a.root, "--out", report, "--structure-provider", "none"}
+	args := []string{"-m", "bgcv", "report", "--handoff", input, "--review-app", a.root, "--out", report, "--structure-provider", "none"}
 	if verifyExisting {
 		args = append(args, "--verify-existing")
 	} else if a.stage4Structures != "" {
@@ -94,10 +94,10 @@ func (a *App) runStage4(input, report string, verifyExisting bool) error {
 	defer cancel()
 	log, err := exec.CommandContext(ctx, a.stage4Python, args...).CombinedOutput()
 	if ctx.Err() != nil {
-		return errors.New("Stage 4 operation timed out")
+		return errors.New("Stage 3 operation timed out")
 	}
 	if err != nil {
-		return fmt.Errorf("Stage 4 operation failed: %s", strings.TrimSpace(string(log)))
+		return fmt.Errorf("Stage 3 operation failed: %s", strings.TrimSpace(string(log)))
 	}
 	return nil
 }
@@ -141,7 +141,7 @@ func (a *App) saveStage4(envelope stage4Envelope) (string, error) {
 			return "", err
 		}
 		if !bytes.Equal(saved, raw) {
-			return "", errors.New("Saved Stage 4 input differs from the selected handoff")
+			return "", errors.New("Saved Stage 3 input differs from the selected handoff")
 		}
 		if err = a.runStage4(input, filepath.Join(final, "dossier"), true); err != nil {
 			return "", err
@@ -170,7 +170,7 @@ func (a *App) saveStage4(envelope stage4Envelope) (string, error) {
 		return "", err
 	}
 	if _, err = os.Stat(filepath.Join(report, "seal.json")); err != nil {
-		return "", errors.New("Stage 4 producer did not save a sealed report")
+		return "", errors.New("Stage 3 producer did not save a sealed report")
 	}
 	if err = os.Rename(temp, final); err != nil {
 		if _, existing := os.Stat(final); existing != nil {
@@ -183,7 +183,7 @@ func (a *App) saveStage4(envelope stage4Envelope) (string, error) {
 
 func (a *App) handleStage4(w http.ResponseWriter, r *http.Request) {
 	if a.stage4Python == "" {
-		http.Error(w, "Start the app with gene-context review-workflow to open Stage 4 here", http.StatusNotFound)
+		http.Error(w, "Start the app with bgcv review-workflow to open Stage 3 here", http.StatusNotFound)
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -213,7 +213,7 @@ func (a *App) handleStage4(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {
-		fail(w, errors.New("Expected one Stage 4 input"))
+		fail(w, errors.New("Expected one Stage 3 input"))
 		return
 	}
 	href, err := a.saveStage4(envelope)

@@ -184,7 +184,7 @@ class RealStage3(unittest.TestCase):
             write_fasta(source/'target_support/subjects.faa',{'q':next(iter(aa.values()))}.items())
             (source/'evidence.json').write_text(json.dumps(d));write_outputs(source,d)
             decisions=root/'choices.json';decisions.write_text(json.dumps(s))
-            args=parser().parse_args(['stage3','--results',str(source),'--decisions',str(decisions),'--out',str(root/'result'),'--threads','1','--control-run'])
+            args=parser().parse_args(['compare-models','--results',str(source),'--decisions',str(decisions),'--out',str(root/'result'),'--threads','1','--control-run'])
             args.genomic_context=genomic_context
             args.validate_only=True;self.assertEqual(run(args),0);self.assertFalse((root/'result').exists())
             args.validate_only=False;self.assertEqual(run(args),0)
@@ -219,7 +219,7 @@ class RealStage3(unittest.TestCase):
             with (root/'result/species_conservation_profile.tsv').open() as handle:
                 self.assertEqual({r['eligible_species'] for r in csv.DictReader(handle,delimiter='\t')},{'2'})
             from genecontext.stage3_report import refresh
-            args_report=parser().parse_args(['stage3-report','--results',str(root/'result'),'--out',str(root/'refreshed')])
+            args_report=parser().parse_args(['comparison-report','--results',str(root/'result'),'--out',str(root/'refreshed')])
             self.assertEqual(refresh(args_report),0)
             for file in ['selected.cds.fna','selected.proteins.faa','decisions.snapshot.json','comparison.json','manifest.json']:
                 self.assertEqual(sha256(root/'result'/file),sha256(root/'refreshed'/file))

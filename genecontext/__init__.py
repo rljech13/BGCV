@@ -1,3 +1,6 @@
-"""Sequence-driven gene and genomic-context extraction."""
+"""Batch Gene Conservation Visualizer scientific engine and compatibility API."""
 
-__version__ = "0.13.3.dev1"
+__version__ = "0.13.3.dev2"
+APP_NAME = "Batch Gene Conservation Visualizer"
+APP_ABBREVIATION = "BGCV"
+DISTRIBUTION_NAME = "batch-gene-conservation-visualizer"

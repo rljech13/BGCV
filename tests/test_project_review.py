@@ -150,7 +150,7 @@ class SequentialStudy(unittest.TestCase):
             project, _, choices, review = workspace(root)
             path = root/'export.json'
             data = exported(project, review, choices, path)
-            argv = ['stage4', '--handoff', str(path), '--review-app',
+            argv = ['report', '--handoff', str(path), '--review-app',
                     str(project.root/review['directory']), '--out', str(root/'linked')]
             args = parser().parse_args(argv)
             self.assertEqual(run(args), 0)
@@ -173,7 +173,7 @@ class SequentialStudy(unittest.TestCase):
             exported(project, review, choices, path)
             app = project.root/review['directory']
             dossier = root/'linked'
-            argv = ['stage4', '--handoff', str(path), '--review-app', str(app), '--out', str(dossier)]
+            argv = ['report', '--handoff', str(path), '--review-app', str(app), '--out', str(dossier)]
             self.assertEqual(run(parser().parse_args(argv)), 0)
             args = parser().parse_args([*argv, '--verify-existing'])
             before = hashes(dossier)
@@ -213,6 +213,6 @@ class SequentialStudy(unittest.TestCase):
     def test_new_route_does_not_execute_the_legacy_stage3(self):
         with tempfile.TemporaryDirectory() as tmp:
             p,_,_,_=workspace(Path(tmp))
-            with self.assertRaisesRegex(ValueError,'synteny review page'):plan(p,'custom','stage3')
+            with self.assertRaisesRegex(ValueError,'not a separate stage'):plan(p,'custom','stage3')
 
 if __name__=='__main__':unittest.main()

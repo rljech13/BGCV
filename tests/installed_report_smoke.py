@@ -21,6 +21,13 @@ def main():
     parser.add_argument('--runtime', type=Path)
     args = parser.parse_args()
     import genecontext
+    import bgcv
+    from importlib.metadata import distribution
+    from importlib.util import find_spec
+    installed = distribution(bgcv.DISTRIBUTION_NAME)
+    assert installed.version == bgcv.__version__
+    assert {e.name for e in installed.entry_points if e.group == 'console_scripts'} == {'bgcv'}
+    assert find_spec('genecontext.__main__') is None
     checkout = Path(__file__).resolve().parents[1]
     if Path(genecontext.__file__).resolve().is_relative_to(checkout):
         raise SystemExit('Run from a clean installed environment outside the checkout')
@@ -48,11 +55,11 @@ def main():
     from test_project_review import save_export
     save_export(export, data)
     def cli(*argv):
-        result = subprocess.run([sys.executable, '-m', 'genecontext', *map(str, argv)],
+        result = subprocess.run([sys.executable, '-m', 'bgcv', *map(str, argv)],
                                 capture_output=True, text=True, check=True)
         return result.stdout
     cli('project', 'handoff', '--project', project.root, '--target', 'custom', '--file', export)
-    cli('project', 'run', '--project', project.root, '--target', 'custom', '--stage', 'stage4')
+    cli('project', 'run', '--project', project.root, '--target', 'custom', '--stage', 'report')
     from genecontext.project_run import plan
     assert plan(project, 'custom', 'stage4')['action'] == 'reuse'
     result = project.current(project.load(), 'custom', 'stage4')
@@ -64,7 +71,7 @@ def main():
         import os
         env = dict(os.environ, GCF_REVIEW_BIN_DIR=str(args.runtime.resolve()))
         package = root/'portable'
-        subprocess.run([sys.executable, '-m', 'genecontext', 'review-package', '--results',
+        subprocess.run([sys.executable, '-m', 'bgcv', 'review-package', '--results',
                         str(review_root), '--out', str(package)], env=env, check=True)
         with zipfile.ZipFile(package/'review_app.zip') as archive:
             assert archive.testzip() is None

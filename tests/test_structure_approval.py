@@ -69,7 +69,7 @@ class FinalReferenceGate(unittest.TestCase):
         from genecontext.stage4 import run
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/'source';source.mkdir();fixture(source,False)
-            args=parser().parse_args(['stage4','--results',str(source),'--out',str(root/'out'),
+            args=parser().parse_args(['report','--results',str(source),'--out',str(root/'out'),
                 '--tree','none','--preview','--structure-provider','alphafold-server'])
             with self.assertRaisesRegex(ValueError,'Only explicitly'):run(args)
             self.assertFalse((root/'out').exists())

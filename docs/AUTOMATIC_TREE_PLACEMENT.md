@@ -1,3 +1,7 @@
+> Historical experimental diagnostics, now accessed with `bgcv tree-diagnostics`.
+> These diagnostics do not contribute to B/A/S/D. Current tree review is
+> qualitative in Stage 3; rebuild models, alignments and trees in Stage 2.
+
 # Automatic model placement and Stage4 review
 
 The same gene-independent rule assesses every exact model on its shared gene
@@ -62,17 +66,17 @@ proposals; client-supplied scores do not override the calculation.
 
 ## Commands
 
-    gene-context tree-assess --tree gene.nwk --models models.json \
+    bgcv tree-diagnostics --tree gene.nwk --models models.json \
       --species-tree species.nwk --out proposed
 
 models.json is a list of records containing model_id, tree_id and taxon; optional
 protein_sha256 and primary fields preserve identities and peer eligibility.
 The output is a proposal, not an automatically approved study score.
 
-    gene-context stage4 --handoff Stage4-input.json --out new-dossier \
+    bgcv report --handoff Stage4-input.json --out new-dossier \
       --species-tree species.nwk --structure-provider none
-    gene-context tree-review --results new-dossier
-    gene-context tree-review-apply --results new-dossier \
+    bgcv tree-review --results new-dossier
+    bgcv tree-review-apply --results new-dossier \
       --reviews returned-tree-reviews.json --out confirmed-dossier
 
 An older sealed native Stage4 dossier can be prepared into a separate review copy

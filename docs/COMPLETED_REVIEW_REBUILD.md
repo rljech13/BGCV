@@ -1,6 +1,6 @@
 # Rebuild a completed report in the current review form
 
-`python -m genecontext.legacy_review --results ORIGINAL --out NEW --title GENE`
+`python -m bgcv.legacy_review --results ORIGINAL --out NEW --title GENE`
 creates a new presentation. It never modifies the original result directory.
 The original prepared model report must match its seal, selected model IDs must
 match the consumed decision snapshot, and every imported protein/CDS must match

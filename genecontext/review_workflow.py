@@ -1,4 +1,4 @@
-"""Start a saved portable review with linked, versioned Stage 4 dossiers."""
+"""Start a saved portable review with linked, versioned Stage 3 dossiers."""
 
 import json
 import os
@@ -21,7 +21,7 @@ def editor_page(source):
         if not script.lstrip().startswith("// gcf-stop4-handoff-v1"):
             return match[0]
         if replaced:
-            raise ValueError("The review app contains more than one Stage 4 handoff")
+            raise ValueError("The review app contains more than one Stage 3 handoff")
         replaced = True
         return opening + (root / "stop4_handoff.txt").read_text(encoding="utf-8") + closing
 
@@ -60,7 +60,7 @@ def serve(args):
     helper = helper_path(app)
     capabilities = subprocess.run([str(helper), "-help"], capture_output=True, text=True, timeout=10)
     if "-stage4-python" not in capabilities.stderr + capabilities.stdout:
-        raise ValueError("Update the portable review runtime to use linked Stage 4; the saved app can be reused")
+        raise ValueError("Update the portable review runtime to use linked Stage 3; the saved app can be reused")
     with tempfile.TemporaryDirectory(prefix="gcf-workflow-page-") as scratch:
         path = Path(scratch) / "report.html"
         path.write_text(page, encoding="utf-8")
@@ -90,7 +90,7 @@ def snapshot_review(root, action):
     elif action == "save":
         response = state.save(json.load(sys.stdin))
     else:
-        raise ValueError("Unknown Stage 4 review operation")
+        raise ValueError("Unknown Stage 3 review operation")
     json.dump(response, sys.stdout, ensure_ascii=False, allow_nan=False)
 
 

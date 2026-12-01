@@ -32,7 +32,7 @@ class ResearchCache:
         else:
             if self.offline:raise ValueError('Offline research cache missing: '+url)
             data=None if payload is None else json.dumps(payload).encode()
-            request=Request(url,data=data,headers={'Content-Type':'application/json','User-Agent':'GeneContextFinder/species-frame-v1'})
+            request=Request(url,data=data,headers={'Content-Type':'application/json','User-Agent':'BGCV/species-frame-v1'})
             with urlopen(request,timeout=45)as response:
                 if int(response.headers.get('Content-Length','0'))>32*1024*1024:raise ValueError('Species response too large')
                 raw=response.read(32*1024*1024+1)

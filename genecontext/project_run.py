@@ -11,11 +11,12 @@ from uuid import uuid4
 from .project import (Project, STAGES, PATH_OPTIONS, atomic, attach, checkpoint,
                       init, now, path_from, record_decision, signature, verify_record)
 from .sequence import sha256
+from .naming import COMMAND_NAMES, STUDY_STEPS
 
 
 def options_argv(project, tid, stage):
     from .cli import parser
-    command = next(a for a in parser()._actions if isinstance(a, argparse._SubParsersAction)).choices[stage]
+    command = next(a for a in parser()._actions if isinstance(a, argparse._SubParsersAction)).choices[COMMAND_NAMES[stage]]
     actions = {a.dest: a for a in command._actions}
     result = []
     for key, value in project.options(tid, stage).items():
@@ -45,7 +46,7 @@ def options_argv(project, tid, stage):
 def native_args(project, tid, stage, *, out, source=None, decision=None, validation=False):
     from .cli import parser
     target = project.target(tid)
-    argv = [stage, '--out', str(out)]
+    argv = [COMMAND_NAMES[stage], '--out', str(out)]
     if stage == 'stage1':
         argv += ['--gene', target['gene'], '--query', str(path_from(project.root, target['query'])),
                  '--query-type', target['query_type'], '--genomes', str(project.genomes)]
@@ -78,8 +79,9 @@ def argv_for(args):
     """Round-trip the existing parser's destinations, keeping native defaults."""
     # Only actions defined by the native parser are serialized.
     from .cli import parser
-    command = next(a for a in parser()._actions if isinstance(a, argparse._SubParsersAction)).choices[args.command]
-    result = [args.command]
+    public = COMMAND_NAMES.get(args.command, args.command)
+    command = next(a for a in parser()._actions if isinstance(a, argparse._SubParsersAction)).choices[public]
+    result = [public]
     for action in command._actions:
         if action.dest == 'help' or not action.option_strings:
             continue
@@ -180,7 +182,7 @@ def status_rows(project, state=None):
 def plan(project, tid, stage, new_attempt=False, state=None):
     state = state or project.load(); project.target(tid)
     if project.workflow=='sequential_v2' and stage=='stage3':
-        raise ValueError('Stage 3 is the synteny review page. Use project review, then project handoff with its explicit final export.')
+        raise ValueError('The compare-models step (legacy stage3) is not a separate stage in this workflow. Use bgcv project review and handoff for Stage 2, then run --stage report for Stage 3.')
     if project.workflow=='sequential_v2' and stage=='stage4':
         from .project_review import plan_final
         return plan_final(project,tid,new_attempt,state)
@@ -226,7 +228,7 @@ def plan(project, tid, stage, new_attempt=False, state=None):
     else:
         windows = None
     return dict(action='run', target=tid, stage=stage, output=str(output),
-                argv=[sys.executable, '-m', 'genecontext', *argv_for(args)],
+                argv=[sys.executable, '-m', 'bgcv', *argv_for(args)],
                 config_sha256=key, inputs=inputs, source_run_id=config['source_run_id'],
                 decision_sha256=config['decision_sha256'], windows=windows,
                 executor=project.profile['mode'] if stage == 'stage2' else 'local',
@@ -238,16 +240,18 @@ def queue_spec(project, prepared):
     source = path_from(project.root, profile['source'])
     if not (source/'genecontext').is_dir():
         raise ValueError('Queue source must be a deployed immutable source checkout')
-    active = Path(__file__).parent
-    for path in active.iterdir():
-        if path.is_file() and path.suffix in {'.py', '.txt'}:
-            deployed = source/'genecontext'/path.name
-            if not deployed.is_file() or sha256(deployed) != sha256(path):
-                raise ValueError('Deploy the same reviewed code to a new immutable source before enqueueing; keep live pinned sources unchanged: '+path.name)
+    import bgcv
+    packages = {'genecontext': Path(__file__).parent, 'bgcv': Path(bgcv.__file__).parent}
+    for package, active in packages.items():
+        for path in active.iterdir():
+            if path.is_file() and path.suffix in {'.py', '.txt'}:
+                deployed = source/package/path.name
+                if not deployed.is_file() or sha256(deployed) != sha256(path):
+                    raise ValueError('Deploy the same reviewed code to a new immutable source before enqueueing; keep live pinned sources unchanged: '+package+'/'+path.name)
     root = path_from(project.root, profile['root'])
     if not (root/'state.json').is_file():
         raise ValueError('Use the existing initialized queue; project commands never create a dispatcher')
-    files = {str(p.relative_to(source)): sha256(p) for p in (source/'genecontext').rglob('*')
+    files = {str(p.relative_to(source)): sha256(p) for package in packages for p in (source/package).rglob('*')
              if p.is_file() and p.suffix in {'.py', '.txt', '.js', '.json'} and '__pycache__' not in p.parts}
     command = list(prepared['argv'])
     command[0] = str(path_from(project.root, profile['python'])) if profile.get('python') else sys.executable
@@ -334,17 +338,24 @@ def sync(project):
 
 
 def register_cli(commands):
+    from .naming import internal_stage
+    def public_step(value):
+        if value not in STUDY_STEPS:
+            raise argparse.ArgumentTypeError('Use a BGCV step name: discover, prepare-models or report')
+        return internal_stage(value)
     group = commands.add_parser('project', help='Configure a study, attach existing results and run one reviewed stage at a time')
     sub = group.add_subparsers(dest='project_action', required=True)
     p = sub.add_parser('init', help='Create a study configuration; no calculations')
     p.add_argument('--out', required=True); p.add_argument('--name', required=True)
     p.add_argument('--genomes', required=True); p.add_argument('--targets', required=True, help='TSV: id, gene, query, query_type, optional query_metadata')
-    p.add_argument('--stage2-executor', choices=['plan', 'local'], default='plan')
+    p.add_argument('--model-executor', dest='stage2_executor', choices=['plan', 'local'], default='plan')
     for name in ['validate', 'status', 'plan', 'run', 'attach', 'decisions', 'sync', 'report', 'review', 'handoff']:
         p = sub.add_parser(name); p.add_argument('--project', required=True, help='project.json or its directory')
         if name in {'plan', 'run', 'attach', 'decisions'}:
             p.add_argument('--target', required=True, help='Target ID; run/plan also accept all')
-            p.add_argument('--stage', choices=STAGES if name != 'decisions' else STAGES[:3], required=True)
+            p.add_argument('--stage', type=public_step,
+                           choices=STAGES if name != 'decisions' else STAGES[:3], required=True,
+                           metavar='STEP', help='discover, prepare-models or report; compare-models is for imported comparison studies')
         if name in {'plan', 'run', 'attach'}:
             p.add_argument('--new-attempt', action='store_true', help='Retain the current attempt and explicitly create/select another')
         if name == 'attach':

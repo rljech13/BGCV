@@ -7,7 +7,7 @@ Input: the curated FASTA variants of **one target gene/search group**, a genome 
 ## One command
 
 ```bash
-gene-context stage1 --gene NANOG \
+bgcv discover --gene NANOG \
   --query NANOG_query.fasta --query-type protein \
   --genomes genomes.tsv --out results/nanog_stage1 \
   --jobs 8 --threads 8
@@ -47,9 +47,9 @@ Solid links connect saved proposed protein matches through a shared candidate ne
 
 **Details** builds its contents only when opened: ranking contributions, annotated CDS/genomic match positions, all chains/isoforms/HSPs, and editable boundaries/raw files. BLASTP alignments use amino-acid axes; CDS coordinates come from annotation. Genomic BLAST shows its DNA match coordinates and does not estimate coverage of an unknown complete gene. Candidate-DNA availability is indicated per locus; mixed BLASTP/TBLASTN runs retain access to the available genomic-search FASTA.
 
-**Query origins and supplied datasets** is the single source-availability table. A query sequence alone does not specify genomic neighbors: source GFF/proteins/CDS must resolve its original locus. Exact sequence bindings are preferred; a curated GeneID can bind an annotation neighborhood when a supplied isoform differs between releases, with an explicit sequence-mismatch note. Symbols alone do not establish the source. Add source-only assemblies with `--source-datasets`. Source-data or resolver changes require `stage1-context`; `stage1-report` preserves scientific evidence.
+**Query origins and supplied datasets** is the single source-availability table. A query sequence alone does not specify genomic neighbors: source GFF/proteins/CDS must resolve its original locus. Exact sequence bindings are preferred; a curated GeneID can bind an annotation neighborhood when a supplied isoform differs between releases, with an explicit sequence-mismatch note. Symbols alone do not establish the source. Add source-only assemblies with `--source-datasets`. Source-data or resolver changes require `discovery-context`; `discovery-report` preserves scientific evidence.
 
-Optional neighboring-gene/pair requests remain under **Protein match details and optional neighbor follow-up**, persist in draft JSON, and export as `neighbors.to_inspect.tsv`. They do not launch neighbor analysis and are not consumed by `stage1-select`. There is no second copy of the synteny diagram or genome-wide maximum of unrelated candidates' context scores.
+Optional neighboring-gene/pair requests remain under **Protein match details and optional neighbor follow-up**, persist in draft JSON, and export as `neighbors.to_inspect.tsv`. They do not launch neighbor analysis and are not consumed by `select-loci`. There is no second copy of the synteny diagram or genome-wide maximum of unrelated candidates' context scores.
 
 Default display gates are coverage 0.20, identity 0.25 and best HSP E-value 1e-5. All must pass in one non-ambiguous chain. Below-threshold candidates remain available unless **Hide below-threshold candidates** is enabled; selected loci stay visible. Filters do not delete evidence. The draft records current filters, and each newly saved pair records its own filter snapshot. Older drafts retain unknown filter history rather than receiving an invented snapshot.
 
@@ -64,10 +64,10 @@ The report supports a portable draft JSON and automatic browser-local saving. A 
 Validate or export the selected windows on the command line:
 
 ```bash
-gene-context stage1-select --results results/nanog_stage1 \
+bgcv select-loci --results results/nanog_stage1 \
   --decisions /path/to/downloaded/loci.decisions.tsv --validate-only
 
-gene-context stage1-select --results results/nanog_stage1 \
+bgcv select-loci --results results/nanog_stage1 \
   --decisions /path/to/downloaded/loci.decisions.tsv \
   --out results/nanog_selected
 ```
@@ -81,7 +81,7 @@ Legacy TSVs with explanations in `notes` remain accepted. The new report also ex
 To add/recompute available early context and regenerate the report without another genome BLAST:
 
 ```bash
-gene-context stage1-context --results results/nanog_search \
+bgcv discovery-context --results results/nanog_search \
   --datasets datasets.tsv --source-datasets references.tsv \
   --neighbor-cache /mnt/data/project/cache/early_synteny \
   --out results/nanog_review --threads 8
@@ -90,19 +90,19 @@ gene-context stage1-context --results results/nanog_search \
 To save different display thresholds without another search or context calculation:
 
 ```bash
-gene-context stage1-filter --results results/nanog_review \
+bgcv filter-loci --results results/nanog_review \
   --out results/nanog_review_cov20 --min-query-coverage .20 \
   --min-identity .25 --max-evalue 1e-5
 ```
 
 Each command creates a new checkpoint and leaves the source untouched. Searches use a more permissive initial E-value ceiling of 1e-3; HSP seed gates and chaining limits are recorded in the manifest. A match omitted by discovery cannot be recovered by display filtering. Source errors and missing data remain explicit; no-hit results do not establish gene absence.
 
-The new [`stage2`](STAGE2.md) command consumes the locus-first checkpoint and saved selections, reannotates windows and stops for model/neighbor review. The older `contexts` command uses a separate model-first checkpoint format. Final conservation comparisons remain subsequent work.
+The new [`prepare-models`](STAGE2.md) command consumes the locus-first checkpoint and saved selections, reannotates windows and stops for model/neighbor review. The older `prepare-contexts` command uses a separate model-first checkpoint format. Final conservation comparisons remain subsequent work.
 
 ## Refresh the presentation only
 
 ```bash
-gene-context stage1-report --results results/nanog_review \
+bgcv discovery-report --results results/nanog_review \
   --out results/nanog_compact
 ```
 
@@ -118,7 +118,7 @@ The v0.7.6 NANOG source-context run verified all five query-source neighborhoods
 
 The report ranks each genome/search group using bit score, query coverage, aligned identity and support across source groups. For the best non-ambiguous bit-score chain for each query, compute `weight = bitscore × coverage × identity`. Keep the largest query weight per source species; species sharing an identical query sequence are merged so duplicate sequences do not add votes. Unknown sources use unique query IDs. Missing groups contribute zero. The combined score is `largest source weight + mean weight across all supplied source groups`. Equal scores use best HSP E-value, then raw bit score and deterministic genomic coordinates.
 
-This is a transparent review heuristic, not a calibrated probability or an orthology decision. Synteny and display filters do not enter the score. **Details → How this locus is ranked** gives all contributions. `review_ranking.tsv` exports the displayed order; `loci.tsv` retains the original bit-score discovery order. `stage1-report` preserves evidence, locus/review IDs and existing decisions while adding this derived ranking to the sealed checkpoint.
+This is a transparent review heuristic, not a calibrated probability or an orthology decision. Synteny and display filters do not enter the score. **Details → How this locus is ranked** gives all contributions. `review_ranking.tsv` exports the displayed order; `loci.tsv` retains the original bit-score discovery order. `discovery-report` preserves evidence, locus/review IDs and existing decisions while adding this derived ranking to the sealed checkpoint.
 
 ## Specific copy names
 
@@ -131,7 +131,7 @@ New stage-1 runs always extract explicit provenance from the supplied FASTA head
 Source GFF and protein/CDS files can be downloaded once without the complete genome:
 
 ```bash
-gene-context download --manifest source_urls.tsv --annotation-only \
+bgcv download --manifest source_urls.tsv --annotation-only \
   --include-reference --out references/source_annotations
 ```
 
@@ -140,7 +140,7 @@ The annotation-only manifest requires `genome_id` and `gff_url`; it can supply `
 For an older checkpoint that discarded descriptions, restore explicit metadata only from the unchanged original FASTA and rerun context without repeating target discovery:
 
 ```bash
-gene-context stage1-context --results saved_stage1 --query-source-fasta original_query.fasta \
+bgcv discovery-context --results saved_stage1 --query-source-fasta original_query.fasta \
   --datasets targets.tsv --source-datasets shared_sources.tsv \
   --neighbor-cache cache/early_synteny --out stage1_with_sources
 ```

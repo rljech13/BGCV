@@ -34,7 +34,7 @@ Retain the two existing manual review gates. Display controls and diagnostic sug
 | Recommendation of sequences for an organism/taxon | Model alternatives and provenance exist; an analyst proposal was exported for NANOG | Implemented per-model catalogue and protein/CDS/gene/window FASTA exports tied to exact review choices, hashes, assembly and reasons. Biological acceptance and taxon proxy justification remain the reviewer’s task; no automatic longest-model rule. |
 | Multi-target batch orchestration | Per-target runs and stage-1 per-genome workers exist; annotation catalogs/reference weights can be shared | Add a thin target manifest, checkpoint-aware dispatcher and one project summary. Reuse safe caches and bound aggregate resource use. Stage-1 BLAST databases are currently rebuilt in each search work directory; shared index reuse remains work, not an existing optimization. |
 
-`compare-reviewed` retains its legacy model-first format. The new bridge is the separate [`stage3` command](STAGE3.md), consuming the locus-first stage-2 checkpoint and its one authoritative decisions JSON. It does not repeat discovery or prediction.
+`compare-contexts-reviewed` retains its legacy model-first format. The new bridge is the separate [`stage3` command](STAGE3.md), consuming the locus-first stage-2 checkpoint and its one authoritative decisions JSON. It does not repeat discovery or prediction.
 
 ## Priority 1: stable loci and consistent models
 

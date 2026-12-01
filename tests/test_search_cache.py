@@ -173,7 +173,7 @@ class SearchEquivalence(unittest.TestCase):
                         row.update(gff3=str(root/'genes.gff3'), protein=str(root/'proteins.faa'))
                     manifest = root/(route+'.tsv')
                     write_tsv(manifest, [row], list(row))
-                    common = ['stage1', '--gene', 'TEST', '--query', str(root/'query.faa'),
+                    common = ['discover', '--gene', 'TEST', '--query', str(root/'query.faa'),
                               '--query-type', 'protein', '--genomes', str(manifest),
                               '--neighbor-cache', str(root/(route+'_cache')), '--early-synteny', 'off',
                               '--refine', 'none', '--threads', '1']

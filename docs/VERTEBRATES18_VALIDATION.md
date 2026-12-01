@@ -7,7 +7,7 @@ The executed source is commit `3853f9851f1386ccedace253d1f5f91f3ef00617`. Its 18
 ## What was actually executed
 
 ```bash
-python -m genecontext analyze \
+python -m bgcv diagnose \
   --query inputs/queries/targets.protein.faa --query-type protein \
   --genomes inputs/genomes.tsv --out results/vertebrates18 \
   --prediction-models examples/vertebrates18.models.tsv \

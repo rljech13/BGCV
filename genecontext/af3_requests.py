@@ -59,7 +59,7 @@ def prepare(sequences, out, limit=None, labels=None, approval=None):
         for offset in range(0,len(batch),100):
             filename='batches/upload_%03d.server.json'%(offset//100+1)
             dump(root/filename,batch[offset:offset+100]);uploads.append(filename)
-    (root/'README.txt').write_text('AlphaFold Server\n\n1. Sign in at https://alphafoldserver.com/\n2. Use Upload JSON with these files: '+', '.join(uploads)+'\n3. Open each draft, check its name/sequence and seed, and submit within the account quota.\n4. The Server calculates five samples per job. Display one best structure per protein; retain the original ZIP as evidence.\n5. Import each completed ZIP into a new directory with gene-context af3-import.\n\nNo predictions have been submitted by this preparation command.\n')
+    (root/'README.txt').write_text('AlphaFold Server\n\n1. Sign in at https://alphafoldserver.com/\n2. Use Upload JSON with these files: '+', '.join(uploads)+'\n3. Open each draft, check its name/sequence and seed, and submit within the account quota.\n4. The Server calculates five samples per job. Display one best structure per protein; retain the original ZIP as evidence.\n5. Import each completed ZIP into a new directory with bgcv af3-import.\n\nNo predictions have been submitted by this preparation command.\n')
     dump(root/'requests.json',dict(schema='gcf_af3_requests_v1',created=now(),requests=requests,rows=rows,
         cloud_envelope=dict(instances='Use one prepared AF3 JSON object per instance',parameters=dict(output_dir='Configure the owning project Cloud Storage output URI')),
         prediction_submitted=False,provider='alphafold_server',transport='manual_json_upload',

@@ -1,6 +1,6 @@
 """Read-only AlphaFold Server result adapter; requests and old results stay sealed.
 
-Provider-specific ZIP/mmCIF details end here. Stage 4 consumes the ordinary exact
+Provider-specific ZIP/mmCIF details end here. Stage 3 consumes the ordinary exact
 sequence catalogue, so future providers can produce that same boundary object.
 """
 import hashlib
@@ -37,7 +37,7 @@ def request_protein(job):
 def convert_monomer(cif_text, output, sequence):
     try:import gemmi
     except ImportError as error:
-        raise ValueError('AF3 mmCIF import needs the optional structures extra: pip install "gene-context-finder[structures]"') from error
+        raise ValueError('AF3 mmCIF import needs the optional structures extra: pip install "batch-gene-conservation-visualizer[structures]"') from error
     structure=gemmi.make_structure_from_block(gemmi.cif.read_string(cif_text).sole_block())
     if len(structure)!=1 or len(structure[0])!=1:
         raise ValueError('Expected a single model and single protein chain')

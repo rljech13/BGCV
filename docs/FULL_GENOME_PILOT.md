@@ -30,7 +30,7 @@ Counts below are all retained candidates, with structurally complete predicted m
 | protein | 10 | 68 | 24 | 22 | 22 | 6:56.09 | 35.8 GiB |
 | cds | 10 | 231 | 187 | 22 | 22 | 15:16.95 | 35.8 GiB |
 
-The protein run finished with exit status zero. Both discovery/extraction passes recorded an outcome for every genome/query without an assembly-stage error. The initial CDS pass reached MAFFT auto refinement for 183 Pou5f3-query flank sequences; that expensive alignment subtree was deliberately stopped, leaving its original manifest with an alignment error and exit status one. Gene searches and extraction were not repeated. The saved extraction was then aligned successfully with the v0.1.1 `align` command and progressive DNA mode. The original and resumed manifests are preserved separately. The initial CDS timing above includes the stopped auto attempt and is not a measurement of an end-to-end fast run. RSS is the GNU time maximum including child processes; timing depends on hardware, filesystem/cache state and candidate-set size.
+The protein run finished with exit status zero. Both discovery/extraction passes recorded an outcome for every genome/query without an assembly-stage error. The initial CDS pass reached MAFFT auto refinement for 183 Pou5f3-query flank sequences; that expensive alignment subtree was deliberately stopped, leaving its original manifest with an alignment error and exit status one. Gene searches and extraction were not repeated. The saved extraction was then aligned successfully with the v0.1.1 `realign` command and progressive DNA mode. The original and resumed manifests are preserved separately. The initial CDS timing above includes the stopped auto attempt and is not a measurement of an end-to-end fast run. RSS is the GNU time maximum including child processes; timing depends on hardware, filesystem/cache state and candidate-set size.
 
 ## Independent checks
 
@@ -53,10 +53,10 @@ Full models, alignments, contexts, input checksums, source-file hashes and logs 
 
 ## Reproduce the input set
 
-Use `gene-context download` with `examples/vertebrates18.download.tsv` and select:
+Use `bgcv download` with `examples/vertebrates18.download.tsv` and select:
 
 ```text
 GCF_040954835.1 GCF_052040795.2 GCF_027887165.2 GCF_035594765.1 GCF_015237465.2
 ```
 
-Follow [setup/download instructions](SETUP_AND_DOWNLOAD.md) for the reference sequences, then run once with `--query-type protein` and once with `--query-type cds`, using `--threads 16 --flank 5000 --context 50000` and separate new output directories. Current v0.1.1 defaults to progressive DNA alignment; `gene-context align` can also apply it to an existing extraction without repeating discovery. The initial v0.1.0 timing/auto-refinement attempt is retained above as a diagnostic, not a requirement for reproduction.
+Follow [setup/download instructions](SETUP_AND_DOWNLOAD.md) for the reference sequences, then run once with `--query-type protein` and once with `--query-type cds`, using `--threads 16 --flank 5000 --context 50000` and separate new output directories. Current v0.1.1 defaults to progressive DNA alignment; `bgcv realign` can also apply it to an existing extraction without repeating discovery. The initial v0.1.0 timing/auto-refinement attempt is retained above as a diagnostic, not a requirement for reproduction.

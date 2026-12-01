@@ -1,6 +1,6 @@
 """Automatic raw-input preparation for the versioned synteny objective.
 
-Shared by both Stage 4 producers and the standalone command. No study paths,
+Shared by both Stage 3 producers and the standalone command. No study paths,
 manual gene groups, gene-name correspondences or score-driven reference choice.
 """
 from collections import Counter, defaultdict
@@ -401,7 +401,7 @@ def calculate(models,genomes_manifest,out,cache,*,frame=None,tree=None,offline=F
     blastp,makeblastdb=shutil.which('blastp'),shutil.which('makeblastdb')
     if not blastp or not makeblastdb:return unavailable('BLAST+ blastp and makeblastdb are required')
     try:import scipy.optimize
-    except ImportError:return unavailable('Install gene-context-finder[synteny] for the optimizer')
+    except ImportError:return unavailable('Install batch-gene-conservation-visualizer[synteny] for the optimizer')
     engine=Searches(genomes,cache,runner,threads,blastp,makeblastdb)
     plans=defaultdict(set)
     for m in models:

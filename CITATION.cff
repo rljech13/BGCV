@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "Please cite the exact version and source revision used in your analysis."
-title: "Batch Gene Conservation Visualizer (Gene Context Finder)"
+title: "Batch Gene Conservation Visualizer (BGCV)"
 authors:
-  - name: "Gene Context Finder contributors"
+  - name: "Batch Gene Conservation Visualizer contributors"
 type: software
-version: 0.13.3.dev1
+version: 0.13.3.dev2
 license: MIT
 repository-code: "https://github.com/rljech13/gene-context-finder"

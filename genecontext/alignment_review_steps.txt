@@ -3,7 +3,7 @@
 if(!document.querySelector('meta[name="gcf-review-flow"][content="sequential-v2"]')||document.querySelector('meta[name="gcf-review-page"][content="synteny"]'))return;
 const seed=JSON.parse(document.getElementById('interactiveReviewData').textContent),host=document.getElementById('interactiveReview'),api=window.GCFAlignmentWorkflow;
 if(!api)return;
-const pageTitle=document.getElementById('pageTitle');if(pageTitle)pageTitle.textContent=(seed.title||'Gene context')+' · choose models → alignment → tree';
+const pageTitle=document.getElementById('pageTitle');if(pageTitle)pageTitle.textContent=(seed.title||'BGCV')+' · choose models → alignment → tree';
 const workflowHelp=document.getElementById('workflowHelp');if(workflowHelp)workflowHelp.textContent='Save the chosen annotation/Tiberius models, inspect their alignment, build the tree and optionally root it with a documented outgroup, then review synteny.';
 const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
 const group=host.querySelector('[aria-label="Interactive gene group"]'),canvas=document.getElementById('interactiveAlignment'),button=document.getElementById('realignSelected'),status=document.getElementById('realignStatus');

@@ -1,4 +1,4 @@
-# Batch Gene Conservation Visualizer (Gene Context Finder)
+# Batch Gene Conservation Visualizer (BGCV)
 
 A sequence-driven tool for finding and comparing candidate gene models across
 assemblies. Genes, families, reference sequences and species are study inputs.
@@ -26,10 +26,11 @@ Reference-model approval is explicit and separate. Only that approval enables
 preparation of an AlphaFold Server upload for the exact protein. Nothing is
 submitted to a folding service automatically.
 
-The original checkpoint keys and `stage1`–`stage4` CLI commands remain compatible;
-internal model preparation/comparison keys form the manuscript's Stage 2, and
-`stage4` is the manuscript's Stage 3 report. `evidence-report` is its descriptive
-CLI alias. See [manuscript/code mapping](docs/MANUSCRIPT_ALIGNMENT.md).
+Use `bgcv` or `python -m bgcv`. The primary commands are `discover`,
+`prepare-models`, `review` and `report`. Studies use these same names in
+`project ... --stage STEP`. [Command reference and migration](docs/COMMANDS.md).
+Only the current command names are registered. Saved checkpoint formats and
+research data remain readable without renaming them.
 
 ## Install
 
@@ -37,7 +38,7 @@ Python 3.10+; installation includes SciPy for automatic synteny optimization:
 
 ```sh
 python -m pip install .
-gene-context --help
+bgcv --help
 ```
 
 BLAST+ and samtools are needed for discovery. Model preparation additionally
@@ -57,11 +58,11 @@ Create a genome TSV (`genome_id`, `fasta`, optional matching `gff3`, `protein`,
 relative to their TSV. Each target can have multiple reference FASTA records.
 
 ```sh
-gene-context project init --name 'My study' --out work/my-study \
+bgcv project init --name 'My study' --out work/my-study \
   --genomes inputs/genomes.tsv --targets inputs/targets.tsv
-gene-context project validate --project work/my-study
-gene-context project plan --project work/my-study --target all --stage stage1
-gene-context project run --project work/my-study --target all --stage stage1
+bgcv project validate --project work/my-study
+bgcv project plan --project work/my-study --target all --stage discover
+bgcv project run --project work/my-study --target all --stage discover
 ```
 
 Review Stage 1, import its explicit exported choices with `project decisions`,
@@ -72,19 +73,19 @@ Opening a report never starts prediction or crosses a manual stage.
 After preparation, or to reuse an existing sealed model checkpoint:
 
 ```sh
-gene-context project attach --project work/my-study --target family_a \
-  --stage stage2 --results /data/prepared-models
-gene-context project review --project work/my-study --target family_a
+bgcv project attach --project work/my-study --target family_a \
+  --stage prepare-models --results /data/prepared-models
+bgcv project review --project work/my-study --target family_a
 ```
 
 The resulting Stage 2 page contains model/alignment/tree review and a synteny view. Once you
 have reviewed and exported the report input JSON:
 
 ```sh
-gene-context project handoff --project work/my-study --target family_a \
+bgcv project handoff --project work/my-study --target family_a \
   --file /path/to/Stage4-input.json
-gene-context project run --project work/my-study --target family_a --stage stage4
-gene-context project report --project work/my-study
+bgcv project run --project work/my-study --target family_a --stage report
+bgcv project report --project work/my-study
 ```
 
 The handoff must match the exact prepared models, sequences, genomic context,
@@ -101,7 +102,7 @@ calculation is needed (Go 1.23+):
 ```sh
 python scripts/build_review.py --out /tmp/gcf-review-runtime
 export GCF_REVIEW_BIN_DIR=/tmp/gcf-review-runtime
-gene-context review-package --results /path/to/model-review --out work/review-app
+bgcv review-package --results /path/to/model-review --out work/review-app
 ```
 
 Extract the resulting app and run `Start_review` for your operating system.
@@ -111,7 +112,7 @@ option; six platform executables are not shipped in the Python wheel or source t
 
 Installed and portable reports use the same review presentation: readable model
 labels, CDS exon/splice marks, per-result comments, alignment/tree controls and
-the Stage 3 synteny step below them. Large checkpoints use IndexedDB. In the
+the Stage 2 synteny step below them. Large checkpoints use IndexedDB. In the
 portable app, decisions and checkpoints are also saved in `.review/session-state.json`
 inside the extracted folder and restored when the app restarts on another port.
 Keep that folder to continue a review or move it to another compatible computer.

@@ -107,7 +107,7 @@ class GtfAnnotation(unittest.TestCase):
         manifest.write_text('genome_id\tfasta\tannotation\nsample\tgenome.fa\tgenes.gtf.gz\n')
         output = self.root / 'stage1'
         args = parser().parse_args([
-            'stage1', '--gene', 'TEST', '--genomes', str(manifest), '--query', str(query),
+            'discover', '--gene', 'TEST', '--genomes', str(manifest), '--query', str(query),
             '--query-type', 'protein', '--out', str(output), '--threads', '1', '--early-synteny', 'off'])
         self.assertEqual(search(args), 0)
         _, evidence = verify(output)

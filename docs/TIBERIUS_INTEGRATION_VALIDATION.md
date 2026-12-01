@@ -57,7 +57,7 @@ Independent checks use BioPython without importing `genecontext`: raw input DNA 
 
 The same managed setup succeeded on Linux x86_64 with Python 3.12.14 and the same dependency lock. The server has AMD EPYC 7763 processors; inference was limited to four threads and CPU-only visibility. The installed runtime occupied 2,286,232,070 bytes on disk, excluding models/references/genomes, versus about 1.4 GB on the tested Mac. Installation guidance therefore allows about 3 GB on Linux.
 
-`compare` reused the original five-whole-assembly protein-search results; target discovery was **not rerun**. It extracted the selected loci from the original full genome FASTAs, retained the supplied GFF3 as an independent reference track, ran both CPU model groups, identified proteins against Swiss-Prot plus the provided annotations, and generated all comparisons offline. It used the example model map and `--include-partial`.
+`compare-contexts` reused the original five-whole-assembly protein-search results; target discovery was **not rerun**. It extracted the selected loci from the original full genome FASTAs, retained the supplied GFF3 as an independent reference track, ran both CPU model groups, identified proteins against Swiss-Prot plus the provided annotations, and generated all comparisons offline. It used the example model map and `--include-partial`.
 
 The comparison ran from 12:01:45.995 to 12:08:07.620 UTC: **381.63 seconds (6 min 22 s)**, including full-assembly indexing/annotation parsing, inference, identification and report generation. The full CLI invocation, including preflight checks, took **386.86 seconds (6 min 27 s)** according to GNU time and exited zero. Setup and the earlier discovery pass are excluded.
 

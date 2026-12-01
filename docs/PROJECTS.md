@@ -14,8 +14,8 @@ labels do not select different code paths.
     {"id": "family_a", "gene": "FAMILY_A", "query": "../inputs/a.faa", "query_type": "protein"},
     {"id": "family_b", "gene": "FAMILY_B", "query": "../inputs/b.cds.fna", "query_type": "cds"}
   ],
-  "options": {"stage1": {"threads": 4}},
-  "execution": {"stage2": {"mode": "plan"}}
+  "options": {"discover": {"threads": 4}},
+  "execution": {"prepare-models": {"mode": "plan"}}
 }
 ```
 
@@ -31,21 +31,21 @@ Global options can be overridden within a target's `options` object.
 | --- | --- |
 | `project init` | Create a new sequential configuration from target/genome TSV files; start no calculations. |
 | `project validate` | Validate configured local inputs/options and attached seals. |
-| `project plan --target ID --stage stage1` | Plan discovery without running it. |
-| `project run --target ID --stage stage1` | Run discovery, then stop for locus review. |
-| `project decisions --target ID --stage stage1 --file EXPORT` | Store exact exported locus decisions after native validation. |
-| `project plan/run --target ID --stage stage2` | Plan/run annotation and Tiberius preparation after locus selection. |
-| `project attach --target ID --stage stage2 --results CHECKPOINT` | Reference an existing sealed preparation checkpoint in place. |
+| `project plan --target ID --stage discover` | Plan discovery without running it. |
+| `project run --target ID --stage discover` | Run discovery, then stop for locus review. |
+| `project decisions --target ID --stage discover --file EXPORT` | Store exact exported locus decisions after native validation. |
+| `project plan/run --target ID --stage prepare-models` | Plan/run annotation and Tiberius preparation after locus selection. |
+| `project attach --target ID --stage prepare-models --results CHECKPOINT` | Reference an existing sealed preparation checkpoint in place. |
 | `project review --target ID` | Create the manuscript Stage 2 model/alignment/tree/context workspace from prepared models; run no prediction/alignment/folding. |
 | `project handoff --target ID --file Stage4-input.json` | Validate and retain the exact final model/context review export. |
-| `project plan/run --target ID --stage stage4` | Build the manuscript Stage 3 evidence/scoring report from the accepted handoff, reusing its MSA/tree. |
+| `project plan/run --target ID --stage report` | Build the manuscript Stage 3 evidence/scoring report from the accepted handoff, reusing its MSA/tree. |
 | `project status/report` | Read state or refresh an offline target × stage overview. |
 
 Every command above except `init` requires `--project PATH`. Plan/run also accept
-`--target all`. `project run --stage stage3` is deliberately rejected for new
+`--target all`. `bgcv project run --stage compare-models` is deliberately rejected for new
 projects: it is a retained technical checkpoint name, not the manuscript report stage.
 The manuscript has three user stages; see [the code mapping](MANUSCRIPT_ALIGNMENT.md).
-Preparation's `stage2` CLI name is retained as a stable engine/checkpoint API.
+The public `prepare-models` command maps to the retained `stage2` engine/checkpoint key.
 
 The model/alignment/tree page and subsequent synteny section preserve source comments
 and warnings. Final outcomes and post-synteny reference approval are distinct.
@@ -73,7 +73,7 @@ an earlier final result stale. `project handoff` is repeated for the new export;
 existing finals are retained and rebuilt only with `--new-attempt`.
 
 To revise one model from its dossier, open the original editable app with
-`gene-context review-workflow --app APP`. The dossier links to the exact model
+`bgcv review-workflow --app APP`. The dossier links to the exact model
 and stage. The linked app saves new dossiers beside its checkpoints. To also
 update the study ledger, export the new `Stage4-input.json` and register it with
 `project handoff`. See [the portable review guide](REPORT_PORTABILITY.md#move-from-a-stage-4-model-back-to-the-editor).
@@ -84,7 +84,7 @@ when adopting the current flow; do not relabel a live legacy ledger in place.
 
 ## Execution and dependencies
 
-Preparation is plan-only by default. Set `execution.stage2.mode` to `local` for
+Preparation is plan-only by default. Set `execution.prepare-models.mode` to `local` for
 explicit local computation, or configure `queue` with the existing deployment's
 `entrypoint`, `root`, `source` and optional `python`. A queued source must match
 the reviewed package. The tool creates no competing dispatcher. Live server

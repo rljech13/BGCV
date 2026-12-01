@@ -1,10 +1,14 @@
-> The current study route is documented in [PROJECTS.md](PROJECTS.md). Numeric native commands below retain their historical engine/checkpoint meaning; current Stage 3 is the separate synteny review.
+> Compatibility guide for an older engine/checkpoint route. Current BGCV uses
+> three public stages and the commands in [COMMANDS.md](COMMANDS.md). Numeric
+> keys in saved artifacts retain their original meaning.
+
+> The current study route is documented in [PROJECTS.md](PROJECTS.md). Numeric native commands below retain their historical engine/checkpoint meaning; synteny review is part of current Stage 2.
 
 # Stage 3: compare the reviewed models
 
 Stage 3 prepares the selected models for Stage 4: gene trees and protein structure analysis. Its default scientific scope is protein/CDS comparison, including exact native sequences, model QC, protein MSA and codon-guided CDS MSA. Native proteins stay complete; any tree trimming is a separate derived artifact. Final assignments remain subject to manual review.
 
-This command accepts the **new locus-first stage2 checkpoint**. The older `compare-reviewed` command retains its legacy format.
+This command accepts the **new locus-first stage2 checkpoint**. The older `compare-contexts-reviewed` command retains its legacy format.
 
 ## Review once, pass one JSON
 
@@ -13,11 +17,11 @@ In the stage-2 report, choose a target model, supply the region reason and save 
 The main export downloads **one `stage2.decisions.json`**. Optional TSV tables are available separately. A portable draft is also accepted by the CLI only if all region decisions pass validation.
 
 ```bash
-gene-context stage3 --results /mnt/project/nanog_stage2 \
+bgcv compare-models --results /mnt/project/nanog_stage2 \
   --decisions /path/to/stage2.decisions.json \
   --out /mnt/project/nanog_comparison --validate-only
 
-gene-context stage3 --results /mnt/project/nanog_stage2 \
+bgcv compare-models --results /mnt/project/nanog_stage2 \
   --decisions /path/to/stage2.decisions.json \
   --out /mnt/project/nanog_comparison --threads 8
 ```
@@ -78,7 +82,7 @@ New tables include `model_quality.tsv`, `target_pairs.tsv`, `paralog_pairs.tsv`,
 Presentation can be refreshed without repeating scientific computation:
 
 ```bash
-gene-context stage3-report --results COMPLETED_STAGE3 --out NEW_PRESENTATION
+bgcv comparison-report --results COMPLETED_STAGE3 --out NEW_PRESENTATION
 ```
 
 This verifies the completed-result seal, preserves alignments/sequences/decisions and regenerates the report from the stored data. Source rendering fingerprints are recorded separately in `presentation.json`.
@@ -96,7 +100,7 @@ The main page opens with all-by-all protein/CDS alignments, followed by these tw
 Initial assignments are explicitly suggestions. Specifically known non-target copy labels are excluded from automatic primary selection. Remaining models rank by complete coding structure, then named target-query identity × minimum coverage; source identity and exact annotation/Tiberius CDS agreement break ties. If there is no query named for the target, the supplied panel is used explicitly. This heuristic does not establish orthology, gene function or family membership for unresolved copies. `gene_identities.tsv` retains source naming separately from comparison groups. Query preference is evidence, not automatic renaming.
 
 ```bash
-gene-context stage3-finalize --results COMPLETED_STAGE3 \
+bgcv finalize-models --results COMPLETED_STAGE3 \
   --decisions stage3.final.decisions.json --out NEW_FINAL_REPORT
 ```
 

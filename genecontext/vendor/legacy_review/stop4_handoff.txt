@@ -11,9 +11,9 @@ const selected=d=>Object.entries(d?.models||{}).filter(([,m])=>m.decision==='ins
 const ordered=o=>Object.fromEntries(Object.entries(o||{}).sort(([a],[b])=>a.localeCompare(b)));
 const selection=d=>JSON.stringify([d?.review_id,ordered(d?.regions),ordered(d?.models)]);
 const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
-const section=node('section'), table=node('div'), status=node('p'), button=node('button','Download Stage 4 input');
+const section=node('section'), table=node('div'), status=node('p'), button=node('button','Download Stage 3 input');
 section.id='stop4Handoff';button.type='button';status.setAttribute('role','status');
-section.append(node('h2','Final models for Stage 4'),node('p','Record a decision for each model after reviewing synteny. Choose one main model per genome and comparison group. Keep additional copies as separate cases.'),table,button,status);
+section.append(node('h2','Final models for Stage 3'),node('p','Record a decision for each model after reviewing synteny. Choose one main model per genome and comparison group. Keep additional copies as separate cases.'),table,button,status);
 const previous=document.getElementById('syntenyReferenceApproval');
 if(previous){previous.before(section);const legacy=node('details');legacy.append(node('summary','Earlier reference approvals'),previous);section.after(legacy);for(const el of previous.querySelectorAll('[data-action="send-alphafold"]'))el.hidden=true;
  new MutationObserver(()=>{for(const el of previous.querySelectorAll('[data-action="send-alphafold"]'))el.hidden=true}).observe(previous,{childList:true,subtree:true});}
@@ -108,7 +108,7 @@ button.addEventListener('click',async()=>{
   await window.GCFPortableSession?.flush();
   const url=URL.createObjectURL(new Blob([JSON.stringify({sha256:checksum,payload})+'\n'],{type:'application/json'}));
   const link=node('a');link.href=url;link.download='Stage4-input-'+checksum.slice(0,12)+'.json';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Stage 4 input downloaded.';
+  setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Stage 3 input downloaded.';
  }catch(e){status.textContent=e.message}finally{button.disabled=false}
 });
 document.querySelector('#comparisonPanels').addEventListener('change',()=>{

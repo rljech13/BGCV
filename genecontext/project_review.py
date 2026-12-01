@@ -144,7 +144,7 @@ def plan_final(project,tid,new_attempt=False,state=None):
     defaults=['--genomes',str(project.genomes)]
     if 'synteny_cache' not in project.options(tid,'stage4'):
         defaults += ['--synteny-cache',str(project.store/'cache'/'synteny')]
-    args=parser().parse_args(['stage4','--handoff',str(project.root/entry['object']),'--out',str(project.store/'runs'/tid/'stage4'/uuid4().hex),*defaults,*options_argv(project,tid,'stage4')])
+    args=parser().parse_args(['report','--handoff',str(project.root/entry['object']),'--out',str(project.store/'runs'/tid/'stage4'/uuid4().hex),*defaults,*options_argv(project,tid,'stage4')])
     inputs=dict(input_files(project,tid,args),handoff_sha256=entry['sha256'])
     key=signature(dict(target=project.target(tid),handoff=entry['sha256'],review=entry['review_id'],options=project.options(tid,'stage4'),inputs=inputs))
     current=project.current(state,tid,'stage4')
@@ -152,7 +152,7 @@ def plan_final(project,tid,new_attempt=False,state=None):
         if current.get('config_sha256')==key and current.get('checkpoint'):
             verify_record(current,True);return dict(action='reuse',target=tid,stage='stage4',output=current['output'],run_id=current['id'])
         raise ValueError('A final result/attempt exists; --new-attempt retains it in history')
-    return dict(action='run',target=tid,stage='stage4',output=args.out,argv=[sys.executable,'-m','genecontext',*argv_for(args)],config_sha256=key,
+    return dict(action='run',target=tid,stage='stage4',output=args.out,argv=[sys.executable,'-m','bgcv',*argv_for(args)],config_sha256=key,
         source_run_id=project.current(state, tid, 'stage2')['id'],decision_sha256=entry['sha256'],inputs=inputs,windows=None,executor='local',next_stop='stage4',automatic_next_stage=False)
 
 

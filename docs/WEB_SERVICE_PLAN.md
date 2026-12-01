@@ -1,4 +1,4 @@
-# Public Gene Context Finder web service — architecture proposal
+# Public Batch Gene Conservation Visualizer web service — architecture proposal
 
 Status: planning proposal, 2026-12-01. The user explicitly chose a service open
 to any user, rather than an invitation-only laboratory pilot. No public service,

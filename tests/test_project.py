@@ -229,7 +229,7 @@ class ProjectSafety(unittest.TestCase):
                 entrypoint=str(repo/'scripts/enqueue_stage2.py')))
             p.path.write_text(json.dumps(p.data));p=Project(p.path)
             prepared=dict(action='run',target='custom',stage='stage2',output=str(root/'future-output'),
-                argv=[__import__('sys').executable,'-m','genecontext','stage2','--results',str(source),
+                argv=[__import__('sys').executable,'-m','bgcv','prepare-models','--results',str(source),
                       '--decisions',str(decision),'--genomes',str(root/'genomes.tsv'),
                       '--out',str(root/'future-output'),'--threads','2'],
                 config_sha256='a'*64,source_run_id=None,decision_sha256=sha256(decision),

@@ -46,14 +46,14 @@ def main():
     write_fasta(root/'references.faa', references)
     commands = []
     def cli(*argv):
-        cmd = [sys.executable, '-m', 'genecontext', *map(str, argv)]
+        cmd = [sys.executable, '-m', 'bgcv', *map(str, argv)]
         commands.append(cmd)
         result = subprocess.run(cmd, capture_output=True, text=True)
         (root/('command-%02d.log' % len(commands))).write_text(result.stdout+result.stderr)
         if result.returncode:
             raise RuntimeError('Command failed: '+str(argv)+'\n'+result.stdout+result.stderr)
     if not (root/'stage1').exists():
-        cli('stage1', '--query', root/'query.faa', '--query-type', 'protein', '--gene', 'Pou5f3',
+        cli('discover', '--query', root/'query.faa', '--query-type', 'protein', '--gene', 'Pou5f3',
         '--genomes', root/'genomes.tsv', '--out', root/'stage1', '--threads', 1,
         '--early-synteny', 'off', '--query-metadata-lookup', 'off', '--window', 30000)
     first = json.loads((root/'stage1/evidence.json').read_text())
@@ -65,7 +65,7 @@ def main():
         ['review_id', 'genome_id', 'locus_id', 'decision', 'reason', 'notes'])
     if not (root/'db').exists():
         prepare_db(SimpleNamespace(out=str(root/'db'), fasta=str(root/'references.faa')))
-    cli('stage2', '--results', root/'stage1', '--decisions', root/'selection.tsv',
+    cli('prepare-models', '--results', root/'stage1', '--decisions', root/'selection.tsv',
         '--window-policy', 'pre-synteny', '--genomes', root/'genomes.tsv',
         '--protein-db', root/'db', '--predictor-cache', args.predictor_cache,
         '--threads', 1, '--out', root/'stage2', *(['--resume'] if (root/'stage2').exists() else []))

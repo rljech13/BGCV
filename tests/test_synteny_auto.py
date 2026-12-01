@@ -195,7 +195,7 @@ class AutomaticSyntenyTests(unittest.TestCase):
             comp=json.loads((source/'comparison.json').read_text())
             for row in comp['selected']:row['genome_id']='a'if row['model_id']=='mA'else'b'
             (source/'comparison.json').write_text(json.dumps(comp));write_tsv(source/'sequence_catalogue.tsv',catalogue,list(catalogue[0]));seal(source)
-            args=parser().parse_args(['stage4','--results',str(source),'--out',str(root/'dossier'),'--tree','none','--genomes',str(root/'genomes.tsv'),'--synteny-frame',str(root/'frame.json')])
+            args=parser().parse_args(['report','--results',str(source),'--out',str(root/'dossier'),'--tree','none','--genomes',str(root/'genomes.tsv'),'--synteny-frame',str(root/'frame.json')])
             run(args);payload=json.loads((root/'dossier/evidence.json').read_text())
             self.assertEqual(payload['automatic_synteny']['status'],'computed')
             self.assertTrue(all(abs(r['synteny_S']-25)<1e-8 for r in payload['rows']))
@@ -220,7 +220,7 @@ class AutomaticSyntenyTests(unittest.TestCase):
             for region in data['stage3']['synteny']['regions']:
                 region.update(genome_id=mapping[region['region_id']],contig='chr1')
             save_export(handoff,data)
-            args=parser().parse_args(['stage4','--handoff',str(handoff),'--out',str(root/'dossier'),
+            args=parser().parse_args(['report','--handoff',str(handoff),'--out',str(root/'dossier'),
                 '--genomes',str(raw/'genomes.tsv'),'--synteny-frame',str(raw/'frame.json')])
             run(args);payload=json.loads((root/'dossier/evidence.json').read_text())
             self.assertEqual(payload['automatic_synteny']['status'],'computed')
@@ -272,7 +272,7 @@ class AutomaticContractTests(unittest.TestCase):
 
     def test_missing_manifest_is_explicit_in_stage4(self):
         with tempfile.TemporaryDirectory()as td:
-            root=Path(td);rows=[dict(model_id='m')];args=parser().parse_args(['stage4','--handoff','input.json','--out',str(root)])
+            root=Path(td);rows=[dict(model_id='m')];args=parser().parse_args(['report','--handoff','input.json','--out',str(root)])
             summary=attach(root,rows,args,Runner(root))
             self.assertEqual(summary['status'],'unavailable');self.assertIsNone(rows[0]['synteny_S'])
             self.assertIn('--genomes',summary['reason'])

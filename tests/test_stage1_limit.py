@@ -42,7 +42,7 @@ class CandidateLimit(unittest.TestCase):
         for invalid in (0,21,True,2.5):
             with self.assertRaises(ValueError):limit_candidates(pool(),invalid)
         with self.assertRaises(SystemExit):
-            parser().parse_args(['stage1-limit','--results','a','--out','b','--max-loci-per-assembly','21'])
+            parser().parse_args(['limit-loci','--results','a','--out','b','--max-loci-per-assembly','21'])
 
     def test_worker_defers_and_parent_bounds_the_combined_pool(self):
         with TemporaryDirectory() as tmp:

@@ -115,6 +115,6 @@ def search(args):
 if __name__ == '__main__':
     from .cli import parser
     from .stage1 import search as search_one_genome
-    worker_args=parser().parse_args(['stage1',*sys.argv[1:]])
+    worker_args=parser().parse_args(['discover',*sys.argv[1:]])
     worker_args._defer_candidate_limit=True
     raise SystemExit(search_one_genome(worker_args))

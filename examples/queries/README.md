@@ -18,7 +18,7 @@ CDS      d97d75123dd9f7900018eb98963539d74539f2b0f0149a730892b0e672530275
 From the repository root, with your own local genome table:
 
 ```bash
-gene-context run --query examples/queries/chicken_Pou5f3.protein.faa \
+bgcv run --query examples/queries/chicken_Pou5f3.protein.faa \
   --query-type protein --genomes genomes.tsv --out results/chicken_Pou5f3 \
   --threads 8 --skip-alignments
 ```

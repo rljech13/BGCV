@@ -55,7 +55,7 @@ class FullNeighborhoods(unittest.TestCase):
     def test_large_plan_retains_complete_genes_and_blocks_real_execution(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);data,_,_,manifest,source,decisions=fixture(root)
-            args=parser().parse_args(['stage2-plan','--results',str(source),'--decisions',str(decisions),'--genomes',str(manifest),'--out',str(root/'plan')])
+            args=parser().parse_args(['plan-models','--results',str(source),'--decisions',str(decisions),'--genomes',str(manifest),'--out',str(root/'plan')])
             with patch('genecontext.stage2.verify',return_value=(source,data)):self.assertEqual(plan(args),0)
             saved=json.loads((root/'plan/window_plan.json').read_text())
             self.assertFalse(saved['ready_for_prediction']);self.assertEqual(saved['regions'][0]['window_end'],8_013_000)
@@ -67,7 +67,7 @@ class FullNeighborhoods(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);data,_,_,manifest,source,decisions=fixture(root)
             write_tsv(manifest,[dict(genome_id='g',fasta='not-read.fna',gff3='')],['genome_id','fasta','gff3'])
-            args=parser().parse_args(['stage2','--results',str(source),'--decisions',str(decisions),'--genomes',str(manifest),'--protein-db','not-read-db','--out',str(root/'result')])
+            args=parser().parse_args(['prepare-models','--results',str(source),'--decisions',str(decisions),'--genomes',str(manifest),'--protein-db','not-read-db','--out',str(root/'result')])
             with patch('genecontext.stage2.verify',return_value=(source,data)),patch('genecontext.stage2.verify_db') as db,patch('genecontext.tiberius_backend.predict_batches') as predictor:
                 with self.assertRaisesRegex(ValueError,'annotation_unavailable'):run(args)
                 db.assert_not_called();predictor.assert_not_called()
@@ -100,7 +100,7 @@ class FullNeighborhoods(unittest.TestCase):
     def test_default_requires_inventory_legacy_policy_stays_explicit(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);data,_,_,_,source,decisions=fixture(root)
-            args=parser().parse_args(['stage2-plan','--results',str(source),'--decisions',str(decisions),'--out',str(root/'plan')])
+            args=parser().parse_args(['plan-models','--results',str(source),'--decisions',str(decisions),'--out',str(root/'plan')])
             with self.assertRaisesRegex(ValueError,'requires --genomes'):planned_regions(source,data,args)
             args.window_policy='pre-synteny';regions,_,_,_=planned_regions(source,data,args)
             self.assertEqual(regions[0]['window_start'],4_700_000)

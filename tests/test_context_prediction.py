@@ -22,7 +22,7 @@ def table(path):
 
 class PredictionUnits(unittest.TestCase):
     def test_model_override_and_native_mapping(self):
-        args = parser().parse_args(['compare', '--results', 'unused', '--out', 'unused', '--predictor', 'augustus', '--augustus-species', 'human'])
+        args = parser().parse_args(['compare-contexts', '--results', 'unused', '--out', 'unused', '--predictor', 'augustus', '--augustus-species', 'human'])
         self.assertEqual(prediction_model(args, dict(augustus_species='chicken')), 'chicken')
         self.assertEqual(prediction_model(args, {}), 'human')
         self.assertEqual(native_interval(dict(strand='-', window_start=100, window_end=1000), 20, 70), (930, 980))
@@ -49,7 +49,7 @@ class PredictionIntegration(unittest.TestCase):
         inputs.write_text('genome_id\tfasta\tgff3\taugustus_species\nannotated\t'+str(genome)+'\t'+str(gff)+'\thuman\nraw\t'+str(reverse)+'\t\thuman\n')
         query = self.root / 'query.fna'; write_fasta(query, [('noncoding_seed', self.sequence[:400])])
         output = self.root / 'analysis'
-        command = [sys.executable, '-m', 'genecontext', 'analyze', '--query', str(query), '--query-type', 'dna',
+        command = [sys.executable, '-m', 'bgcv', 'diagnose', '--query', str(query), '--query-type', 'dna',
                    '--genomes', str(inputs), '--out', str(output), '--threads', '1', '--window', '50000', '--context-reference', 'none', '--predictor', 'augustus']
         run = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout+run.stderr)
@@ -87,7 +87,7 @@ class PredictionIntegration(unittest.TestCase):
         sequence = 'M' + ''.join(random.Random(719).choices('ACDEFGHIKLMNPQRSTVWY', k=180))
         refs = self.root / 'refs.faa'
         write_fasta(refs, [('sp|ONE|FIRST GN=ALPHA', sequence), ('sp|TWO|SECOND GN=BETA', sequence)])
-        args = parser().parse_args(['compare', '--results', 'unused', '--out', str(self.root), '--context-proteins', str(refs), '--context-reference', 'none', '--threads', '1'])
+        args = parser().parse_args(['compare-contexts', '--results', 'unused', '--out', str(self.root), '--context-proteins', str(refs), '--context-reference', 'none', '--threads', '1'])
         metadata = {}
         assignments, _ = identify_proteins(args, self.root, {'match': sequence, 'unknown': 'M'+'W'*180}, {}, metadata, Runner(self.root))
         self.assertNotIn('unknown', assignments)

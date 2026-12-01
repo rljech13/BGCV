@@ -161,7 +161,7 @@ def score_packet(packet,frame,*,data_root='.'):
         from .synteny_matching import joint_score
     except ModuleNotFoundError as e:
         if e.name not in {'scipy','numpy'}:raise
-        raise RuntimeError('Install the scoring extra: pip install "gene-context-finder[synteny]"')from e
+        raise RuntimeError('Install the scoring extra: pip install "batch-gene-conservation-visualizer[synteny]"')from e
     from .experimental_synteny_assignment import maximum_assignment
     caps=frame['species_weights'];weights=packet['reference']['weights']
     witness={s:packet['witnesses'].get(s)for s in caps}

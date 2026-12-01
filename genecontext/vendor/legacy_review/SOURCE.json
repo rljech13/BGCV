@@ -14,24 +14,25 @@
   },
   "adapted_sha256": {
     "legacy_controls.txt": "00256bb3301e7d615a8edb3b6e197b320905740e89dd7a9ba13c3a4a383cee0f",
-    "synteny_review_page.txt": "a0638044719e7b4d7cb6c4ef93d8cdbae60d29817606f733ce1d992d4a7af35c",
+    "synteny_review_page.txt": "ec1e416a244cb0709e44288ddb3c4dc53cffcd22400fbc8e9c946ff5b143275a",
     "review_realign.txt": "0d53703de8f9f650cf5b7541bf6a7aa40e3d3f41061343884145e6f1a036dc03",
     "stage2_cluster.txt": "840be5366d28c73db01e84620d7ea15334a6c7f216d2e5ac9696b7c4f521fdd8",
-    "alignment_review_steps.txt": "b09571f5eb30220e88ae32c9af01d7e23af69f76a72f32067a42146f3ac9755b",
+    "alignment_review_steps.txt": "27204a4914344f364b30b94913dcc7e137d74901fcd7f0418087fd1262a4edc6",
     "stage2_neighborhood.txt": "17483f19d09e1c01eb32a293b5a512e96ac189091c3fa132b089e9c58555760a",
     "stage2_review_queue.txt": "27a6f096c4c4236f75ae58a67bc6d206bb96f3882a46fcdfb5c3d5b1865bf698",
-    "stage2_review.txt": "dc851c98abb061825c46a56ae269b8dbce2b2a6f31e3333bfc42983e719e2151",
+    "stage2_review.txt": "7713c93adbc240a1ee4ccb695375cd348b2f6490d1279362350102b308aaedc0",
     "link_contrast.css": "c610740b5cdd64b09bd1037ef7bbf6423f6f7715947a92921dee14a5c3ca5a33",
     "legacy_bootstrap.txt": "13903338b3a081a9e358f5a92654a1073c4f8ec0071d009dd03f36cb7d7943ca",
     "interactive_style.txt": "958c8b619ad9d0eddd974aa82b1b3dff92e376f82b82175cdc29ff9d003f94e4",
     "stage2_model_compare.txt": "a5d0bbde82d3fc053049100c7b8d2f8865ace440fe67cfba863ac9969fab8f6b",
-    "stop4_handoff.txt": "58969e6d85b1a40adcd0f36d1ccb5ce6279e72f73230d3f701b472a57e8cb71c",
-    "synteny_reference_approval.txt": "bf9be05d67c596bbfcbdf70293cb716770a0f9c0be3a85b2f2e570cdf4337b3a",
+    "stop4_handoff.txt": "59e9820a7fcc0c88adf8e5d2b7c17f6f9c35c31c2e5dcca2cbde6541a5f241bd",
+    "synteny_reference_approval.txt": "0e4b48241c5adab4305c83433d599084f21f004ca157db77adecb81d7dad3227",
     "review_undo.txt": "dde47eb4835a5f24792ad631eefe98e6570a432d67a722f4d93f1993778eb7bc"
   },
   "adaptations": [
     "English interface messages",
-    "Hosted legacy pages view saved results; recalculation uses the included current local launcher"
+    "Hosted legacy pages view saved results; recalculation uses the included current local launcher",
+    "BGCV branding and three public stage labels"
   ],
   "shared_assets": [
     "stage2_cluster.txt",

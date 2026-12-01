@@ -1,10 +1,14 @@
+> Compatibility guide for an older engine/checkpoint route. Current BGCV uses
+> three public stages and the commands in [COMMANDS.md](COMMANDS.md). Numeric
+> keys in saved artifacts retain their original meaning.
+
 # Legacy project workflow
 
 This describes existing configurations with no `workflow` field or explicit `legacy_v1`. New projects use the [current route](PROJECTS.md). Do not silently change a live configuration.
 
 # One study, arbitrary targets and assemblies
 
-Gene Context Finder is a general locus/model comparison tool. Pluripotency is
+Batch Gene Conservation Visualizer is a general locus/model comparison tool. Pluripotency is
 one study using that tool. Gene names, species and reference panels are study
 inputs, never dispatch rules in the program. Supported inputs are protein, CDS
 or genomic-DNA queries and local genome/annotation manifests. Predictor models
@@ -36,13 +40,13 @@ are relative to that TSV. No species list is hardcoded.
 The bundled POU5 control uses six small genomic windows, not whole genomes:
 
 ```sh
-gene-context project init --name 'POU5 controls' --out results/pou5-study \
+bgcv project init --name 'POU5 controls' --out results/pou5-study \
   --targets examples/studies/pou5.targets.tsv \
   --genomes examples/queries/pou5_test/controls.genomes.tsv
-gene-context project validate --project results/pou5-study
-gene-context project plan --project results/pou5-study --target all --stage stage1
-gene-context project run --project results/pou5-study --target all --stage stage1
-gene-context project report --project results/pou5-study
+bgcv project validate --project results/pou5-study
+bgcv project plan --project results/pou5-study --target all --stage discover
+bgcv project run --project results/pou5-study --target all --stage discover
+bgcv project report --project results/pou5-study
 ```
 
 Open `project-report.html` for the gene × STOP overview and native report links.
@@ -87,23 +91,23 @@ reviewed `analysis_group` under stage2. Each downstream group has its own ledger
 After reviewing STOP1, export its TSV or fully saved/scoped group JSON:
 
 ```sh
-gene-context project decisions --project STUDY --target family_a --stage stage1 --file /path/to/loci.decisions.tsv
-gene-context project plan --project STUDY --target family_a --stage stage2
-gene-context project run --project STUDY --target family_a --stage stage2
+bgcv project decisions --project STUDY --target family_a --stage discover --file /path/to/loci.decisions.tsv
+bgcv project plan --project STUDY --target family_a --stage prepare-models
+bgcv project run --project STUDY --target family_a --stage prepare-models
 ```
 
 Configure the stage2 executor first, as described below. After STOP2:
 
 ```sh
-gene-context project decisions --project STUDY --target family_a --stage stage2 --file /path/to/stage2.decisions.json
-gene-context project run --project STUDY --target family_a --stage stage3
+bgcv project decisions --project STUDY --target family_a --stage prepare-models --file /path/to/stage2.decisions.json
+bgcv project run --project STUDY --target family_a --stage compare-models
 ```
 
 After reviewing the final models in STOP3:
 
 ```sh
-gene-context project decisions --project STUDY --target family_a --stage stage3 --file /path/to/stage3.final.decisions.json
-gene-context project run --project STUDY --target family_a --stage stage4
+bgcv project decisions --project STUDY --target family_a --stage compare-models --file /path/to/stage3.final.decisions.json
+bgcv project run --project STUDY --target family_a --stage report
 ```
 
 An unreviewed STOP3 suggestion is retained as such and blocks the final handoff.
@@ -118,8 +122,8 @@ checkpoint. A STOP2 or STOP3 can be attached independently when the historical
 upstream directory is not locally available:
 
 ```sh
-gene-context project attach --project STUDY --target family_a --stage stage2 --results /path/to/existing/STOP2
-gene-context project decisions --project STUDY --target family_a --stage stage2 --file /path/to/exact/export.json
+bgcv project attach --project STUDY --target family_a --stage prepare-models --results /path/to/existing/STOP2
+bgcv project decisions --project STUDY --target family_a --stage prepare-models --file /path/to/exact/export.json
 ```
 
 Attach fully verifies the seal. It references the original directory without
@@ -149,7 +153,7 @@ rewrite them or automatically import browser localStorage.
 
 New projects default to `mode: plan`. This permits configuration and window
 planning without starting a predictor. For a separate local compute machine,
-explicitly select `--stage2-executor local` during init or set `mode: local`.
+explicitly select `--model-executor local` during init or set `mode: local`.
 Compute execution uses Python plus the native tools on Linux/macOS; the
 portable review app is also available for Windows.
 
@@ -185,7 +189,7 @@ hosted review service and saved scientific comparisons keep their normal roles.
 For an independent portable review, create a separate package explicitly:
 
 ```sh
-gene-context review-package --results /path/to/sealed/STOP3 \
+bgcv review-package --results /path/to/sealed/STOP3 \
   --out /path/to/new/review-package --platform darwin-arm64
 ```
 

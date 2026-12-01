@@ -70,7 +70,7 @@ def ensure_model(name, cache, offline=False):
     if model.exists():
         return dict(name=name, url=spec["url"], archive_sha256=spec["sha256"], **validate_model(model, spec["files"]))
     if offline:
-        raise ValueError(f"Tiberius model {name} is not cached. Run gene-context setup-predictor first, or provide a local model directory.")
+        raise ValueError(f"Tiberius model {name} is not cached. Run bgcv setup-predictor first, or provide a local model directory.")
     root.mkdir(parents=True, exist_ok=True)
     lock = root / "prepare.lock"
     try:
@@ -122,9 +122,9 @@ def runtime_info(python):
     try:
         result = subprocess.run([python, str(WORKER), "--probe"], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as error:
-        raise ValueError("Tiberius CPU runtime is unavailable. Run gene-context setup-predictor, or set --tiberius-python to a prepared Python 3.12 environment.") from error
+        raise ValueError("Tiberius CPU runtime is unavailable. Run bgcv setup-predictor, or set --tiberius-python to a prepared Python 3.12 environment.") from error
     if result.returncode:
-        raise ValueError("Incomplete Tiberius CPU runtime; run gene-context setup-predictor. " + result.stderr[-1500:])
+        raise ValueError("Incomplete Tiberius CPU runtime; run bgcv setup-predictor. " + result.stderr[-1500:])
     info = json.loads(result.stdout)
     if info["packages"]["tiberius"] != "2.0.9":
         raise ValueError("This backend requires the tested Tiberius 2.0.9 runtime")

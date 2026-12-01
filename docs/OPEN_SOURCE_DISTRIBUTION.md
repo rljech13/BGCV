@@ -27,7 +27,7 @@ assemble the intended changes before committing a release.
 
 The user selected MIT on 2026-12-01. Project-owned code is licensed under
 `LICENSE`; package metadata and `CITATION.cff` identify the license and source.
-The attribution names the Gene Context Finder contributors. Include these
+The attribution names the Batch Gene Conservation Visualizer contributors. Include these
 notices in both source and binary distributions. Preserve all
 applicable third-party notices; do not relicense dependencies as project code.
 
@@ -54,7 +54,7 @@ Proposed MIT terms: <https://choosealicense.com/licenses/mit/>.
 The source installation path is the documented `git clone` followed by the
 environment setup in `SETUP_AND_DOWNLOAD.md`. Python packaging alone does not
 install all scientific executables, model weights or databases. Document which
-are required by each stage and provide `gene-context doctor` checks.
+are required by each stage and provide `bgcv doctor` checks.
 
 A release must pass installation and a representative synthetic end-to-end
 analysis from a fresh clone of its exact tag, outside the development checkout.

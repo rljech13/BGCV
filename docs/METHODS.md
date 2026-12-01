@@ -49,7 +49,7 @@ Pairwise tables report identity and paired-position coverage. Gaps and ambiguous
 ## Repeat alignments without repeating genome searches
 
 ```bash
-gene-context align --results results/cds_run --out results/cds_fast_alignment \
+bgcv realign --results results/cds_run --out results/cds_fast_alignment \
   --threads 8 --dna-alignment fast
 ```
 

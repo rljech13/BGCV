@@ -128,7 +128,7 @@ Install from the tool's Git checkout, with its synteny optimizer:
 
 ```sh
 python -m pip install '.[synteny]'
-gene-context synteny-frame --taxa taxa.tsv --out frame.json
+bgcv synteny-frame --taxa taxa.tsv --out frame.json
 ```
 
 `taxa.tsv` has `name` and optional `id`, `taxid` columns. Without `--tree`,
@@ -137,12 +137,12 @@ species relationships and ages are retrieved automatically, once per frame.
 Convert existing prepared reciprocal-neighbor exports without another search:
 
 ```sh
-gene-context synteny-pack --traces prepared/traces.json \
+bgcv synteny-pack --traces prepared/traces.json \
   --models prepared/models.tsv --weights prepared/reference_weights.json \
   --panel MY_GENE --data-root prepared --out evidence.json
-gene-context synteny-score --frame frame.json --evidence evidence.json \
+bgcv synteny-score --frame frame.json --evidence evidence.json \
   --data-root prepared --out scores.json
-gene-context synteny-check --frame frame.json --evidence evidence.json \
+bgcv synteny-check --frame frame.json --evidence evidence.json \
   --data-root prepared --scores scores.json
 ```
 
@@ -240,15 +240,15 @@ for rescaling a partial total. Heatmap numbers/colors use lower bounds with an
 incomplete marker, while cards and machine-readable exports retain endpoints.
 Gene-tree review remains separate and is not added as a fifth contribution.
 
-## Automatic Stage 4 integration
+## Automatic Stage 3 integration
 
-Both reviewed Stage 3 handoffs and legacy Stage 3 checkpoints now call the same
-`genecontext.synteny_auto` preparation before Stage 4 writes its tables and seal.
+Both reviewed Stage 2 handoffs and legacy Stage 3 checkpoints now call the same
+`genecontext.synteny_auto` preparation before Stage 3 writes its tables and seal.
 Managed projects automatically pass their dataset manifest and use a shared
 project cache. A direct command supplies the same manifest used upstream:
 
 ```sh
-gene-context stage4 --handoff Stage4-input.json --genomes genomes.tsv --out Stage4
+bgcv report --handoff Stage4-input.json --genomes genomes.tsv --out Stage4
 ```
 
 `genomes.tsv` uses the existing dataset format: `genome_id`, scientific `species`,
@@ -305,7 +305,7 @@ species data never silently become measured zero. BLAST+ (`blastp`,
 For an independent replay from an already accepted coordinate table:
 
 ```sh
-gene-context synteny-auto --models selected_models.tsv --genomes genomes.tsv \
+bgcv synteny-auto --models selected_models.tsv --genomes genomes.tsv \
   --out synteny_run --threads 2
 ```
 

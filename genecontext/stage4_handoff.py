@@ -1,4 +1,4 @@
-"""Consume the exact alignment-first Stage 3 export without rebuilding its MSA or tree."""
+"""Consume the exact alignment-first Stage 2 export without rebuilding its MSA or tree."""
 import hashlib
 import json
 from pathlib import Path
@@ -82,7 +82,7 @@ def validate_final_models(stage2, stage3, members, analyses):
               if choice['decision'] == 'inspect' and choice['role'] in ('target', 'alignment_candidate')}
     choices = stage3['decisions']
     if not chosen or chosen != set(choices) or not chosen <= members.keys():
-        raise ValueError('Stage 3 must account for each confirmed candidate')
+        raise ValueError('Stage 2 review must account for each confirmed candidate')
     regions = validate_synteny_selection(stage3['synteny'], chosen, members)
     used_analyses = set()
     physical, primary = set(), set()
@@ -256,7 +256,7 @@ def run(args):
     if getattr(args,'structure_provider',None) not in (None,'none'):
         raise ValueError('Use structure-fetch separately and pass its exact --structures catalogue. Folding preparation requires separate post-synteny reference approval.')
     if args.decisions or args.reference_panel or args.preview or args.iqtree or args.tree != 'auto':
-        raise ValueError('The Stage 3 export already fixes the decisions, alignment, tree and references')
+        raise ValueError('The Stage 2 review export already fixes the decisions, alignment, tree and references')
     if getattr(args, 'verify_existing', False):
         from .project import checkpoint
         root = Path(args.out).resolve()
@@ -267,7 +267,7 @@ def run(args):
         verify_scores(root, getattr(args,'score_references',None))
         if (info['status'] != 'completed' or 'report.html' not in seal
                 or manifest.get('source_handoff_sha256') != sha256(args.handoff)):
-            raise ValueError('Saved Stage 4 does not match the verified handoff')
+            raise ValueError('Saved Stage 3 does not match the verified handoff')
         return 0
     root = new_output(Path(args.out).resolve())
     (root/'sequences').mkdir()
@@ -340,7 +340,7 @@ def run(args):
             coverage_reference=hit.get('coverage_subject'),protein_aa=len(s['protein']),protein_file=protein_file,cds_file=cds_file,
             protein_sha256=m['protein_sha256'],cds_sha256=m['cds_sha256'],structure=structures.get(mid),
             structure_match=max(measurements,key=lambda p:min(p['tm_model'],p['tm_reference']),default=None),
-            facts=['Exact selected protein and CDS verified.', 'Genome context reviewed in Stage 3.',
+            facts=['Exact selected protein and CDS verified.', 'Genome context reviewed in Stage 2.',
                    'Native coding status: '+m['coding_status']+'.'],
             
             limitations=['Tree, sequence and structure evidence are recorded separately. Orthology and expression require biological interpretation.']))

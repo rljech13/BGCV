@@ -8,7 +8,7 @@ instruction to execute editorial notes or a replacement for scientific review.
 | --- | --- |
 | Stage 1: candidate-locus discovery | Existing `stage1`, explicit locus choices and seals |
 | Stage 2: coding models, alignment, tree and synteny | Existing preparation/review and context/final-choice steps; legacy stage2/stage3 checkpoint keys retained |
-| Stage 3: evidence report and scoring | `evidence-report` (alias of legacy `stage4`), both source routes |
+| Stage 3: evidence report and scoring | `bgcv report` (internal checkpoint key `stage4`), both source routes |
 | Four components, 25 each | Shared `conservation.py` plus existing versioned S; no T component |
 | BLASTP fixed panel reference, largest bit score and E-value tie break | Exact retained HSP selection; unavailable reference/HSP remains NA |
 | Shared MSA columns voted by other primary assemblies | Query/special/excluded/focal-assembly rows do not vote; at least two peers |
@@ -17,8 +17,8 @@ instruction to execute editorial notes or a replacement for scientific review.
 | Gene tree status and comments | Preserved separately; approving a tree cannot increase B/A/S/D |
 | Reproducible inputs and code | Score/reference/code fingerprints and unchanged checkpoint seals |
 
-The public interface uses three stages. Existing command/checkpoint/schema names
-remain readable for prior analyses. A technical key `stage4` in a project or
+The public interface uses three stages. Saved checkpoint/schema names remain readable for prior analyses. Older CLI
+spellings are removed; see COMMANDS.md for migration. A technical key `stage4` in a project or
 handoff is not an additional scientific stage. No historical run is renumbered,
 rewritten or automatically approved. Large-scale recalibration/percentile ideas
 being discussed elsewhere have not been adopted here.

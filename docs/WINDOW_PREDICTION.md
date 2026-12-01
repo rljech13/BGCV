@@ -15,8 +15,8 @@ Prediction and identification are separate. A protein without a confident name s
 Prepare the isolated runtime, two shared models and naming database once:
 
 ```bash
-gene-context setup-predictor --with-reference
-gene-context doctor
+bgcv setup-predictor --with-reference
+bgcv doctor
 ```
 
 The backend runs pinned Tiberius 2.0.9 on CPU, with GPUs hidden explicitly. Both strands are predicted without GFF3, protein or synteny hints. It uses unmasked DNA (`--no_softmasking`), requests a 400,050-base inference length, and uses neural batch size 1 to limit memory. Upstream Tiberius reduces the inference length for shorter input sequences; the effective value is recorded in CPU provenance. Original window FASTAs retain their original letter case for DNA comparison. No model training or RNA-seq is required.

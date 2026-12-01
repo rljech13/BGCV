@@ -135,7 +135,7 @@ class Queue:
 
     def add(self,spec):
         argv=spec['command']
-        if argv[1:4]!=['-m','genecontext','stage2']:raise ValueError('Only a pinned stage2 command is accepted')
+        if argv[1:4] not in (['-m','bgcv','prepare-models'], ['-m','genecontext','stage2']):raise ValueError('Only a pinned stage2 command is accepted')
         threads=int(argv[argv.index('--threads')+1]);key=identity(spec)
         with self.locked() as state:
             if not 1<=threads<=state['policy']['max_job_threads']:raise ValueError('Per-job thread budget exceeded')

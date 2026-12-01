@@ -1,4 +1,4 @@
-"""Stage 4 prototype: a compact, traceable candidate dossier from sealed Stage 3."""
+"""Stage 3 prototype: a compact, traceable candidate dossier from sealed Stage 3."""
 from collections import Counter
 import hashlib
 import importlib
@@ -144,7 +144,7 @@ def run(args):
     extra=reference_panel(args.reference_panel,comparison['groups'])
     target=Path(args.out).resolve()
     if target==source or target in source.parents or source in target.parents:
-        raise ValueError('Use a separate Stage 4 output directory')
+        raise ValueError('Use a separate Stage 3 output directory')
     root=new_output(target); runner=TimedRunner(root)
     by_id={m['model_id']:m for m in models}; references=read_table(source/'reference_comparisons.tsv')
     synteny=read_table(source/'synteny.tsv'); rows=[]

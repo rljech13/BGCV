@@ -5,7 +5,7 @@
 Use this to support either review stop. At Stage 1, use an exported `evidence/<query_id>/protein.faa`. At Stage 2, check all coding options together:
 
 ```bash
-gene-context check-targets \
+bgcv check-targets \
   --proteins results/02_contexts/model_options.proteins.faa \
   --references references/target_and_paralogs.faa \
   --reference-labels references/families.tsv \
