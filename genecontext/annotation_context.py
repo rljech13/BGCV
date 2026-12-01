@@ -4,7 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from .sequence import open_text, sha256
+from .annotation_input import open_annotation
+from .sequence import sha256
 from .early_synteny import attributes, datasets
 
 
@@ -12,7 +13,7 @@ def read_features(path, regions):
     by_contig=defaultdict(list)
     for r in regions:by_contig[r['contig']].append(r)
     features=[]
-    with open_text(path) as handle:
+    with open_annotation(path) as handle:
         for line in handle:
             if line.startswith('##FASTA'):break
             if line.startswith('#') or not line.strip():continue
@@ -41,13 +42,13 @@ def collect(data, manifest):
         expected=receipts[gid].get('annotation_sha256')
         if not expected:
             sources.append(dict(genome_id=gid,status='no_original_annotation'));continue
-        if not entry.get('gff3'):raise ValueError('Missing original GFF3 for '+gid)
+        if not entry.get('gff3'):raise ValueError('Missing original annotation for '+gid)
         path=Path(entry['gff3']);before=path.stat();actual=sha256(path)
-        if actual!=expected:raise ValueError('Annotation context differs from the original GFF3: '+gid)
+        if actual!=expected:raise ValueError('Annotation context differs from the original annotation: '+gid)
         own=[r for r in data['regions'] if r['genome_id']==gid]
         found=read_features(path,own)
         if (path.stat().st_size,path.stat().st_mtime_ns)!=(before.st_size,before.st_mtime_ns):
-            raise ValueError('GFF3 changed during context extraction: '+gid)
+            raise ValueError('Annotation changed during context extraction: '+gid)
         features.extend(found);sources.append(dict(genome_id=gid,status='completed',gff3=str(path),sha256=actual,observations=len(found)))
     return dict(schema='stage2_annotation_context_v1',features=features,sources=sources,
         note='Gene-level annotation context, including noncoding genes. No CDS/model decisions or protein orthology are inferred.')

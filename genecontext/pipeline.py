@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .alignment import align_sequences
+from .annotation_input import resolve_annotation
 from .report import write_report
 from .sequence import (Intervals, coding_sequence, read_fasta, read_gff,
                        sha256, translate, union_length, write_fasta, write_tsv)
@@ -29,7 +30,8 @@ def load_genomes(args):
             for row in reader:
                 if not any(row.values()):
                     continue
-                for key in ("fasta", "gff3", "protein", "cds", "annotation_provenance"):
+                resolve_annotation(row, manifest.parent)
+                for key in ("fasta", "protein", "cds", "annotation_provenance"):
                     value = row.get(key, "") or ""
                     row[key] = str((manifest.parent / value).resolve()) if value else ""
                 if row.get("tiberius_model"):

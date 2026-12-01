@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from genecontext.stage3_handoff import model_decisions
-from tests.test_stage3 import fixture
+from test_stage3 import fixture
 
 
 class FinalChoiceLedger(unittest.TestCase):

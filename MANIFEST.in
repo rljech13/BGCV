@@ -1,0 +1,13 @@
+include LICENSE THIRD_PARTY_NOTICES.md README.md CONTRIBUTING.md CITATION.cff environment.yml package.json package-lock.json
+include .gitattributes
+recursive-include .github *.yml
+recursive-include docs *.md *.json
+recursive-include scripts *.py
+recursive-include tests *.py *.cjs *.mjs *.md *.faa *.fna *.gff3 *.json *.tsv
+recursive-include examples *.md *.json *.tsv *.faa *.fna *.gff3 *.gz *.sh
+recursive-include portable-review *.go *.mod *.json *.js
+recursive-include tests/fixtures *
+recursive-exclude genecontext/vendor/review review-*
+prune results
+prune data
+recursive-exclude * __pycache__ *.py[cod] .DS_Store

@@ -51,7 +51,7 @@ class TranscriptReconstruction(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'another checkpoint'):load(p,data)
 
     def test_predicted_rna_alone_does_not_resolve_connectivity_conflict(self):
-        from tests.test_stage2_quality import ModelRecoveryQuality
+        from test_stage2_quality import ModelRecoveryQuality
         data=ModelRecoveryQuality().split_data();a=data['models'][0]
         a['reconstruction']=dict(accession='RNA.1',resolves_boundary_conflict=False)
         self.assertTrue(model_quality(data)['a']['warnings'])

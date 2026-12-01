@@ -1,0 +1,45 @@
+// gcf-stage4-navigation-v1
+(()=>{
+const params=new URLSearchParams(location.search);
+const model=params.get('focus_model'),step=params.get('focus_step');
+const destinations={models:'initialModelChoices',alignment:'interactiveReview',tree:'treeBuildStep',synteny:'syntenyReview'};
+if(!model||!Object.hasOwn(destinations,step))return;
+const seed=JSON.parse(document.getElementById('interactiveReviewData').textContent);
+const sequence=seed.sequences.find(s=>!s.reference&&s.id===model);
+const destination=document.getElementById(destinations[step]);
+if(!sequence||!destination)return;
+const group=document.querySelector('[aria-label="Interactive gene group"]');
+if(group&&group.value!==sequence.group&&[...group.options].some(o=>o.value===sequence.group)){
+ group.value=sequence.group;group.dispatchEvent(new Event('change',{bubbles:true}));
+}
+const note=document.createElement('p');note.setAttribute('role','status');
+note.textContent='Editing '+sequence.label+' in the saved review session.';
+const previous=params.get('stage4_from');
+if(/^\/stage4-results\/[0-9a-f]{64}\/dossier\/report\.html$/.test(previous||'')){
+ const link=document.createElement('a'), url=new URL(previous,location.origin);
+ url.searchParams.set('review_token',params.get('review_token')||'');
+ url.searchParams.set('model',model);
+ link.href=url.href;link.textContent='View previous Stage 3 snapshot';note.append(' · ',link);
+}
+destination.prepend(note);
+if(step==='models'){
+ const advanced=document.getElementById('alignmentAdvanced');if(advanced)advanced.open=true;
+ const more=document.querySelector('[aria-label="Show additional CDS models"]');
+ if(more&&!more.checked){more.checked=true;more.dispatchEvent(new Event('change',{bubbles:true}));}
+ const filter=document.querySelector('[aria-label="Find CDS candidate"]');
+ if(filter){filter.value=window.GCFModelLabels?.code(sequence.id)||sequence.label;filter.dispatchEvent(new Event('input',{bubbles:true}));}
+}
+if(step==='alignment'){
+ const canvas=document.getElementById('interactiveAlignment');
+ function mark(){
+  const row=[...canvas.querySelectorAll('input')].find(input=>input.getAttribute('data-tree-member')===model);
+  if(row){
+   const wrapper=row.closest('.interactive-aln-row');
+   wrapper.style.outline='2px solid #216c69';wrapper.style.outlineOffset='-2px';
+  }
+ }
+ if(canvas){new MutationObserver(mark).observe(canvas,{childList:true});mark();}
+}
+if(step==='synteny')window.GCFSyntenyReview?.open();
+requestAnimationFrame(()=>destination.scrollIntoView({block:'start'}));
+})();

@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import re
 
-from .sequence import attributes, open_text, sha256, union_length
+from .annotation_input import open_annotation, is_gtf
+from .sequence import attributes, sha256, union_length
 
 
 FLAG_KEYS = {'exception', 'partial', 'pseudo', 'pseudogene', 'transl_except'}
@@ -123,12 +124,13 @@ def collect_annotation_quality(data, manifest, evidence_sha256):
         path = Path(entry['gff3']); digest = sha256(path)
         if not expected.get(gid) or digest != expected[gid]:
             raise ValueError('Annotation fingerprint differs for ' + gid)
-        pattern = re.compile('|'.join(re.escape(k) + r'(?:;|,|$)' for k in wanted[gid]))
-        with open_text(path) as handle:
+        pattern = None if is_gtf(path) else re.compile('|'.join(
+            re.escape(k) + r'(?:;|,|$)' for k in wanted[gid]))
+        with open_annotation(path) as handle:
             for line in handle:
                 if line.startswith('##FASTA'):
                     break
-                if line.startswith('#') or not pattern.search(line):
+                if line.startswith('#') or (pattern and not pattern.search(line)):
                     continue
                 fields = line.rstrip().split('\t')
                 if len(fields) != 9:

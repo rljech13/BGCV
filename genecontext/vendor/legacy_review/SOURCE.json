@@ -1,0 +1,40 @@
+{
+  "purpose": "Pinned current review UI for rebuilding completed legacy reports only",
+  "source_snapshot_sha256": {
+    "stage2_review.txt": "87cc2b1bb5815555f06edf897c87cda4f773f4459248cdd23015ab785b2c9799",
+    "stage2_neighborhood.txt": "e7be5e9d158d2e403999054527453fcea7ee318eff63153e01f534fb220c4bb1",
+    "stage2_cluster.txt": "840be5366d28c73db01e84620d7ea15334a6c7f216d2e5ac9696b7c4f521fdd8",
+    "stage2_review_queue.txt": "36a84fa07629bb442fedcdc6e4bc320505e4f17a78b0bb04dbceb7911f2c6483",
+    "stage2_model_compare.txt": "db7ebb4145bbbaa753f237b6ea175b1ddb86a1733fc92d90e614464f0cdcdf06",
+    "review_realign.txt": "341172dd7929628971101e0ea01c5d11a3fd532c28a0c0c849e99b871c49cb39",
+    "alignment_review_steps.txt": "38c63ff0a7f55065dc3b026355bc2c1c880c63d6239559dcf82ed9ddef2a2921",
+    "synteny_review_page.txt": "42ff93208bb0ab2f801f4d5058614fcbd08ac5034d84feb6363af1434b5f450e",
+    "stop4_handoff.txt": "dcb9dbcd5e7473b7558f6145f26e268c3cb5df270c0c4afa6d247dc18b954967",
+    "review_undo.txt": "fa4639e383a8920b7389b23f78f22221db6928e31aa48703ff447c1f4e20968f"
+  },
+  "adapted_sha256": {
+    "legacy_controls.txt": "00256bb3301e7d615a8edb3b6e197b320905740e89dd7a9ba13c3a4a383cee0f",
+    "synteny_review_page.txt": "a0638044719e7b4d7cb6c4ef93d8cdbae60d29817606f733ce1d992d4a7af35c",
+    "review_realign.txt": "0d53703de8f9f650cf5b7541bf6a7aa40e3d3f41061343884145e6f1a036dc03",
+    "stage2_cluster.txt": "840be5366d28c73db01e84620d7ea15334a6c7f216d2e5ac9696b7c4f521fdd8",
+    "alignment_review_steps.txt": "b09571f5eb30220e88ae32c9af01d7e23af69f76a72f32067a42146f3ac9755b",
+    "stage2_neighborhood.txt": "17483f19d09e1c01eb32a293b5a512e96ac189091c3fa132b089e9c58555760a",
+    "stage2_review_queue.txt": "27a6f096c4c4236f75ae58a67bc6d206bb96f3882a46fcdfb5c3d5b1865bf698",
+    "stage2_review.txt": "dc851c98abb061825c46a56ae269b8dbce2b2a6f31e3333bfc42983e719e2151",
+    "link_contrast.css": "c610740b5cdd64b09bd1037ef7bbf6423f6f7715947a92921dee14a5c3ca5a33",
+    "legacy_bootstrap.txt": "13903338b3a081a9e358f5a92654a1073c4f8ec0071d009dd03f36cb7d7943ca",
+    "interactive_style.txt": "958c8b619ad9d0eddd974aa82b1b3dff92e376f82b82175cdc29ff9d003f94e4",
+    "stage2_model_compare.txt": "a5d0bbde82d3fc053049100c7b8d2f8865ace440fe67cfba863ac9969fab8f6b",
+    "stop4_handoff.txt": "58969e6d85b1a40adcd0f36d1ccb5ce6279e72f73230d3f701b472a57e8cb71c",
+    "synteny_reference_approval.txt": "bf9be05d67c596bbfcbdf70293cb716770a0f9c0be3a85b2f2e570cdf4337b3a",
+    "review_undo.txt": "dde47eb4835a5f24792ad631eefe98e6570a432d67a722f4d93f1993778eb7bc"
+  },
+  "adaptations": [
+    "English interface messages",
+    "Hosted legacy pages view saved results; recalculation uses the included current local launcher"
+  ],
+  "shared_assets": [
+    "stage2_cluster.txt",
+    "stage2_model_compare.txt"
+  ]
+}

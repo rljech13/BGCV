@@ -110,12 +110,10 @@ def attributes(text):
 
 
 def read_gff(path, source="annotation"):
-    """Read GFF3, including shared CDS parents and CDS parented directly to genes.
-
-    GTF is intentionally rejected: guessing its relationships loses isoforms.
-    """
+    """Read coding models from GFF3 or GTF and preserve transcript parents."""
+    from .annotation_input import open_annotation
     metadata, parts, features = {}, {}, []
-    with open_text(path) as handle:
+    with open_annotation(path) as handle:
         for number, line in enumerate(handle, 1):
             if line.startswith("##FASTA"):
                 break
@@ -224,7 +222,11 @@ def coding_sequence(model, genome):
                     else max(e for _, e, _ in ordered))
         adjacent = (max(e for s, e in stop_extra) == terminal if model.strand == "-"
                     else min(s for s, e in stop_extra) == terminal)
-        if len(extra) <= 3 and adjacent and translate(cds + extra).endswith("*"):
+        # A separate GTF stop can be fully in the next exon of its transcript.
+        downstream = (max(e for s, e in stop_extra) <= terminal if model.strand == "-"
+                      else min(s for s, e in stop_extra) >= terminal)
+        spliced_gtf_stop = model.attrs.get("_annotation_format") == "gtf" and downstream
+        if len(extra) <= 3 and (adjacent or spliced_gtf_stop) and translate(cds + extra).endswith("*"):
             cds += extra
         else:
             issues.append("unresolved_separate_stop")

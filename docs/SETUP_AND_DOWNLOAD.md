@@ -15,7 +15,7 @@ gene-context setup-predictor --with-reference
 gene-context doctor
 ```
 
-Create the environment from the repository root so `pip: -e .` resolves correctly. Mamba can replace conda. The environment provides Python 3.12, Git, samtools, miniprot, BLAST+ (including TBLASTn) and MAFFT. `setup-predictor` installs the pinned Tiberius 2.0.9 CPU runtime in a separate virtual environment and prepares the two shared models. It avoids TensorFlow CUDA extras; no GPU is required. Existing installations can use `conda env update -f environment.yml` and then run setup.
+Create the environment from the repository root so `pip: -e .` resolves correctly. Mamba can replace conda. The environment provides Python 3.12, Git, samtools, miniprot, BLAST+ (including TBLASTn), MAFFT and IQ-TREE. `setup-predictor` installs the pinned Tiberius 2.0.9 CPU runtime in a separate virtual environment and prepares the two shared models. It avoids TensorFlow CUDA extras; no GPU is required. Existing installations can use `conda env update -f environment.yml` and then run setup.
 
 With existing tools, use Python >=3.10 and install the package with `python -m pip install -e .`. Alternatively, run `python -m genecontext` from this checkout. External tools must be on PATH. Linux/macOS are supported where tool builds are available; use Linux under WSL on Windows. Miniprot needs x86_64 or ARM hardware. See [validation](VALIDATION.md) for tested environments.
 
@@ -23,7 +23,7 @@ With existing tools, use Python >=3.10 and install the package with `python -m p
 
 The default predictor cache is `~/.cache/gene-context/tiberius`: `runtime/` contains Python packages; `models/vertebrates/` and `models/mammalia/` contain verified weights and archives. Both model archives total 66,174,115 bytes; extracted model files total 71,436,162 bytes. Allow about 2 GB on macOS or 3 GB on Linux for the runtime and models, excluding genomes/results. These two models are shared across species. Setup writes `setup.log` and a runtime receipt, and checks the model archives and extracted files against pinned hashes.
 
-Python 3.12 or 3.13 and Git are required for setup. If the driver uses another Python, pass `setup-predictor --python /path/to/python3.12`. The main package itself remains Python >=3.10 with no Python dependencies. The predictor is pinned to upstream commit `b3ea48f263a075260dbf1e91a412e82ccdc96d3c`; its independent dependency lock is shipped with the package. Install a new release in a fresh `--predictor-cache` directory if its runtime requirements change.
+Python 3.12 or 3.13 and Git are required for setup. If the driver uses another Python, pass `setup-predictor --python /path/to/python3.12`. The main package requires Python >=3.10 and installs SciPy for automatic synteny scoring. The predictor is pinned to upstream commit `b3ea48f263a075260dbf1e91a412e82ccdc96d3c`; its independent dependency lock is shipped with the package. Install a new release in a fresh `--predictor-cache` directory if its runtime requirements change.
 
 Swiss-Prot is separate, under `~/.cache/gene-context/references/swissprot`. `--with-reference` prepares it once; analysis otherwise prepares it on first use. The verified cached release stays pinned. The pipeline builds naming BLAST databases inside each comparison output, not in your input folders.
 
@@ -43,7 +43,7 @@ For optional AUGUSTUS: `conda install -c conda-forge -c bioconda augustus`, then
 
 ## Use files downloaded by a colleague
 
-For each assembly, collect its genome FASTA, its matching GFF3 if available, and the assembly accession/version. Keep each assembly in its own folder; original filenames can be retained. `.gz` files are accepted directly. Convert GTF to GFF3 before using it.
+For each assembly, collect its genome FASTA, its matching GFF3 if available, and the assembly accession/version. Keep each assembly in its own folder; original filenames can be retained. `.gz` files are accepted directly. GFF3 and GTF are accepted; use the annotation from the same assembly.
 
 Create `genomes.tsv` with tab-separated columns:
 

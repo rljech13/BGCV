@@ -21,6 +21,7 @@ import time
 from urllib.parse import unquote
 from uuid import uuid4
 
+from . import annotation_input, protein_loci
 from .sequence import Model, coding_sequence, open_text, sha256, translate, write_fasta, write_tsv
 from .tools import Genome, Runner, tool_versions
 
@@ -38,9 +39,9 @@ def save(path, value):
 
 
 def settings(args):
-    return dict(neighbors=getattr(args, 'synteny_neighbors', 5),
+    return dict(neighbors=getattr(args, 'synteny_neighbors', 10),
                 max_neighbors=getattr(args, 'synteny_max_neighbors', 10),
-                max_distance=getattr(args, 'synteny_max_distance', 1000000),
+                max_distance=getattr(args, 'synteny_max_distance', 0),
                 min_coverage=.5, min_identity=.3, competing_ratio=.95, evalue=1e-5)
 
 
@@ -58,7 +59,8 @@ def datasets(manifest):
             row = dict(source)
             if not row.get('genome_id'):
                 raise ValueError('Dataset requires a nonempty genome_id')
-            for key in ['fasta', 'gff3', 'protein', 'cds', 'annotation_provenance']:
+            annotation_input.resolve_annotation(row, manifest.parent)
+            for key in ['fasta', 'protein', 'cds', 'annotation_provenance', 'assembly_report']:
                 row[key] = str((manifest.parent/row[key]).resolve()) if row.get(key) else ''
             # Only exact NCBI sibling names are discovered; no recursive folder
             # guessing and no mixing annotation releases from other directories.
@@ -91,8 +93,9 @@ def attributes(raw):
 def parse_annotation(path):
     genes, meta, models, protein_ids, regions = {}, {}, {}, defaultdict(set), {}
     from .stage2_quality import annotation_flags
+    gtf = annotation_input.is_gtf(path)
     quality_flags = defaultdict(set)
-    with open_text(path) as handle:
+    with annotation_input.open_annotation(path) as handle:
         for number, line in enumerate(handle, 1):
             if line.startswith('##FASTA'):
                 break
@@ -108,10 +111,12 @@ def parse_annotation(path):
             start, end = int(start)-1, int(end)
             if not 0 <= start < end:
                 raise ValueError('Invalid GFF3 coordinates')
-            # Alignment evidence may reuse one ID across separate match blocks.
-            # These rows are not annotation gene/transcript/CDS parent nodes.
+            # Alignment and miscellaneous sequence features can reuse an ID
+            # across separate blocks (e.g. NCBI immunoglobulin leader features).
+            # They are not annotation gene/transcript/CDS parent nodes.
             if kind in {'match', 'match_part', 'cDNA_match', 'EST_match',
-                        'nucleotide_match', 'protein_match', 'translated_nucleotide_match'}:
+                        'nucleotide_match', 'protein_match', 'translated_nucleotide_match',
+                        'sequence_feature'}:
                 continue
             attrs = attributes(raw); fid = attrs.get('ID', '')
             if fid:
@@ -140,7 +145,9 @@ def parse_annotation(path):
                     raise ValueError('Transcript spans contigs or strands: '+parent)
                 if kind == 'CDS':
                     model.cds.append((start, end, value))
-                    if attrs.get('protein_id'):
+                    if gtf:
+                        protein_ids[parent].update(annotation_input.product_aliases(attrs, 'protein'))
+                    elif attrs.get('protein_id'):
                         protein_ids[parent].add(attrs['protein_id'])
                 else:
                     model.stops.append((start, end))
@@ -163,9 +170,12 @@ def parse_annotation(path):
         model.gene = parent; model.attrs = dict(attrs, _quality_flags=sorted(
             quality_flags[mid] | set(annotation_flags(attrs)) | set(annotation_flags(meta.get(parent, {})))))
         gene['models'].append(mid)
-        retained[mid] = dict(model=model,
-            protein_ids=sorted(protein_ids[mid] | ({attrs['protein_id']} if attrs.get('protein_id') else set())),
-            aliases=sorted(set([mid, mid.removeprefix('rna-'), attrs.get('transcript_id', ''), attrs.get('protein_id', '')]) | protein_ids[mid]))
+        proteins = protein_ids[mid] | ({attrs['protein_id']} if attrs.get('protein_id') else set())
+        aliases = {mid, mid.removeprefix('rna-'), attrs.get('transcript_id', ''), attrs.get('protein_id', '')} | proteins
+        if gtf:
+            proteins.update(annotation_input.product_aliases(attrs, 'protein'))
+            aliases.update(proteins | annotation_input.product_aliases(attrs, 'transcript'))
+        retained[mid] = dict(model=model, protein_ids=sorted(proteins), aliases=sorted(aliases))
     for gene in genes.values():
         gene['coding'] = bool(gene['models'])
     return genes, retained, regions
@@ -231,14 +241,33 @@ def cds_header_matches_model(header, model, gene):
 @contextmanager
 def cache_lock(path):
     """OS-released advisory lock; a killed worker cannot leave a stale lock."""
-    import fcntl
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a') as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
+    import os
+    with path.open('a+b') as handle:
+        if os.name == 'nt':
+            import msvcrt
+            # Windows byte-range locks require an existing byte and a fixed
+            # offset. Share the same OS-released lock across all cache users.
+            handle.seek(0,2)
+            if not handle.tell():handle.write(b'0');handle.flush()
+            handle.seek(0)
+            import errno
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
+                    break
+                except OSError as error:
+                    if error.errno not in (errno.EACCES,errno.EAGAIN,errno.EDEADLK):raise
+                    time.sleep(.1)
+            release=lambda:(handle.seek(0),msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1))
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            release=lambda:fcntl.flock(handle,fcntl.LOCK_UN)
         try:
             yield
         finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            release()
 
 
 def verified_cache(path, identity):
@@ -284,7 +313,12 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
             raise ValueError('Original annotation fingerprint is not verified')
         inputs['annotation_provenance']=dict(path=str(provenance_path),sha256=sha256(provenance_path))
         inputs['gff3']['derivation']=provenance
-    identity = dict(schema=SCHEMA, implementation_sha256=sha256(Path(__file__)), inputs={k:v['sha256'] for k,v in inputs.items()})
+    gtf = annotation_input.is_gtf(gff)
+    identity = dict(schema=SCHEMA, implementation_sha256=sha256(Path(__file__)),
+                    protein_loci_sha256=sha256(Path(protein_loci.__file__)),
+                    inputs={k:v['sha256'] for k,v in inputs.items()})
+    if gtf:
+        identity['annotation_parser_sha256'] = sha256(Path(annotation_input.__file__))
     key = token(identity); destination = cache_base/'catalogs'/key
     with cache_lock(destination.with_suffix('.lock')):
         reused = verified_cache(destination, identity)
@@ -310,6 +344,8 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
                         continue
                     match = re.search(r'\[protein_id=([^\]]+)\]', header)
                     identifiers = {match[1]} if match else set(ACCESSION.findall(header))
+                    if gtf:
+                        identifiers.add(header.split()[0].split('|', 1)[0])
                     for pid in identifiers:
                         for mid in aliases.get(pid, ()):
                             model=models[mid]['model']
@@ -325,28 +361,46 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
                                 continue
                             supplied[mid] = seq;product_origins[mid] = 'translated_supplied_cds'
                             cds_sources[mid]=evidence
+            protein_alias_audit = []
             if row.get('protein'):
                 seen = set()
+                protein_sequences = {}
                 for header, seq in fasta_records(row['protein']):
                     pid = header.split()[0]
+                    if gtf:
+                        pid = pid.split('|', 1)[0]
                     if pid in seen:
                         raise ValueError('Duplicate protein FASTA identifier: '+pid)
                     seen.add(pid)
                     if not seq or not set(seq) <= AA:
                         continue
+                    protein_sequences[pid] = seq
                     for mid in aliases.get(pid, ()):
                         supplied[mid] = seq;product_origins[mid] = 'supplied_annotation_protein'
                         cds_conflicts.pop(mid,None)
+                memberships = {pid: {models[mid]['model'].gene for mid in aliases.get(pid, ())}
+                               for pid in protein_sequences if aliases.get(pid)}
+                _, protein_alias_audit = protein_loci.resolve_protein_loci(protein_sequences, memberships)
+                bound_models = defaultdict(list)
+                for mid, seq in supplied.items():
+                    if product_origins[mid] == 'supplied_annotation_protein':
+                        bound_models[models[mid]['model'].gene, seq].append(mid)
+                for record in protein_alias_audit:
+                    if record['status'] != 'exact_sequence_unique_locus':
+                        continue
+                    pid = record['protein_id']
+                    for mid in bound_models[record['candidate_genes'][0], protein_sequences[pid]]:
+                        models[mid]['aliases'] = sorted(set(models[mid]['aliases']) | {pid})
             genome = None
-            # A supplied proteome is mapped by exact annotation accession. Its
-            # unmapped transcripts remain explicit, rather than using names.
+            # Only exact annotation accessions or full-sequence aliases to one
+            # validated locus bind supplied proteins; names never imply a locus.
             if models and use_genome:
                 genome = Genome(fasta, tmp/'genome', runner)
             try:
                 if genome:
                     for gene in genes.values():
                         if gene['end'] > genome.length(gene['contig']):
-                            raise ValueError('GFF3/FASTA contig or length mismatch')
+                            raise ValueError('Annotation/FASTA contig or length mismatch')
                     regions = {c:(0,v[0]) for c,v in genome.index.items()}
                 for mid, item in models.items():
                     model = item['model']
@@ -399,6 +453,7 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
             write_fasta(tmp/'proteins.faa', sorted(records))
             write_fasta(tmp/'all_products.faa',sorted(all_sequences.items()))
             save(tmp/'unavailable_products.json',unavailable_products)
+            save(tmp/'protein_alias_resolution.json', protein_alias_audit)
             payload = dict(genes=list(genes.values()), aliases=dict(alias_map),
                 sequence_genes={k:sorted(set(v)) for k,v in sequence_map.items()}, ncbi_gene_ids=dict(geneids),
                 contigs=regions, annotation_genes=len(genes), coding_genes=sum(g['coding'] for g in genes.values()),
@@ -462,7 +517,7 @@ class GeneIndex:
                 gene=values[i];i += -1 if side=='left' else 1
                 if gene['gene_id'] in excluded:
                     continue
-                if (side=='left' and gene['start']<max(0,start-cap)) or (side=='right' and gene['end']>end+cap):
+                if cap and ((side=='left' and gene['start']<max(0,start-cap)) or (side=='right' and gene['end']>end+cap)):
                     limited='distance_cap';break
                 count+=1
                 result.append(dict(gene,side=side,side_rank=count,
@@ -477,10 +532,12 @@ class GeneIndex:
         positions, values = self.starts.get(contig, ([], []))
         overlapping = values[:bisect_left(positions, end)]
         extras = {g['gene_id']: g for g in overlapping if g['end'] > start}
+        visible_start=min([start]+[g['start'] for g in result]) if not cap else start-cap
+        visible_end=max([end]+[g['end'] for g in result]) if not cap else end+cap
         extras.update({gid: self.genes[gid] for gid in excluded if gid in self.genes
                        and self.genes[gid]['contig'] == contig
-                       and self.genes[gid]['end'] > start-cap
-                       and self.genes[gid]['start'] < end+cap})
+                       and self.genes[gid]['end'] > visible_start
+                       and self.genes[gid]['start'] < visible_end})
         for gid, gene in sorted(extras.items()):
             is_anchor = gid == anchor_gene if anchor_gene else (
                 gene['start'] == start and gene['end'] == end and gene['strand'] == strand)
@@ -684,10 +741,10 @@ def run_early_synteny(data, *, genomes_manifest, source_genomes_manifest=None,
     if cache==out.resolve() or cache in out.resolve().parents or out.resolve() in cache.parents:
         raise ValueError('Cache and evidence output must be separate directories')
     cache.mkdir(parents=True,exist_ok=True)
-    cfg=dict(neighbors=5,max_neighbors=10,max_distance=1000000,min_coverage=.5,min_identity=.3,competing_ratio=.95,evalue=1e-5)
+    cfg=dict(neighbors=10,max_neighbors=10,max_distance=0,min_coverage=.5,min_identity=.3,competing_ratio=.95,evalue=1e-5)
     cfg.update(config or {})
-    if not (0<cfg['neighbors']<=cfg['max_neighbors']<=10 and cfg['max_distance']>0):
-        raise ValueError('Require 0 < neighbors <= max_neighbors <= 10 genes per side and positive max_distance')
+    if not (0<cfg['neighbors']<=cfg['max_neighbors']<=10 and cfg['max_distance']>=0):
+        raise ValueError('Require 0 < neighbors <= max_neighbors <= 10 genes per side; max_distance >= 0 (0: count-first, no distance cutoff)')
     if not (0<cfg['min_coverage']<=1 and 0<cfg['min_identity']<=1 and 0<cfg['competing_ratio']<=1 and cfg['evalue']>0):
         raise ValueError('Invalid preliminary homology thresholds')
     runner=runner or Runner(out)
@@ -844,9 +901,9 @@ def main(argv=None):
     ap.add_argument('--cache',required=True)
     ap.add_argument('--out',required=True,help='New output directory, outside the saved checkpoint')
     ap.add_argument('--threads',type=int,default=4)
-    ap.add_argument('--neighbors',type=int,default=5)
+    ap.add_argument('--neighbors',type=int,default=10)
     ap.add_argument('--max-neighbors',type=int,default=10)
-    ap.add_argument('--max-distance',type=int,default=1000000)
+    ap.add_argument('--max-distance',type=int,default=0,help='0: take the requested nearest coding genes without a distance cutoff')
     args=ap.parse_args(argv)
     source,data=verify(args.results);out=Path(args.out).resolve()
     if source==out or source in out.parents or out in source.parents:

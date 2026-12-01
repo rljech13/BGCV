@@ -9,6 +9,7 @@ dependencies:
   - miniprot>=0.18
   - blast>=2.15
   - mafft>=7.520
+  - iqtree>=2.2
   - pip
   - pip:
       - -e .
