@@ -77,6 +77,12 @@ preservation prevents a naming update from invalidating or losing research data.
 Earlier distribution metadata used `gene-context-finder`; the current
 distribution has the BGCV name, with only the `bgcv` command entry point.
 
+For calibrated scoring, use `bgcv report --scoring-standard standard.json`.
+Add `--scoring-evidence measurements.json` to reuse measurements from a finished
+manual review. `score-reference-frame`, `score-synteny` and `score-standard`
+freeze the reference frame, aggregate directed synteny measurements and build
+the calibration standard. [Scoring and input formats](CONSERVATION_SCORE.md).
+
 Scientific helper names such as `synteny-auto`, `tree-review`, `structure-fetch`
 and `af3-import` are unchanged. `bgcv --help` and `bgcv COMMAND --help` describe
 their required inputs. Renaming does not change B/A/S/D formulas or approvals.

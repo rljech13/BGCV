@@ -60,16 +60,17 @@ def prepare(project,tid,new_attempt=False):
         parent=prepared_checkpoint(project,state,tid,True)
         from .alignment_review import build
         identity=uuid4().hex;out=project.store/'reviews'/tid/identity
-        root,pool=build(parent['output'],out,legacy=True,title=project.target(tid)['gene'])
         # The in-session native Stage4 button needs the same datasets/cache as
         # project run. Bind this local configuration to the new review seal.
         options={k:v for k,v in project.options(tid,'stage4').items()if k in
-                 {'synteny_cache','synteny_frame','synteny_species_tree','synteny_offline','synteny_mode','score_references'}}
+                 {'synteny_cache','synteny_frame','synteny_species_tree','synteny_offline','synteny_mode','score_references','scoring_standard','scoring_genomes','scoring_evidence'}}
         from .project import path_from
-        for key in ['synteny_cache','synteny_frame','synteny_species_tree','score_references']:
+        for key in ['synteny_cache','synteny_frame','synteny_species_tree','score_references','scoring_standard','scoring_genomes','scoring_evidence']:
             if key in options:options[key]=str(path_from(project.root,options[key]))
         options['genomes']=str(project.genomes)
         options.setdefault('synteny_cache',str(project.store/'cache'/'synteny'))
+        from types import SimpleNamespace
+        root,pool=build(parent['output'],out,legacy=True,args=SimpleNamespace(**options),title=project.target(tid)['gene'])
         runtime=root/'synteny.runtime.json'
         runtime.write_text(json.dumps(dict(schema='gcf_synteny_runtime_v1',options=options),indent=2)+'\n')
         seal=json.loads((root/'seal.json').read_text());seal[runtime.name]=sha256(runtime)

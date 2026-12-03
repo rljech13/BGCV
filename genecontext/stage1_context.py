@@ -71,7 +71,16 @@ def attach(args, root, data, runner=None):
                     window_start=l['start'],window_end=l['end'],neighbors=[],comparisons=[],flags=[str(error)]) for l in data['loci']])
     result['artifact']='raw/early_synteny/evidence.json'
     result['source_review_id']=data.get('parent_review',data['review_id'])
-    output.mkdir(parents=True,exist_ok=True);dump(output/'evidence.json',result)
+    output.mkdir(parents=True,exist_ok=True)
+    from .synteny_frame import SyntenyReferenceFrame
+    try:
+        frame = SyntenyReferenceFrame.from_query_sources(data, early_synteny=result).to_dict()
+    except (ValueError, KeyError, TypeError) as error:
+        result['score_reference_frame'] = dict(status='unavailable', reason=str(error))
+    else:
+        result['score_reference_frame'] = dict(status='ready', frame=frame)
+        dump(output/'synteny_reference_frame.json', frame)
+    dump(output/'evidence.json',result)
     data['early_synteny']={k:v for k,v in result.items() if k!='loci'}
     mapping={(l['genome_id'],l['locus_id']):l for l in result['loci']}
     for locus in data['loci']:locus['early_synteny']=mapping[locus['genome_id'],locus['locus_id']]

@@ -224,7 +224,7 @@ def reference_records(members):
     return result
 
 
-def verify_scores(root, reference_file=None):
+def verify_scores(root, reference_file=None, *, standard_file=None, evidence_file=None):
     saved=Path(root)/'conservation_scores.json'
     if not saved.exists():
         raise ValueError('Saved report predates the manuscript conservation score; rebuild the report')
@@ -232,6 +232,16 @@ def verify_scores(root, reference_file=None):
     for name,expected in data['source_code_sha256'].items():
         if hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()!=expected:
             raise ValueError('Conservation scoring implementation changed; rebuild the report')
+    if standard_file:
+        from .manual_conservation import read_standard
+        configured = read_standard(json.loads(Path(standard_file).read_text()))
+        if configured['fingerprint'] != data.get('standard_fingerprint'):
+            raise ValueError('Scoring standard changed; rebuild the report')
+    if evidence_file:
+        from .conservation_score import fingerprint
+        actual = fingerprint(json.loads(Path(evidence_file).read_text()))
+        if actual != data.get('evidence_fingerprint'):
+            raise ValueError('Saved scoring evidence changed; rebuild the report')
     current=hashlib.sha256(Path(reference_file).read_bytes()).hexdigest() if reference_file else None
     if current!=data.get('reference_file_sha256'):
         raise ValueError('Fixed scoring references changed; rebuild the report')

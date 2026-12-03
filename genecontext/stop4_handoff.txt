@@ -194,7 +194,8 @@ async function prepareHandoff(){
     if(!proposal)throw Error('A reviewed neighbor match is missing from the prepared context.');return [id,proposal];
    }))};
   const payload=JSON.stringify({schema:'gcf_stop4_input_v1',source_review_id:source,alignment_review_id:seed.review_id,
-   stage2:c.h.decisions,notes:c.h.notes||'',stage3:{reviewed:true,decisions:roles,synteny:contexts},members,analyses});
+   stage2:c.h.decisions,notes:c.h.notes||'',stage3:{reviewed:true,decisions:roles,synteny:contexts},members,analyses,
+   ...(seed.scoring_context?{scoring_context:seed.scoring_context}:{})});
   const checksum=await digest(payload);
   if(context().revision!==c.revision||JSON.stringify(read(key))!==JSON.stringify(saved))throw Error('Decisions changed during export. Try again.');
   await window.GCFPortableSession?.flush();

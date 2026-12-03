@@ -126,6 +126,10 @@ def build(source, out, *, legacy=False, args=None, title='Candidate models'):
             rooting='unrooted_without_validated_outgroup', interpretation='Candidate comparison, not orthology or mRNA approval'))
     pool['visible'] = list(dict.fromkeys(pool['visible']))
     pool['selected'] = list(dict.fromkeys(pool['selected']))
+    from .manual_conservation import active_context
+    scoring = active_context(args)
+    if scoring:
+        pool['scoring_context'] = scoring
     root = new_output(out)
     dump(root/'review_data.json', pool)
     from .interactive_review import attach

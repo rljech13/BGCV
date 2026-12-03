@@ -17,9 +17,10 @@ from a name, tree or predicted structure alone.
 | Stage 2 | Prepare annotation/prediction models; review CDS, protein alignment, gene tree, genomic context and final model choices. |
 | Stage 3 | Export the evidence report and B/A/S/D conservation profile, with exact sequences, missing-data bounds and qualitative tree review. |
 
-Each component has a fixed maximum of 25. The heatmap shows confirmed
-lower-bound points on a fixed 0–100 scale; incomplete evidence is marked with
-an asterisk. JSON/TSV preserve both endpoints and reasons. Gene-tree approval
+Each component has a maximum of 25. The calibrated mode uses a frozen reference
+standard and can reuse saved measurements from manual review. The heatmap shows
+lower-bound points on a 0–100 scale and marks incomplete evidence with an
+asterisk. JSON and TSV preserve the bounds and reasons. Gene-tree approval
 adds no conservation points. See [score formulas and reference setup](docs/CONSERVATION_SCORE.md).
 
 Reference-model approval is explicit and separate. Only that approval enables

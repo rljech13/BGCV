@@ -582,19 +582,21 @@ def runtime_options(review_app):
     seal=json.loads((root/'seal.json').read_text())
     if seal.get(path.name)!=sha256(path):raise ValueError('Synteny runtime configuration differs from the review seal')
     value=json.loads(path.read_text())
-    allowed={'genomes','synteny_cache','synteny_frame','synteny_species_tree','synteny_offline','synteny_mode','score_references'}
+    allowed={'genomes','synteny_cache','synteny_frame','synteny_species_tree','synteny_offline','synteny_mode','score_references','scoring_standard','scoring_genomes','scoring_evidence'}
     if value.get('schema')!='gcf_synteny_runtime_v1' or set(value['options'])-allowed:
         raise ValueError('Unexpected synteny runtime configuration')
     options=dict(value['options'])
-    for key in ['genomes','synteny_cache','synteny_frame','synteny_species_tree','score_references']:
+    for key in ['genomes','synteny_cache','synteny_frame','synteny_species_tree','score_references','scoring_standard','scoring_genomes','scoring_evidence']:
         if options.get(key):options[key]=str((root/Path(options[key]).expanduser()).resolve())
     return options
 
 
 def runtime_identity(review_app):
     options=runtime_options(review_app);sources={}
-    if options.get('genomes')and options.get('synteny_mode','auto')!='none':
-        manifest=Path(options['genomes']);sources['manifest']=sha256(manifest)if manifest.is_file()else None
+    genomes = options.get('scoring_genomes') if options.get('scoring_standard') else None
+    genomes = genomes or options.get('genomes')
+    if genomes and options.get('synteny_mode','auto') != 'none':
+        manifest=Path(genomes);sources['manifest']=sha256(manifest)if manifest.is_file()else None
         if manifest.is_file():
             for row in datasets(manifest):
                 keys=['gff3','annotation_provenance']+(['protein']if row.get('protein')else
@@ -607,8 +609,10 @@ def runtime_identity(review_app):
         for key in ['synteny_frame','synteny_species_tree']:
             if options.get(key):
                 p=Path(options[key]);sources[key]=sha256(p)if p.is_file()else None
-    if options.get('score_references'):
-        p=Path(options['score_references']);sources['score_references']=sha256(p) if p.is_file() else None
+    for key in ('score_references', 'scoring_standard', 'scoring_evidence'):
+        if options.get(key):
+            p = Path(options[key])
+            sources[key] = sha256(p) if p.is_file() else None
     return digest(dict(options=options,sources=sources,environment=runtime_environment()))
 
 

@@ -1,10 +1,90 @@
-# Manuscript conservation score: B + A + S + D
+# BGCV conservation scoring
 
-The final evidence report (manuscript Stage 3; command `bgcv report`) uses the exact retained models. Each of four components has a
-fixed budget of 25. Trees are a qualitative review result and add no points.
-This implements the current working manuscript, not a calibrated probability
-of orthology or conserved function. New normalization/calibration proposals are
-not part of this version.
+The Stage 3 evidence report evaluates the coding models retained during manual
+review. It exports four contributions on a 25-point scale and an overall
+0–100 interval. Tree review and comments accompany the score as qualitative
+evidence.
+
+## Calibrated score
+
+A frozen standard specifies the measurement definitions, reference protein for
+each group, alignment species weights, the synteny reference frame and the
+calibration records. The standard is built once with
+`bgcv score-standard --frame frame.json --calibration-input calibration.json --out standard.json`.
+Use `bgcv score-reference-frame` to extract the frame from verified query
+provenance in a sealed Stage 1 checkpoint, combine frames from multiple groups,
+or record explicitly selected reference assemblies. The standard fingerprint
+changes if the measurements, weights or reference frame change.
+
+- **B, sequence similarity.** Take the highest-bit-score BLASTP HSP to the
+  group's declared reference protein. Multiply its amino acid identity
+  fraction by the smaller of the model and reference coverage fractions.
+  The pairwise search uses `-evalue 1e-6 -max_hsps 1 -seg yes -comp_based_stats 2`.
+- **A, alignment.** In the saved alignment, use one primary model per species
+  with fixed species weights. Exclude the focal species. For each column,
+  estimate the weighted fraction of peers with a residue. The soft Jaccard
+  score is the occupancy summed at focal residues divided by the focal
+  residue count plus occupancy summed at focal gaps. Missing species widen
+  the occupancy bounds.
+- **S, synteny.** Measure the conservation of local neighborhoods against
+  pinned loci from the original query genomes. The raw measurement uses up
+  to ten flanking coding genes per side and a one-to-one assignment of
+  neighbors, weighted by match quality and placement. The reference frame
+  combines directed measurements with fixed genome weights and excludes
+  the target species. Missing comparisons contribute uncertainty. If a
+  reference genome has multiple eligible loci, the interval spans the
+  possible comparisons. A custom reference frame has its own fingerprint.
+- **D, structure.** Multiply the smaller of the two full-length-normalized
+  TM-scores by the smaller aligned fraction of the two full chains. The
+  compared structures must match the selected and declared reference protein
+  sequences. Identical model and reference sequences provide no independent
+  D comparison.
+
+Each raw component lies between 0 and 1. BGCV maps each component to its
+position in the frozen weighted reference distribution. Each calibration group
+has equal weight, divided among its models. The standard records any smoothing
+bandwidths. A component contributes 25 times its calibrated value, and the
+overall interval sums the four lower and four upper contributions. Bounds
+describe uncertainty from available evidence and calibration inputs. The
+optional overall reference percentile is a separate quantity. The score
+compares evidence within the specified standard.
+
+### Run from verified manual review
+
+```sh
+bgcv report --handoff review.json --out evidence-report \
+  --scoring-standard standard.json --scoring-evidence measurements.json
+```
+
+The handoff supplies the approved models and saved alignment and tree.
+`--scoring-evidence` reuses saved raw B/A/S/D measurements with a matching
+standard. The export gives every retained model a record keyed by model ID:
+
+- `model_identity` contains `group`, `genome_id`, `contig`, `start`, `end`,
+  `strand` and `protein_sha256`, using zero-based half-open coordinates.
+- `components` contains raw `B`, `A` and `D`. Each is a number, a two-element
+  interval, or `null` with a corresponding string in `reasons`.
+- `synteny` contains `model_identity` (the same fields except `group`),
+  `reference_frame_fingerprint`, `preparation_fingerprint` and
+  `directed_evidence`. Each directed row identifies the reference locus by
+  `reference_id` and `locus_fingerprint`, with an `S` measurement and a reason
+  when unavailable.
+
+The top-level JSON fields are `schema` (value `bgcv_scoring_evidence_v1`),
+`standard_fingerprint` and `models`. The input file contains raw measurements
+on the declared scale. Model identities and reference fingerprints are checked
+before exports are sealed.
+
+For a new analysis, omit `--scoring-evidence` and provide the datasets for
+scoring with `--scoring-genomes` if they include query-source assemblies outside
+the discovery manifest. Managed projects can set `scoring_standard`,
+`scoring_evidence` or `scoring_genomes` under `options.report`; paths are
+relative to the project. The output records the standard and measurement
+provenance in JSON, with per-model bounds in TSV.
+
+## Direct score
+
+Projects without a calibrated standard use the direct score described below.
 
 ## Fixed protein reference
 

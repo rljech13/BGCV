@@ -124,7 +124,7 @@ def input_files(project, tid, args):
     if uses_datasets:
         from .early_synteny import datasets
         manifests = {project.genomes}
-        for key in ['datasets', 'source_datasets']:
+        for key in ['datasets', 'source_datasets', 'scoring_genomes']:
             if getattr(args, key, None):
                 manifests.add(Path(getattr(args, key)))
         for manifest in manifests:

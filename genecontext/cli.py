@@ -174,6 +174,25 @@ def parser():
     def add_command(name, **kwargs):
         public = COMMAND_NAMES.get(name, name)
         return commands.add_parser(public, **kwargs)
+    score_frame = commands.add_parser('score-reference-frame', help='Freeze the calibrated S reference frame from original query sources')
+    refs = score_frame.add_mutually_exclusive_group(required=True)
+    refs.add_argument('--results', help='Sealed Stage 1 checkpoint with verified query provenance')
+    refs.add_argument('--query-frame', action='append', help='Saved query-frame JSON, repeat to combine groups')
+    refs.add_argument('--frame', help='Frozen frame from which to select explicit user references')
+    refs.add_argument('--catalogue', help='Explicit custom genome and locus catalogue')
+    score_frame.add_argument('--reference-genome', action='append')
+    score_frame.add_argument('--weights', help='JSON weights for explicitly selected references')
+    score_frame.add_argument('--name')
+    score_frame.add_argument('--version', default='1')
+    score_frame.add_argument('--out', required=True)
+    standard = commands.add_parser('score-standard', help='Freeze a scoring standard from named calibration measurements')
+    standard.add_argument('--frame', required=True)
+    standard.add_argument('--calibration-input', required=True, help='JSON inputs to make_standard, including reference proteins, weights and calibration records')
+    standard.add_argument('--out', required=True)
+    directed = commands.add_parser('score-synteny', help='Aggregate measured S against a frozen query-reference frame')
+    directed.add_argument('--frame', required=True)
+    directed.add_argument('--evidence', required=True)
+    directed.add_argument('--out', required=True)
     def automatic_synteny_options(command):
         command.add_argument('--genomes',help='Matching dataset TSV (GFF/GTF and full proteome/CDS/genome); projects supply this automatically')
         command.add_argument('--synteny-mode',choices=['auto','none'],help='Default: auto; none explicitly disables this component')
@@ -218,6 +237,9 @@ def parser():
     package.add_argument('--platform', choices=['current', 'all', 'darwin-arm64', 'darwin-amd64', 'linux-arm64', 'linux-amd64', 'windows-arm64', 'windows-amd64'], default='current')
     models = add_command('model-review', help='Stage 2: build the model/alignment/tree/context review workspace; no calculation on opening')
     models.add_argument('--results', required=True, help='Sealed stage2 model-preparation checkpoint')
+    models.add_argument('--scoring-standard', help='Carry the frozen scoring standard into the final handoff')
+    models.add_argument('--scoring-genomes', help='Dataset TSV for calibrated S, including query-source assemblies')
+    models.add_argument('--scoring-evidence', help='Reuse saved raw B/A/S/D measurements with the matching standard')
     models.add_argument('--out', required=True)
     models.add_argument('--title', default='Candidate models')
     models.add_argument('--prepared-models', '--legacy-stage2', action='store_true', help='Compatibility flag: prepared models are always required')
@@ -456,6 +478,9 @@ def parser():
     source4.add_argument('--results',help='Completed legacy comparison checkpoint (technical key stage3)')
     source4.add_argument('--handoff',help='Verified Stage 2 review export; reuse its saved alignment and tree')
     s4.add_argument('--review-app', help=argparse.SUPPRESS)
+    s4.add_argument('--scoring-standard', help='Frozen project standard for the calibrated B/A/S/D score')
+    s4.add_argument('--scoring-genomes', help='Dataset TSV for calibrated S, including query-source assemblies')
+    s4.add_argument('--scoring-evidence', help='Reuse saved raw B/A/S/D measurements with the matching standard')
     s4.add_argument('--verify-existing', action='store_true', help=argparse.SUPPRESS)
     s4.add_argument('--decisions',help='Exported final model choices from a legacy comparison checkpoint')
     s4.add_argument('--out',required=True)
@@ -513,6 +538,18 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     args.command = INTERNAL_COMMANDS.get(args.command, args.command)
+    if args.command in {'score-reference-frame', 'score-standard', 'score-synteny'}:
+        try:
+            from .synteny_frame import create_frame, score_batch
+            from .manual_conservation import create_standard
+            run_score_command = {'score-reference-frame': create_frame, 'score-standard': create_standard,
+                                 'score-synteny': score_batch}
+            return run_score_command[args.command](args)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print('Scoring configuration error: '+str(error), file=sys.stderr)
+            return 2
+    if args.command=='evidence-report':
+        args.command='stage4'
     if args.command=='synteny-auto':
         try:
             if not args.genomes:raise ValueError('synteny-auto requires --genomes')
@@ -621,7 +658,7 @@ def main(argv=None):
     if args.command == 'model-review':
         from .alignment_review import build
         try:
-            root,pool=build(args.results,args.out,legacy=True,title=args.title)
+            root,pool=build(args.results,args.out,legacy=True,args=args,title=args.title)
             print(json.dumps(dict(report=str(root/'report.html'),review_id=pool['review_id'],calculations_started=False)))
             return 0
         except (OSError,ValueError,RuntimeError,KeyError) as error:

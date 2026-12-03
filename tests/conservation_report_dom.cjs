@@ -25,3 +25,17 @@ assert.equal(doc.querySelector('[data-column="tree-review"]').textContent,'Not r
 assert(doc.querySelector('a[href="conservation_scores.tsv"]'));
 assert.deepEqual(errors,[]);dom.window.close();
 console.log(JSON.stringify({status:'passed',score_cells:true,fixed_scale:true,missing_bounds:true,no_tree_points:true,three_stage_labels:true}));
+
+const calibrated = model('a', 'Species one', true);
+calibrated.score_profile.standard = 'Study scoring standard';
+calibrated.score_profile.version = '2';
+calibrated.score_profile.components.alignment = {points:null,lower:18,upper:21};
+const calibratedData = {...data, rows:[calibrated], conservation:{standard_fingerprint:'example'}};
+const calibratedDom = new JSDOM(template.replace('__DATA__', JSON.stringify(calibratedData)),
+    {runScripts:'dangerously', pretendToBeVisual:true, url:'http://127.0.0.1/report.html', virtualConsole:vc});
+const calibratedDocument = calibratedDom.window.document;
+assert(calibratedDocument.querySelector('#score-method').textContent.includes('original query genomes'));
+assert(calibratedDocument.querySelector('#primary tbody tr').textContent.includes('18.00–21.00'));
+assert(calibratedDocument.querySelector('#primary tbody tr').textContent.includes('Study scoring standard 2'));
+assert.deepEqual(errors,[]);
+calibratedDom.window.close();

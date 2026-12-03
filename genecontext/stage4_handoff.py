@@ -243,9 +243,12 @@ def verify_synteny_context(data, source, model_constraints):
 
 
 def run(args):
-    if getattr(args,'review_app',None) and not getattr(args,'score_references',None):
+    if getattr(args,'review_app',None):
         from .synteny_auto import runtime_options
-        args.score_references=runtime_options(args.review_app).get('score_references')
+        options = runtime_options(args.review_app)
+        for name in ('score_references', 'scoring_standard', 'scoring_genomes', 'scoring_evidence', 'genomes', 'synteny_cache', 'synteny_mode'):
+            if not getattr(args, name, None):
+                setattr(args, name, options.get(name))
     data, members = read_handoff(args.handoff)
     if getattr(args, 'review_app', None):
         from .legacy_review import read_payload
@@ -257,6 +260,8 @@ def run(args):
         raise ValueError('Use structure-fetch separately and pass its exact --structures catalogue. Folding preparation requires separate post-synteny reference approval.')
     if args.decisions or args.reference_panel or args.preview or args.iqtree or args.tree != 'auto':
         raise ValueError('The Stage 2 review export already fixes the decisions, alignment, tree and references')
+    from .manual_conservation import active_context, attach_report
+    scoring = active_context(args, data.get('scoring_context'))
     if getattr(args, 'verify_existing', False):
         from .project import checkpoint
         root = Path(args.out).resolve()
@@ -264,7 +269,16 @@ def run(args):
         seal = json.loads((root/'seal.json').read_text())
         manifest = json.loads((root/'manifest.json').read_text())
         from .conservation import verify_scores
-        verify_scores(root, getattr(args,'score_references',None))
+        verified = verify_scores(root, getattr(args,'score_references',None),
+                                 standard_file=getattr(args,'scoring_standard',None),
+                                 evidence_file=getattr(args,'scoring_evidence',None))
+        expected_standard = scoring['standard']['fingerprint'] if scoring else None
+        if verified.get('standard_fingerprint') != expected_standard:
+            raise ValueError('Saved report does not match the reviewed scoring standard')
+        if scoring and 'measurements' in scoring:
+            from .conservation_score import fingerprint
+            if verified.get('evidence_fingerprint') != fingerprint(scoring['measurements']):
+                raise ValueError('Saved report does not match the reviewed scoring measurements')
         if (info['status'] != 'completed' or 'report.html' not in seal
                 or manifest.get('source_handoff_sha256') != sha256(args.handoff)):
             raise ValueError('Saved Stage 3 does not match the verified handoff')
@@ -359,15 +373,19 @@ def run(args):
             'excluded':len(exclusions)}
     from .tree_placement import attach_stage4
     attach_stage4(root, trees, rows, args)
-    from .synteny_auto import attach as attach_synteny
-    automatic_synteny=attach_synteny(root,rows,args,runner)
-    from .conservation import attach_scores, reference_records
-    conservation=attach_scores(root, rows,
-        {g:part['alignment']['protein'] for g,part in data['analyses'].items()},
-        {mid:s['protein'] for mid,s in members.items()}, reference_records(members.values()),
-        {mid:s['metadata'].get('target_support',[]) for mid,s in members.items() if not s['reference']},
-        structural, reference_file=getattr(args,'score_references',None),
-        sources=dict(handoff_sha256=sha256(args.handoff)))
+    alignments = {g: part['alignment']['protein'] for g, part in data['analyses'].items()}
+    sequences = {mid: s['protein'] for mid, s in members.items()}
+    if scoring:
+        automatic_synteny = None
+        conservation = attach_report(root, rows, alignments, sequences, structures, structural, scoring, args, runner)
+    else:
+        from .synteny_auto import attach as attach_synteny
+        from .conservation import attach_scores, reference_records
+        automatic_synteny = attach_synteny(root, rows, args, runner)
+        conservation = attach_scores(root, rows, alignments, sequences, reference_records(members.values()),
+            {mid: s['metadata'].get('target_support', []) for mid, s in members.items() if not s['reference']},
+            structural, reference_file=getattr(args, 'score_references', None),
+            sources=dict(handoff_sha256=sha256(args.handoff)))
     for name,role in [('primary_targets','primary_target'),('special_cases','special_case')]:
         part=[r for r in rows if r['classification']==role]
         counts[role]=len(part)
@@ -384,6 +402,7 @@ def run(args):
         write_tsv(root/('final_table.tsv' if role=='primary_target' else 'special_cases.tsv'),flat,list(flat[0]) if flat else ['gene','species','model_id'])
     payload=dict(schema='stage4_dossier_v1',prototype=True,preview=False,review_id=data['source_review_id'],
         set_id=sha256(args.handoff),rows=rows,trees=trees,structures=structures,structure_comparisons=structural,automatic_synteny=automatic_synteny,conservation_scores=conservation,
+        conservation=conservation if scoring else dict(status='standard_not_configured'),
         structure_notes=notes,counts=counts,excluded_models=exclusions)
     if structures:
         engine=args.usalign or shutil.which('USalign')

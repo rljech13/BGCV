@@ -226,19 +226,26 @@ def run(args):
         r['structure_match']=max(possible,key=lambda v:min(v['tm_model'],v['tm_reference']),default=None)
     from .tree_placement import attach_stage4
     attach_stage4(root, trees, rows, args)
-    from .synteny_auto import attach as attach_synteny
-    automatic_synteny=attach_synteny(root,rows,args,runner)
-    from .conservation import attach_scores
     alignments={t['group']:read_fasta(root/t['folder']/'proteins.aligned.faa') for t in trees}
     fixed_references=[dict(id=sid,group=gid,aliases=[sid,sid.removeprefix('reference_')],
                           role=next((r['role'] for r in extra if r['id']==sid),'supplied_query'))
                       for sid,gid in sequence_groups.items() if sid not in by_id]
     raw_native=json.loads((source/'source.evidence.json').read_text()) if (source/'source.evidence.json').exists() else {}
     raw_models={m['model_id']:m for m in raw_native.get('models',[])}
-    conservation=attach_scores(root,rows,alignments,sequences,fixed_references,
-        {mid:raw_models.get(mid,m).get('target_support',[]) for mid,m in by_id.items()},structural,
-        reference_file=getattr(args,'score_references',None),
-        sources=dict(source_seal_sha256=sha256(source/'seal.json')))
+    from .manual_conservation import active_context, attach_report
+    scoring = active_context(args, evidence.get('scoring_context'))
+    if scoring:
+        automatic_synteny = None
+        conservation = attach_report(root, rows, alignments, sequences, imported, structural,
+                                     scoring, args, runner, preview=bool(pending))
+    else:
+        from .synteny_auto import attach as attach_synteny
+        from .conservation import attach_scores
+        automatic_synteny = attach_synteny(root, rows, args, runner)
+        conservation = attach_scores(root, rows, alignments, sequences, fixed_references,
+            {mid: raw_models.get(mid, m).get('target_support', []) for mid, m in by_id.items()}, structural,
+            reference_file=getattr(args, 'score_references', None),
+            sources=dict(source_seal_sha256=sha256(source/'seal.json')))
     flat=[]
     for r in rows:
         v={k:v for k,v in r.items() if not isinstance(v,(dict,list))}
@@ -256,6 +263,7 @@ def run(args):
     payload=dict(schema='stage4_dossier_v1',prototype=True,preview=bool(pending),
         review_id=evidence['spec']['review_id'],set_id=evidence['spec']['set_id'],
         rows=rows,trees=trees,structures=imported,structure_comparisons=structural,automatic_synteny=automatic_synteny,conservation_scores=conservation,
+        conservation=conservation if scoring else dict(status='standard_not_configured'),
         structure_notes=structure_notes,structure_retrieval=retrieval,counts=dict(primary=len(primary),special_cases=len(cases),
             species=len({r['genome_id'] for r in primary}),unreviewed_primary_buckets=pending),
         limitations=['No automatic orthology or functional-equivalence claim.',
