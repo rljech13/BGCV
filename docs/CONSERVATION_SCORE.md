@@ -32,7 +32,8 @@ explicitly selected reference assemblies.
 - **D, structure.** Multiply the smaller of the two full-length-normalized
   TM-scores by the smaller aligned fraction of the two full chains. The
   compared structures must match the exact selected and declared reference
-  proteins. Identical protein sequences provide no independent D comparison.
+  proteins. An exact full-sequence reference match receives the maximum D by reference
+  identity, recorded as its own evidence source.
 
 Each measurement is a fraction between 0 and 1. Multiplying by 25 converts it
 directly to points. The reported sum is independent of the distribution of
@@ -145,8 +146,8 @@ reference proteins:
 
 `D = 25 × min(TM_model, TM_reference) × min(aligned/full_model, aligned/full_reference)`
 
-Identical model/reference sequences do not supply an independent structural
-comparison. Confident-residue (`plddt_ge70`) overlays remain available for viewing
+An exact full-sequence reference match receives 25 structural points by
+reference identity. The report and TSV label this evidence source. Confident-residue (`plddt_ge70`) overlays remain available for viewing
 and are not substituted for D. pLDDT is reported separately. Missing structures
 or US-align measurements leave D unavailable; they are not zero-valued matches.
 

@@ -4,7 +4,9 @@ import math
 
 from .conservation_score import AXES, interval
 
-METHOD = 'bgcv-direct-points-v3'
+METHOD = 'bgcv-direct-points-v4'
+REFERENCE_IDENTITY_SOURCE = 'reference_sequence_identity'
+REFERENCE_IDENTITY_NOTE = 'Identical full protein sequence to the fixed reference. Full structural credit by reference identity.'
 
 
 def measurement(value):

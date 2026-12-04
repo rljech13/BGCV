@@ -9,7 +9,8 @@ from __future__ import annotations
 import copy,csv,hashlib,json,math,re,shutil
 from pathlib import Path
 
-from .point_scoring import METHOD, direct_score, measurement, observed_alignment_value
+from .point_scoring import (METHOD, REFERENCE_IDENTITY_NOTE, REFERENCE_IDENTITY_SOURCE, direct_score,
+    measurement, observed_alignment_value)
 from .conservation_score import (alignment_architecture,
     build_alignment_profile,directed_context_retention,fingerprint,interval)
 from .synteny_frame import SyntenyReferenceFrame, scalar_s
@@ -174,7 +175,6 @@ def alignment_scores(rows,alignments,sequences,reference_species,weights):
 
 
 def structure_d(root,payload,mid,rid,protein,reference,standard):
-    if protein==reference:return None,dict(reason='identical_reference_sequence_not_independent')
     structs=payload.get('structures',{});target=structs.get(mid)
     if not target or target.get('protein_sha256')!=hashlib.sha256(protein.encode()).hexdigest():
         return None,dict(reason='exact_model_structure_unavailable')
@@ -193,7 +193,7 @@ def structure_d(root,payload,mid,rid,protein,reference,standard):
         if not math.isclose(ca,pair['coverage_full_a'],abs_tol=1e-10) or not math.isclose(cb,pair['coverage_full_b'],abs_tol=1e-10):
             raise ValueError('Structural coverage differs from exact full protein lengths')
         value=min(pair['tm_score_a'],pair['tm_score_b'])*min(ca,cb);interval(value)
-        return value,dict(reference_id=b if a==mid else a,scope='full_chain',raw_file=pair['output_file'],
+        return value,dict(source='usalign',reference_id=b if a==mid else a,scope='full_chain',raw_file=pair['output_file'],
             tm_a=pair['tm_score_a'],tm_b=pair['tm_score_b'],coverage_a=ca,coverage_b=cb)
     return None,dict(reason='independent_full_chain_structural_comparison_unavailable')
 
@@ -302,11 +302,16 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
         if imported is None:
             b,bb=measure_b(root,mid,sequences[mid],reference,runner,args.threads)
             a,ab=aa.get(mid,(None,dict(reason='reviewed_alignment_unavailable')))
-            d,db=structure_d(root,payload,mid,rid,sequences[mid],reference,standard)
         else:
             saved, _ = imported[mid]
-            (b, bb), (d, db) = saved['B'], saved['D']
+            (b, bb) = saved['B']
             (a, ab) = saved.get('A', aa.get(mid, (None, dict(reason='reviewed_alignment_unavailable'))))
+        if sequences[mid] == reference:
+            d, db = 1., dict(source=REFERENCE_IDENTITY_SOURCE, reference_id=rid, reason=REFERENCE_IDENTITY_NOTE)
+        elif imported is not None:
+            d, db = saved['D']
+        else:
+            d, db = structure_d(root, payload, mid, rid, sequences[mid], reference, standard)
         s=prepared_s(model,context,frame,prep) if synteny_enabled else None
         if s is None and rawprep is not None:s,_=rawprep.score(model)
         if s is None:
@@ -332,7 +337,7 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
     flat=[]
     for r in results:
         item = dict(model_id=r['model_id'], BGCV_score=r['index_100'], BGCV_assessable_max=r['assessed_max'],
-                    BGCV_status=r['status'])
+                    BGCV_status=r['status'], D_source=r['evidence']['D'].get('source'))
         for axis in 'BASD':
             item[axis + '_points'] = r['contributions_25'][axis]
         item.update(BGCV_standard=standard['name'],BGCV_version=standard['version'],BGCV_reference_frame=frame.to_dict()['fingerprint']);flat.append(item)
@@ -384,6 +389,7 @@ def attach_report(root, rows, alignments, sequences, structures, comparisons, co
                        components=components, standard=standard['name'], version=standard['version'],
                        reason=result.get('reason', ''), tree_included=False)
         row.update(score_profile=profile, score_status=status, score_earned_100=earned,
+                   score_structure_source=result.get('evidence', {}).get('D', {}).get('source'),
                    score_assessed_max=assessed, score_label=label, scoring_method=METHOD,
                    score_standard_fingerprint=standard['fingerprint'], tree_score=None, tree_score_included=False,
                    BGCV_score=earned, BGCV_assessable_max=assessed, BGCV_status=status,

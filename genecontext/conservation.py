@@ -9,9 +9,9 @@ import math
 from pathlib import Path
 
 from .sequence import write_tsv
-from .point_scoring import point_total
+from .point_scoring import REFERENCE_IDENTITY_NOTE, REFERENCE_IDENTITY_SOURCE, point_total
 
-METHOD = 'bgcv-basd-points-v2'
+METHOD = 'bgcv-basd-points-v3'
 CANONICAL = frozenset('ACDEFGHIKLMNPQRSTVWY')
 
 
@@ -91,7 +91,8 @@ def structure_component(mid, reference, sequences, comparisons):
     if reference is None:
         return component(reason='A fixed protein reference is missing or ambiguous; fix one supplied target reference in the input configuration')
     if hashlib.sha256(sequences[mid].encode()).hexdigest()==reference['protein_sha256']:
-        return component(reason='The model and fixed reference have identical protein sequences; no independent structural comparison')
+        return component(25, reason=REFERENCE_IDENTITY_NOTE, reference_id=reference['id'],
+                         source=REFERENCE_IDENTITY_SOURCE)
     aliases = set(reference['sequence_ids'])
     pairs = [p for p in comparisons if p.get('status')=='computed' and p.get('scope')=='full_chain'
              and not p.get('same_protein_sequence') and
@@ -107,7 +108,7 @@ def structure_component(mid, reference, sequences, comparisons):
         coverage = [fraction(pair['coverage_full_'+s]) for s in (side,ref)]
     except (KeyError, TypeError, ValueError):
         return component(reason='Full-chain structural measurements are incomplete or invalid')
-    return component(25*min(tm)*min(coverage), reference_id=reference['id'],
+    return component(25*min(tm)*min(coverage), reference_id=reference['id'], source='usalign',
                      tm_model=tm[0], tm_reference=tm[1], coverage_model=coverage[0],
                      coverage_reference=coverage[1], output_file=pair.get('output_file',''))
 
@@ -188,6 +189,7 @@ def attach_scores(root, rows, alignments, sequences, references, hits, compariso
         profiles[mid] = p
         row.update(score_profile=p, score_blast_25=b['points'], score_alignment_25=a['points'],
                    score_synteny_25=s['S'], score_structure_25=d['points'],
+                   score_structure_source=d['measurements'].get('source'),
                    score_earned_100=p['earned'], score_assessed_max=p['assessed_max'],
                    score_status=p['status'], score_label=p['label'], score_fingerprint=fingerprint,
                    scoring_reference_id=refs[group]['id'] if refs[group] else None,

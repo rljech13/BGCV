@@ -55,7 +55,9 @@ class Conservation(unittest.TestCase):
         sequences={'a':'MACDAA','query':'MACD'}
         self.assertAlmostEqual(structure_component('a',ref(),sequences,rows)['points'],7.5)
         sequences['a']='MACD'
-        self.assertIsNone(structure_component('a',ref(),sequences,rows)['points'])
+        same = structure_component('a', ref(), sequences, [])
+        self.assertEqual(same['points'], 25)
+        self.assertEqual(same['measurements']['source'], 'reference_sequence_identity')
 
     def test_ambiguous_references_are_unknown_until_fixed(self):
         refs=[dict(id='q',group='g'),dict(id='r',group='g')];seq={'q':'MACD','r':'MACE'}

@@ -84,8 +84,9 @@ class ManualConservation(unittest.TestCase):
             self.assertAlmostEqual(score['index_100'], sum(score['contributions_25'].values()))
             self.assertEqual(score['assessed_max'], 100)
             self.assertEqual(score['synteny_reference']['reference_mode'], 'standard')
-            self.assertIsNone(rows['a']['conservation']['measurements']['D'])
-            self.assertEqual(rows['a']['conservation']['assessed_max'], 75)
+            self.assertEqual(rows['a']['conservation']['measurements']['D'], 1)
+            self.assertEqual(rows['a']['conservation']['assessed_max'], 100)
+            self.assertEqual(rows['a']['conservation']['evidence']['D']['source'], 'reference_sequence_identity')
             self.assertIn('BGCV_score',(out/'final_table.tsv').read_text());self.assertTrue((out/'conservation/scores.tsv').is_file())
             self.assertIn('BGCV /100',(out/'report.html').read_text());self.assertIn('conservation/scores.json',(out/'seal.json').read_text())
 
@@ -185,8 +186,10 @@ class ManualConservation(unittest.TestCase):
                  patch('genecontext.manual_conservation.structure_d',side_effect=AssertionError('D rerun')):
                 self.assertEqual(run(args),0)
             artifact=json.loads((out/'evidence.json').read_text())
-            self.assertTrue(all(r['conservation']['measurements']==dict(B=.7,A=.7,S=.6,D=None)
-                                for r in artifact['rows']))
+            replayed = {row['model_id']: row['conservation'] for row in artifact['rows']}
+            self.assertEqual(replayed['a']['measurements'], dict(B=.7, A=.7, S=.6, D=1))
+            self.assertEqual(replayed['b']['measurements'], dict(B=.7, A=.7, S=.6, D=None))
+            self.assertEqual(replayed['a']['evidence']['D']['source'], 'reference_sequence_identity')
             self.assertEqual(artifact['conservation']['evidence_fingerprint'],fingerprint(evidence))
             self.assertTrue((out/'conservation/imported_measurements.json').is_file())
             evidence['models']['a']['model_identity']['start']-=1
