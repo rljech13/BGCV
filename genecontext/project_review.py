@@ -12,13 +12,13 @@ from .project import atomic, now, verify_record
 from .sequence import sha256
 
 
-def prepared_checkpoint(project, state, tid, full=False):
+def prepared_checkpoint(project, state, tid, full=False, *, allow_partial=False):
     parent = project.current(state, tid, 'stage2')
     if not parent or not parent.get('checkpoint'):
         raise ValueError('Complete or attach stage2 model preparation first')
     verify_record(parent, full)
-    if parent['checkpoint']['status'] == 'completed_with_errors':
-        raise ValueError('Resolve model-preparation errors before review')
+    if parent['checkpoint']['status'] == 'completed_with_errors' and not allow_partial:
+        raise ValueError('Model preparation finished with errors. Open its preparation report for details, then start a new preparation attempt.')
     if parent.get('source_run_id'):
         upstream = project.current(state, tid, 'stage1')
         if not upstream or upstream['id'] != parent['source_run_id']:
@@ -54,10 +54,18 @@ def current_review(project, state, tid, full=False):
 def prepare(project,tid,new_attempt=False):
     project.target(tid)
     with project.locked() as state:
-        if state.get('selected_reviews',{}).get(tid) and not new_attempt:
+        parent=prepared_checkpoint(project,state,tid,allow_partial=True)
+        if parent['checkpoint']['status'] == 'completed_with_errors':
+            verify_record(parent, full=True)
+            return dict(action='inspect_preparation', status='completed_with_errors',
+                        report=str(Path(parent['output'])/'report.html'), calculations_started=False,
+                        next_step='Inspect the preparation report and resolve the errors before starting a new preparation attempt.')
+        selected_id = state.get('selected_reviews', {}).get(tid)
+        selected = next((review for review in state.get('reviews', []) if review['id'] == selected_id), None)
+        if selected and selected['source_run_id'] == parent['id'] and not new_attempt:
             review=current_review(project,state,tid,True)
             return dict(action='reuse',**review)
-        parent=prepared_checkpoint(project,state,tid,True)
+        verify_record(parent, full=True)
         from .alignment_review import build
         identity=uuid4().hex;out=project.store/'reviews'/tid/identity
         # The in-session native Stage4 button needs the same datasets/cache as
@@ -160,20 +168,22 @@ def plan_final(project,tid,new_attempt=False,state=None):
 def status(project,state,rows):
     for tid in project.targets:
         selected={r['stage']:r for r in rows if r['target']==tid}
+        run = project.current(state, tid, 'stage4')
         try:
             review=current_review(project,state,tid)
-            final=handoff(project,state,tid,review=review) if review else None
+            handoff_review = state.get('selected_handoffs', {}).get(tid, {}).get('review_id')
+            final=handoff(project,state,tid,review=review) if review and handoff_review == review['id'] else None
             if review:
                 selected['stage2']['report']=review['report']
-                if final:
-                    selected['stage2']['status']='reviewed'
+                selected['stage2']['status']='reviewed' if final else 'awaiting_model_review'
                 selected['stage3'].update(status='reviewed' if final else 'awaiting_synteny_review',report=review['report']+'?view=synteny')
             else:selected['stage3']['status']='blocked'
-            run=project.current(state,tid,'stage4')
             if run and run.get('checkpoint'):
                 if not final or run.get('decision_sha256')!=final['sha256']:
-                    selected['stage4'].update(status='stale',detail='Final handoff changed; previous result retained.')
-            elif final:selected['stage4']['status']='ready'
+                    selected['stage4'].update(status='stale', ready_for_report=bool(final),
+                                              detail='Final handoff changed; previous result retained.')
+            elif final and not run:selected['stage4']['status']='ready'
         except (ValueError,OSError,KeyError) as error:
-            selected['stage3'].update(status='stale',detail=str(error));selected['stage4']['status']='stale' if project.current(state,tid,'stage4') else 'blocked'
+            selected['stage3'].update(status='stale',detail=str(error))
+            selected['stage4']['status']='stale' if run else 'blocked'
     return rows

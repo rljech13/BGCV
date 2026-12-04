@@ -1,5 +1,9 @@
 # Stage 2: prepare coding models (`bgcv prepare-models`)
 
+For a managed study, follow [the project walkthrough](../README.md#2-prepare-and-review-models).
+The project's `project-report.html` provides the preparation status, diagnostics
+and a link to the current review workspace.
+
 This release handles **protein-coding gene models**. Noncoding-RNA prediction is not implemented. This command accepts the locus-first `discover` checkpoint. It does **not** use the older model-first `prepare-contexts` input format. This command prepares models before alignment. Continue within Stage 2 using `bgcv review` (or `bgcv project review`) for model choice, alignment, tree and synteny. [Legacy comparison commands](STAGE3.md) remain supported. Stage 3 is the final `bgcv report`.
 
 ## Prepare the protein reference once
@@ -47,6 +51,21 @@ python -m bgcv prepare-models \
 The genomic FASTA is required even if stage 1 searched only annotation proteins. Dataset TSV fields are `genome_id,fasta` and optional `annotation,protein,cds,species,assembly_accession,annotation_provenance`. The annotation can be GFF3 or GTF. See stage 1 for path resolution and the legacy `gff3` column. A stage 1 FASTA hash, when present, must match; contig lengths and annotation hashes are checked. For protein-only discoveries without a genomic hash, stage 2 records a **new** genome fingerprint and identifies that weaker cross-stage identity check explicitly. The caller must supply the matching assembly.
 
 ## Continue an interrupted run
+
+For an interrupted local project run with a saved checkpoint:
+
+```sh
+bgcv project run --project STUDY --target ID --stage prepare-models --resume
+```
+
+This continues the same attempt and appends to its log. Resume with the same
+BGCV version, inputs and model settings used to start the attempt. Use `bgcv project sync
+--project STUDY` when a queued run finishes or a local run has already sealed
+its output. For a sealed partial result, inspect the preparation report for
+successful models and error details. After resolving the errors run preparation
+with `--new-attempt`, then open the new project review.
+
+For a direct run outside a project:
 
 Repeat the original `prepare-models` command with `--resume`, including the same `--out`.
 The run checks source evidence, selections, genomic/annotation content hashes,

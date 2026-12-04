@@ -50,6 +50,54 @@ def stage2(root):
 
 
 class ProjectSafety(unittest.TestCase):
+    def test_resume_reuses_local_attempt_and_log_and_rechecks_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = study(root)
+            p.data['execution'] = {'prepare-models': {'mode': 'local'}}
+            p.data['options']['stage2'] = {'protein_db': str(root/'db')}
+            p.path.write_text(json.dumps(p.data))
+            p = Project(p.path)
+            decisions = root/'choices.tsv'
+            decisions.write_text('reviewed decisions')
+            digest = sha256(decisions)
+            state = p.load()
+            state['runs'] = [dict(id='discover', output=str(root/'discovery'), stage='stage1',
+                                  status='awaiting_review',
+                                  checkpoint={'seal_sha256': 'fixture', 'status': 'awaiting_review'})]
+            state['current'] = {'custom': {'stage1': 'discover'}}
+            state['decisions'] = [dict(run_id='discover', sha256=digest, ready=True, object='../choices.tsv')]
+            state['selected'] = {'discover': digest}
+            p.save(state)
+
+            def interrupted(argv, **kwargs):
+                output = Path(argv[argv.index('--out')+1])
+                (output/'.stage2').mkdir(parents=True)
+                (output/'.stage2'/'run.json').write_text('{}')
+                kwargs['stdout'].write('First attempt\n')
+                return type('Result', (), {'returncode': 9})()
+
+            with (patch('genecontext.project_run.verify_record'),
+                  patch('genecontext.project.validate_decision'),
+                  patch('genecontext.stage1.verify', return_value=(root, {})),
+                  patch('genecontext.stage2.planned_regions', return_value=([], {}, [], [])),
+                  patch('genecontext.stage2.window_plan', return_value={'ready_for_prediction': True}),
+                  patch('genecontext.project_run.subprocess.run') as execute):
+                execute.side_effect = interrupted
+                first = run_stage(p, 'custom', 'stage2')
+                self.assertEqual(first['status'], 'failed')
+                execute.side_effect = None
+                execute.return_value.returncode = 9
+                resumed = run_stage(p, 'custom', 'stage2', resume=True)
+                self.assertEqual((resumed['id'], resumed['output']), (first['id'], first['output']))
+                self.assertIn('--resume', execute.call_args.args[0])
+                self.assertIn('First attempt\n', Path(resumed['log']).read_text())
+                self.assertEqual(len(p.load()['runs']), 2)
+                p.data['options']['stage2']['threads'] = 7
+                with self.assertRaisesRegex(ValueError, 'inputs or options changed'):
+                    run_stage(p, 'custom', 'stage2', resume=True)
+                self.assertEqual(execute.call_count, 2)
+
     def test_native_stage2_checkpoint_without_separate_manifest_can_open_review(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

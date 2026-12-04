@@ -15,13 +15,12 @@ from a name, tree or predicted structure alone.
 | --- | --- |
 | Stage 1 | Discover candidate loci and explicitly select genomic regions. |
 | Stage 2 | Prepare annotation/prediction models; review CDS, protein alignment, gene tree, genomic context and final model choices. |
-| Stage 3 | Export the evidence report and B/A/S/D conservation profile, with exact sequences, missing-data bounds and qualitative tree review. |
+| Stage 3 | Export the evidence report and B/A/S/D conservation profile with exact sequences, assessed components and tree review. |
 
-Each component has a maximum of 25. The calibrated mode uses a frozen reference
-standard and can reuse saved measurements from manual review. The heatmap shows
-lower-bound points on a 0–100 scale and marks incomplete evidence with an
-asterisk. JSON and TSV preserve the bounds and reasons. Gene-tree approval
-adds no conservation points. See [score formulas and reference setup](docs/CONSERVATION_SCORE.md).
+BGCV adds the measured B/A/S/D contributions, each worth up to 25 points.
+An asterisk marks incomplete evidence. The report lists the assessed maximum
+and why any component is unavailable. Use a fixed project reference standard
+to record the comparison inputs across reports. See [score formulas and reference setup](docs/CONSERVATION_SCORE.md).
 
 Reference-model approval is explicit and separate. Only that approval enables
 preparation of an AlphaFold Server upload for the exact protein. Nothing is
@@ -58,41 +57,86 @@ Create a genome TSV (`genome_id`, `fasta`, optional matching `gff3`, `protein`,
 `cds`) and a target TSV (`id`, `gene`, `query`, `query_type`). File paths are
 relative to their TSV. Each target can have multiple reference FASTA records.
 
+This walkthrough runs on a local analysis machine and uses one target with
+`id=family_a`. Open **`work/my-study/project-report.html`** after each step for
+the current review links and next actions.
+
+### 1. Find and select loci
+
 ```sh
 bgcv project init --name 'My study' --out work/my-study \
-  --genomes inputs/genomes.tsv --targets inputs/targets.tsv
+  --genomes inputs/genomes.tsv --targets inputs/targets.tsv --model-executor local
 bgcv project validate --project work/my-study
-bgcv project plan --project work/my-study --target all --stage discover
-bgcv project run --project work/my-study --target all --stage discover
+bgcv project run --project work/my-study --target family_a --stage discover
 ```
 
-Review Stage 1, import its explicit exported choices with `project decisions`,
-then plan/run preparation. New projects default to planning preparation; choose
-local execution on your analysis machine or configure an existing managed queue.
-Opening a report never starts prediction or crosses a manual stage.
-
-After preparation, or to reuse an existing sealed model checkpoint:
+Open the discovery report from the project page. Select the loci, save your
+choices and export the decisions. Use the actual path of that download:
 
 ```sh
-bgcv project attach --project work/my-study --target family_a \
-  --stage prepare-models --results /data/prepared-models
-bgcv project review --project work/my-study --target family_a
+bgcv project decisions --project work/my-study --target family_a \
+  --stage discover --file /path/to/loci.review.draft.json
 ```
 
-The resulting Stage 2 page contains model/alignment/tree review and a synteny view. Once you
-have reviewed and exported the report input JSON:
+### 2. Prepare and review models
+
+Set up the predictor and build the local protein database once. Replace
+`inputs/proteins.faa` with the versioned naming catalogue for your study.
+
+```sh
+bgcv setup-predictor --predictor-cache work/cache/tiberius --models vertebrates
+bgcv prepare-protein-database --fasta inputs/proteins.faa --out work/cache/protein-db
+```
+
+Add these options to `work/my-study/project.json`, keeping its other fields.
+These paths are relative to the project file.
+
+```json
+{
+  "options": {
+    "prepare-models": {
+      "protein_db": "../cache/protein-db",
+      "predictor_cache": "../cache/tiberius"
+    }
+  }
+}
+```
+
+```sh
+bgcv project plan --project work/my-study --target family_a --stage prepare-models
+bgcv project run --project work/my-study --target family_a --stage prepare-models
+```
+
+If an unsealed local run stops after saving its checkpoint, repeat the run
+command with `--resume`. For a managed queue, use `bgcv project sync --project
+work/my-study` after the queue finishes. See [Stage 2 recovery](docs/STAGE2.md#continue-an-interrupted-run).
+
+For interactive alignment and tree calculations, build the local review
+launcher once from the source checkout (Go 1.23+) and package this target.
+
+```sh
+python scripts/build_review.py --out work/review-runtime
+export GCF_REVIEW_BIN_DIR="$PWD/work/review-runtime"
+bgcv project review --project work/my-study --target family_a \
+  --app-out work/my-study/family-a-review
+```
+
+Run `Start_review` for your platform in `work/my-study/family-a-review`.
+Choose the coding models, check the alignment and tree,
+inspect synteny, confirm the final models and export the report input JSON.
+For a static review page, omit `--app-out` and open the review from the project page.
+
+### 3. Build the report and score
 
 ```sh
 bgcv project handoff --project work/my-study --target family_a \
   --file /path/to/Stage4-input.json
 bgcv project run --project work/my-study --target family_a --stage report
-bgcv project report --project work/my-study
 ```
 
-The handoff must match the exact prepared models, sequences, genomic context,
-review workspace, alignment and tree. Changed inputs make downstream results
-stale; prior attempts and decision exports stay in history.
-[Study configuration and commands](docs/PROJECTS.md).
+Return to the project page to open the report and score table. The project keeps
+earlier attempts and decisions. For prepared checkpoints, managed execution or
+an explicit refresh of the project overview, see [project commands](docs/PROJECTS.md).
 
 ## Reports and optional portable apps
 

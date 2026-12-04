@@ -2,7 +2,7 @@
 
 Find, review and compare gene loci across user-supplied genomes and reference panels.
 
-The primary workflow has three stages: **1 — discover and select loci; 2 — prepare and review coding models, alignment, tree and synteny; 3 — export the evidence report and conservation score**. Use `bgcv discover`, `bgcv prepare-models`, `bgcv review` and `bgcv report`, or the study commands below. [COMMANDS.md](COMMANDS.md) lists every public name and its compatible old alias.
+Start with the [project walkthrough](../README.md#start-a-study) to run all three stages. This page lists individual commands and older workflows. [COMMANDS.md](COMMANDS.md) maps current commands to former names.
 
 After installation, try a project using the bundled small POU5 control windows:
 

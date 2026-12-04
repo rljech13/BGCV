@@ -1,7 +1,10 @@
 """Offline project overview and manuscript score matrix; never starts jobs."""
 import csv
 from html import escape
+from os import replace
 from pathlib import Path
+from shlex import join
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
 from .project_run import status_rows
@@ -72,24 +75,101 @@ def write_report(project):
     rows=status_rows(project);body=[]
     for tid,target in project.targets.items():
         cells=[]
-        for stages in [('stage1',),('stage2','stage3'),('stage4',)]:
-            parts=[]
-            for stage in stages:
-                row=next(r for r in rows if r['target']==tid and r['stage']==stage)
-                label=escape(row['status'].replace('_',' '))
-                filename,_,query=(row.get('report')or '').partition('?');report=Path(filename)if filename else None
-                if report and report.is_file():label='<a href="'+escape(report.as_uri()+('?' + query if query else ''),quote=True)+'">'+label+'</a>'
-                prefix=({'stage2':'Models, alignment and tree: ','stage3':'Context and final models: '}.get(stage,'') if len(stages)>1 else '')
-                parts.append('<p>'+prefix+label+('<small>'+escape(row['detail'])+'</small>'if row['detail']else '')+'</p>')
+        target_rows = {row['stage']: row for row in rows if row['target'] == tid}
+        for stage in ('stage1', 'stage2', 'stage4'):
+            row = target_rows[stage]
+            label, action = next_action(project, row)
+            parts = ['<strong>'+escape(label)+'</strong>']
+            if row['status'] not in {'stale', 'integrity_error'}:
+                parts.append(report_link(project, row.get('report'),
+                    'Inspect preparation report' if row['status'] == 'completed_with_errors' else 'Open report or review'))
+                if stage == 'stage2' and row['status'] in {'awaiting_model_review', 'reviewed'}:
+                    parts.append(report_link(project, target_rows['stage3'].get('report'), 'Open synteny and final model choices'))
+            if row.get('log') and row['status'] in {'failed', 'completed_with_errors', 'running_or_interrupted'}:
+                parts.append(report_link(project, row['log'], 'Open run log'))
+            if action:
+                parts.append('<small>'+action+'</small>')
+            if row.get('detail'):
+                parts.append('<small>'+escape(row['detail'])+'</small>')
             cells.append('<td>'+''.join(parts)+'</td>')
         body.append('<tr><th>'+escape(target['gene'])+'<small>'+escape(tid)+'</small></th>'+''.join(cells)+'</tr>')
     html='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
 <p>Batch Gene Conservation Visualizer (BGCV)</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
-<p>Each review remains explicit. Opening this overview starts no calculations and approves no models. Historical attempts and exact decisions remain in the project ledger.</p>
+<p>Use this page to open the current review and find the next action for each target.</p>
 <div class="scroll"><table><thead><tr><th>Gene / group</th><th>Stage 1 · candidate loci</th><th>Stage 2 · model and context review</th><th>Stage 3 · evidence and scoring</th></tr></thead><tbody>__ROWS__</tbody></table></div>
-__SCORES__<p>Refresh with <code>bgcv project report --project /path/to/project.json</code>. Server checkpoints should be viewed on their owning host or through its existing viewer.</p></html>'''.replace('__NAME__',escape(project.data['name'])).replace('__ROWS__',''.join(body)).replace('__SCORES__',conservation_matrix(project,rows))
-    path=project.root/'project-report.html'
+__SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
+    path = project.root/'project-report.html'
     if path.exists() and not any(title in path.read_text() for title in ['<title>Gene Context study</title>', '<title>BGCV · study</title>']):
         raise ValueError('Refusing to replace an unrelated project-report.html')
-    path.write_text(html);return dict(report=str(path),calculations_started=False)
+    html = (html.replace('__NAME__', escape(project.data['name'])).replace('__ROWS__', ''.join(body))
+            .replace('__SCORES__', conservation_matrix(project, rows))
+            .replace('__REFRESH__', command(project, 'report')))
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=project.root, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(html)
+            handle.close()
+            replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return dict(report=str(path),calculations_started=False)
+
+
+def report_link(project, value, label):
+    if not value:
+        return ''
+    filename, separator, query = value.partition('?')
+    path = Path(filename)
+    if not path.is_file():
+        return ''
+    path = path.resolve()
+    url = quote(path.relative_to(project.root).as_posix()) if path.is_relative_to(project.root) else path.as_uri()
+    return '<p><a href="'+escape(url+separator+query, quote=True)+'">'+escape(label)+'</a></p>'
+
+
+def command(project, action, *options):
+    return '<code>'+escape(join(['bgcv', 'project', action, '--project', str(project.path), *options]))+'</code>'
+
+
+def next_action(project, row):
+    stage, status = row['stage'], row['status']
+    target = ['--target', row['target']]
+    if stage == 'stage2':
+        step = [*target, '--stage', 'prepare-models']
+        if status == 'blocked':
+            return 'Waiting for selected loci', 'Import the Stage 1 decisions first.'
+        if status == 'plan_only':
+            return 'Preparation needs setup', 'Configure <code>execution.prepare-models.mode</code> and the protein database in <code>project.json</code>.'
+        if status == 'ready':
+            return 'Ready to prepare models', command(project, 'run', *step)
+        if status in {'queued', 'submitting'} or row.get('sealed'):
+            return 'Check preparation status', command(project, 'sync')
+        if status in {'failed', 'running_or_interrupted', 'completed_with_errors'}:
+            if row.get('resumable'):
+                return 'Preparation can resume if stopped', command(project, 'run', *step, '--resume')
+            if status == 'running_or_interrupted':
+                return 'Preparation running or interrupted', command(project, 'sync')
+            message = 'Inspect the preparation report or log, then retry with '
+            return 'Preparation needs attention', message+command(project, 'run', *step, '--new-attempt')
+        if status == 'awaiting_review':
+            return 'Models prepared', command(project, 'review', *target)
+        if status == 'awaiting_model_review':
+            export = command(project, 'handoff', *target, '--file', 'Stage4-input.json')
+            app = command(project, 'review', *target, '--app-out', row['target']+'-review-app')
+            return ('Manual review ready', 'To calculate alignment and tree locally, package the workspace with '+app+
+                    ' and run Start_review in that folder. Review the models and synteny, then register the downloaded final JSON with '+export+'.')
+        if status == 'reviewed':
+            return 'Review registered', ''
+    elif stage == 'stage4' and status == 'ready':
+        return 'Ready to calculate scores', command(project, 'run', *target, '--stage', 'report')
+    elif stage == 'stage4' and status == 'stale' and row.get('ready_for_report'):
+        return 'Report needs updating', command(project, 'run', *target, '--stage', 'report', '--new-attempt')
+    elif stage == 'stage4' and status in {'blocked', 'stale'}:
+        return 'Waiting for final model choices', 'Complete Stage 2 and register its final export.'
+    elif stage == 'stage1' and status == 'ready':
+        return 'Ready to find loci', command(project, 'run', *target, '--stage', 'discover')
+    elif stage == 'stage1' and status in {'awaiting_review', 'review_incomplete'}:
+        return 'Locus review needed', 'Export the locus decisions and register them with '+command(
+            project, 'decisions', *target, '--stage', 'discover', '--file', 'loci.review.draft.json')+'.'
+    return status.replace('_', ' ').capitalize(), ''

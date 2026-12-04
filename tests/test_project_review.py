@@ -1,6 +1,8 @@
 """The current study route must be generic, reproducible and source-preserving."""
 from copy import deepcopy
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -41,6 +43,73 @@ def save_export(path,data):
 
 
 class SequentialStudy(unittest.TestCase):
+    def test_project_home_created_and_refreshed_after_review(self):
+        from genecontext.cli import main
+        from genecontext.sequence import write_tsv
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sample = study(root)
+            targets = root/'targets.tsv'
+            write_tsv(targets, [dict(id='custom', gene='TEST', query='query.faa',
+                                    query_type='protein')], ['id', 'gene', 'query', 'query_type'])
+            project = root/'new study'
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['project', 'init', '--name', 'Control', '--out', str(project),
+                                       '--genomes', str(sample.genomes), '--targets', str(targets)]), 0)
+            home = project/'project-report.html'
+            self.assertIn('Ready to find loci', home.read_text())
+            source, _ = stage2(root)
+            write_report(source, json.loads((source/'evidence.json').read_text()))
+            seal(source)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['project', 'attach', '--project', str(project), '--target', 'custom',
+                                       '--stage', 'prepare-models', '--results', str(source)]), 0)
+                self.assertIn('Models prepared', home.read_text())
+                self.assertEqual(main(['project', 'review', '--project', str(project), '--target', 'custom']), 0)
+            self.assertIn('Manual review ready', home.read_text())
+            self.assertIn('project handoff', home.read_text())
+            self.assertIn('?view=synteny', home.read_text())
+            import platform
+            from zipfile import ZipFile
+            system = {'Darwin': 'darwin', 'Linux': 'linux', 'Windows': 'windows'}.get(platform.system())
+            arch = {'arm64': 'arm64', 'aarch64': 'arm64', 'x86_64': 'amd64', 'AMD64': 'amd64'}.get(platform.machine())
+            if system and arch:
+                bins = root/'launchers'
+                bins.mkdir()
+                suffix = '.exe' if system == 'windows' else ''
+                (bins/f'review-{system}-{arch}{suffix}').write_bytes(b'test launcher')
+                (bins/'LICENSE-Go.txt').write_text('Test license')
+                output = project/'interactive review'
+                with patch.dict('os.environ', GCF_REVIEW_BIN_DIR=str(bins)), redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(['project', 'review', '--project', str(project), '--target', 'custom',
+                                           '--app-out', str(output)]), 0)
+                self.assertIn('gcf-separate-synteny-stop-v2', (output/'report.html').read_text())
+                with ZipFile(output/'review_app.zip') as archive:
+                    self.assertIsNone(archive.testzip())
+                self.assertEqual(len(Project(project).load()['reviews']), 1)
+
+    def test_partial_preparation_is_inspectable_but_cannot_replace_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project, source, choices, review = workspace(root)
+            export = root/'reviewed.json'
+            exported(project, review, choices, export)
+            partial = root/'partial-preparation'
+            import shutil
+            shutil.copytree(source, partial)
+            data = json.loads((partial/'evidence.json').read_text())
+            data.update(status='completed_with_errors', errors=[dict(stage='prediction', error='Fixture')])
+            (partial/'evidence.json').write_text(json.dumps(data))
+            seal(partial)
+            attach(project, 'custom', 'stage2', partial, True)
+            result = prepare(project, 'custom')
+            self.assertEqual((result['action'], Path(result['report'])),
+                             ('inspect_preparation', partial.resolve()/'report.html'))
+            with self.assertRaisesRegex(ValueError, 'finished with errors'):
+                record_handoff(project, 'custom', export)
+            attach(project, 'custom', 'stage2', source, True)
+            self.assertNotEqual(prepare(project, 'custom')['id'], review['id'])
+
     def test_result_comments_are_preserved_and_malformed_comments_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);p,_,choices,review=workspace(root);path=root/'export.json'
@@ -67,9 +136,19 @@ class SequentialStudy(unittest.TestCase):
             self.assertNotIn('DNMT3B',page)
             with self.assertRaisesRegex(ValueError,'project handoff'):plan(p,'custom','stage4')
             export=root/'export.json';exported(p,review,choices,export)
-            entry=record_handoff(p,'custom',export)
+            from genecontext.cli import main
+            home = p.root/'project-report.html'
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['project', 'handoff', '--project', str(p.root), '--target', 'custom',
+                                       '--file', str(export)]), 0)
+                self.assertIn('Ready to calculate scores', home.read_text())
+                self.assertEqual(main(['project', 'run', '--project', str(p.root), '--target', 'custom',
+                                       '--stage', 'report']), 0)
+            entry = handoff(p, p.load(), 'custom')
             self.assertEqual((p.root/entry['object']).read_bytes(),export.read_bytes())
-            result=run_stage(p,'custom','stage4');self.assertEqual(result['status'],'completed',result)
+            result = p.current(p.load(), 'custom', 'stage4')
+            self.assertEqual(result['status'],'completed',result)
+            self.assertIn('Conservation overview', home.read_text())
             self.assertEqual(plan(p,'custom','stage4')['action'],'reuse')
             output=Path(result['output']);evidence=json.loads((output/'evidence.json').read_text())
             self.assertEqual(len(evidence['rows']),2)

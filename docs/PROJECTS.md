@@ -1,6 +1,10 @@
 # Studies with arbitrary targets and assemblies
 
 A study is a `project.json` file plus its `.gcf/` ledger. Inputs stay read-only.
+Open `project-report.html` in the same folder as `project.json`. BGCV creates
+the overview at initialization and refreshes it after project actions that
+change the study. It links the current reports even when their files live in
+the hidden ledger. Use `bgcv project report --project STUDY` to refresh it on demand.
 References can represent a gene, a family or a reviewed copy group. Their
 labels do not select different code paths.
 
@@ -44,8 +48,11 @@ The report hash is retained with the annotation inputs and cache identity.
 | `project run --target ID --stage discover` | Run discovery, then stop for locus review. |
 | `project decisions --target ID --stage discover --file EXPORT` | Store exact exported locus decisions after native validation. |
 | `project plan/run --target ID --stage prepare-models` | Plan/run annotation and Tiberius preparation after locus selection. |
+| `project run --target ID --stage prepare-models --resume` | Resume the current interrupted local preparation from its verified checkpoint. |
+| `project sync` | Register sealed results from the configured queue or from an interrupted project command. |
 | `project attach --target ID --stage prepare-models --results CHECKPOINT` | Reference an existing sealed preparation checkpoint in place. |
 | `project review --target ID` | Create the manuscript Stage 2 model/alignment/tree/context workspace from prepared models; run no prediction/alignment/folding. |
+| `project review --target ID --app-out DIR` | Create or reuse that workspace and package the interactive launcher in a new directory. Requires a built or bundled launcher. |
 | `project handoff --target ID --file Stage4-input.json` | Validate and retain the exact final model/context review export. |
 | `project plan/run --target ID --stage report` | Build the manuscript Stage 3 evidence/scoring report from the accepted handoff, reusing its MSA/tree. |
 | `project status/report` | Read state or refresh an offline target × stage overview. |
@@ -98,6 +105,12 @@ explicit local computation, or configure `queue` with the existing deployment's
 `entrypoint`, `root`, `source` and optional `python`. A queued source must match
 the reviewed package. The tool creates no competing dispatcher. Live server
 jobs and their pinned source stay untouched.
+
+For a local preparation with a saved resume checkpoint, use `--resume` after
+the process has stopped. If the run produced a sealed partial result, open it
+from the project overview to inspect the available models and errors. Correct
+the input or runtime and use `--new-attempt` to prepare a new result for final
+review and scoring. Queued runs are managed by the configured queue.
 
 The configured queue Python is invoked through its original environment path.
 Do not replace a venv's `bin/python` with its resolved system-interpreter target;
