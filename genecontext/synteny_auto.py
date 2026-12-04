@@ -51,7 +51,8 @@ def assembly_report(row):
 def contig_aliases(report,genes):
     """Use official sequence-name/GenBank/RefSeq/UCSC equivalence, no heuristics."""
     if report is None:return {},{}
-    observed={g['contig']for g in genes.values()};mapping={};lengths={};ownership={}
+    from .early_synteny import gene_projections
+    observed={p['contig']for g in genes.values()for p in gene_projections(g)};mapping={};lengths={};ownership={}
     with report.open()as stream:
         for line in stream:
             if line.startswith('#')or not line.strip():continue
@@ -63,8 +64,9 @@ def contig_aliases(report,genes):
                 if name in ownership and ownership[name]!=key:raise ValueError('Ambiguous assembly sequence alias: '+name)
                 ownership[name]=key;lengths[name]=int(f[8])
                 mapping[name]=sorted(names&observed)
-    for g in genes.values():
-        if g['contig']in lengths and g['end']>lengths[g['contig']]:raise ValueError('Annotation exceeds the assembly sequence length')
+    for gene in genes.values():
+        for g in gene_projections(gene):
+            if g['contig']in lengths and g['end']>lengths[g['contig']]:raise ValueError('Annotation exceeds the assembly sequence length')
     return mapping,lengths
 
 
@@ -136,9 +138,10 @@ def load_genome(row,cache,runner):
             if not seq or '*' in seq or set(seq)-AA:continue
             sequences[pid]=seq
         annotated=defaultdict(set)
-        for item in models.values():
-            for pid in item['aliases']:
-                if pid in sequences:annotated[pid].add(item['model'].gene)
+        from .early_synteny import annotation_product_bindings
+        for gene_id, aliases_for_model in annotation_product_bindings(genes,models):
+            for pid in aliases_for_model:
+                if pid in sequences:annotated[pid].add(gene_id)
         membership,aliases=resolve_protein_loci(sequences,annotated)
         direct=annotated
         inputs=initial
@@ -155,7 +158,8 @@ def load_genome(row,cache,runner):
     for pid,gs in membership.items():
         if len(gs)==1 and pid in sequences:by_gene[next(iter(gs))].append(pid)
     for gid,gene in genes.items():
-        gene['representative']=min(by_gene[gid],key=lambda p:(-len(sequences[p]),p))if by_gene[gid]else None
+        usable=by_gene[gid] if gene.get('geometry_status','linear')=='linear' and gene['models'] else []
+        gene['representative']=min(usable,key=lambda p:(-len(sequences[p]),p))if usable else None
     for key,before in stats.items():
         after=Path(row[key]).stat()
         if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
@@ -172,29 +176,8 @@ def load_genome(row,cache,runner):
 
 
 def window(genome,model):
-    neighbors={};counts={};unresolved=[]
-    contig=model['contig'];known={g['contig']for g in genome['genes'].values()}
-    if contig not in known:
-        aliases=genome.get('contig_aliases',{}).get(contig,[])
-        if len(aliases)>1:raise ValueError('Several annotation sequences match the focal assembly alias')
-        if aliases:contig=aliases[0]
-    for side in [-1,1]:
-        choices=[]
-        for gid,g in genome['genes'].items():
-            if not g['coding'] or g['contig']!=contig:continue
-            if g['end']<=model['start']:s=-1 if model['strand']=='+'else 1;d=model['start']-g['end']
-            elif g['start']>=model['end']:s=1 if model['strand']=='+'else -1;d=g['start']-model['end']
-            else:continue
-            if s==side:choices.append((d,gid,g))
-        choices.sort(key=lambda v:(v[0],v[1]))
-        for rank,(_,gid,g)in enumerate(choices[:10],1):
-            if g['representative'] is None:
-                unresolved.append(gid);continue
-            neighbors[gid]=dict(gene=gid,rank=side*rank,relative_strand=1 if g['strand']==model['strand']else -1,
-                representative=g['representative'],start=g['start'],end=g['end'],strand=g['strand'])
-        counts[str(side)]=sum(g['rank']*side>0 for g in neighbors.values())
-    return dict(neighbors=neighbors,complete=all(n==10 for n in counts.values()),counts=counts,
-                unresolved_neighbor_genes=unresolved)
+    from .early_synteny import annotated_neighbor_window
+    return annotated_neighbor_window(genome,model)
 
 
 class Searches:
@@ -392,6 +375,10 @@ def calculate(models,genomes_manifest,out,cache,*,frame=None,tree=None,offline=F
         if g:genomes[r['genome_id']]=g;sources[r['genome_id']]=g['inputs']
         else:summary['diagnostics'].append(dict(genome_id=r['genome_id'],reason=reason))
     windows={m['model_id']:window(genomes[m['genome_id']],m)for m in models if m['genome_id']in genomes}
+    window_issues={mid:w['unavailable_reason'] for mid,w in windows.items() if w.get('unavailable_reason')}
+    for mid,reason in window_issues.items():
+        summary['diagnostics'].append(dict(model_id=mid,reason=reason))
+        del windows[mid]
     # No network, optimizer or search is needed if no accepted reference can exist.
     if not any(m['classification']=='primary_target' and windows.get(m['model_id'],{}).get('complete')for m in models):
         return unavailable('No accepted primary locus has a complete20-neighbor reference window','unavailable_reference')
@@ -464,7 +451,7 @@ def calculate(models,genomes_manifest,out,cache,*,frame=None,tree=None,offline=F
                 mid=m['model_id'];own=windows.get(mid);lo=[];hi=[];reason=''
                 if mid not in needed:
                     continue
-                if own is None:reason='Matching annotation/proteome unavailable'
+                if own is None:reason=window_issues.get(mid,'Matching annotation/proteome unavailable')
                 elif not own['neighbors']:reason='No usable annotated neighbors; not measured absence'
                 elif mid==rid:lo=hi=[dict(source_gene=a,target_gene=a,supported_quality=1.,placed_quality=1.)for a in ref]
                 else:

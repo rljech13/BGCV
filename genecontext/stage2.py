@@ -418,7 +418,9 @@ def extract_genome(gid, own, entry, prediction_intervals, lmap, source_genomes, 
     gene_names={};annotation=[];staged=[];staged_features=[]
     if entry.get('gff3'):
         from .early_synteny import parse_dataset_annotation
-        genes,parsed,_=parse_dataset_annotation(entry);gene_names={g:rec['name'] for g,rec in genes.items()}
+        genes,parsed,_=parse_dataset_annotation(entry)
+        receipt['annotation_diagnostics']=[dict(gene_id=g['gene_id'],parts=g['parts'],unsupported_models=g.get('unsupported_models', [])) for g in genes.values()if g.get('unsupported_models')]
+        gene_names={g:rec['name'] for g,rec in genes.items()}
         for r in own:
             for item in parsed.values():
                 m=item['model']

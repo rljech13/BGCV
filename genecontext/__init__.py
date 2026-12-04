@@ -1,6 +1,6 @@
 """Batch Gene Conservation Visualizer scientific engine and compatibility API."""
 
-__version__ = "0.13.3.dev5"
+__version__ = "0.13.3.dev6"
 APP_NAME = "Batch Gene Conservation Visualizer"
 APP_ABBREVIATION = "BGCV"
 DISTRIBUTION_NAME = "batch-gene-conservation-visualizer"

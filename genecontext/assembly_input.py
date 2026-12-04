@@ -38,7 +38,7 @@ def canonical_contigs(report):
             if not names or int(fields[8]) <= 0:
                 raise ValueError('Invalid assembly sequence identity/length')
             target, length = names[0], int(fields[8])
-            for name in names:
+            for name in dict.fromkeys(names):
                 if name in mapping and (mapping[name] != target or lengths[target] != length):
                     raise ValueError('Ambiguous assembly sequence alias: ' + name)
                 mapping[name] = target

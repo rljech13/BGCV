@@ -79,7 +79,12 @@ def search_annotated(row, args, config, queries, root, work, runner, record, ver
         searched_unique_products=len(lengths), annotation_genes=len(genes),
         all_product_models=catalog['all_product_models'], unavailable_product_models=catalog['unavailable_product_models'],
         fasta_read=catalog['fasta_read'],
+        annotation_diagnostics=catalog.get('annotation_diagnostics', []),
         dna_extraction='deferred_until_locus_selection')
+    if record['annotation_diagnostics']:
+        diagnostics=root/'raw'/(row['genome_id']+'.annotation_diagnostics.json')
+        dump(diagnostics,record['annotation_diagnostics'])
+        record['annotation_diagnostics_file']=str(diagnostics.relative_to(root))
     from .search_cache import prepare_blast_db
     database, record['search_database_cache'] = prepare_blast_db(
         fasta, cache, runner, 'prot', versions=versions)

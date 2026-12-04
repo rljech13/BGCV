@@ -72,7 +72,9 @@ class AutomaticSyntenyTests(unittest.TestCase):
     def test_rejected_annotation_is_unknown_and_other_species_keep_their_budget(self):
         with tempfile.TemporaryDirectory()as td:
             root=Path(td);models=fixture(root)
-            with (root/'b.gff').open('a')as stream:stream.write('chr1\tt\tgene\t1\t20\t.\t+\t.\tID=g_b_chr1_0\n')
+            # Exact duplicate coordinates are invalid; a distinct additional
+            # part with this ID is a legal discontinuous GFF3 feature.
+            with (root/'b.gff').open('a')as stream:stream.write('chr1\tt\tgene\t1001\t1600\t.\t+\t.\tID=g_b_chr1_0\n')
             result=calculate(models,root/'genomes.tsv',root/'out',root/'cache',frame=root/'frame.json')
             self.assertEqual(result['models']['mb']['status'],'unavailable_local_evidence')
             self.assertEqual(result['models']['ma']['status'],'unavailable_reference')
@@ -237,7 +239,7 @@ class AutomaticContractTests(unittest.TestCase):
                 for start in [1,101]:stream.write(f'chr1\tt\tsequence_feature\t{start}\t{start+20}\t.\t+\t.\tID=misc_repeated;Note=split leader\n')
             g,_=load_genome(datasets(root/'genomes.tsv')[1],root/'cache',Runner(root))
             self.assertEqual(len(g['genes']),21)
-            with gff.open('a')as stream:stream.write('chr1\tt\tgene\t1\t20\t.\t+\t.\tID=g_b_chr1_0\n')
+            with gff.open('a')as stream:stream.write('chr1\tt\tgene\t1001\t1600\t.\t+\t.\tID=g_b_chr1_0\n')
             with self.assertRaisesRegex(ValueError,'Repeated annotation ID'):parse_annotation(gff)
 
     def test_cli_dispatch_reports_status_and_output(self):

@@ -29,7 +29,14 @@ def read_features(path, regions, *, contig_aliases=None):
                 features.append(dict(feature_id=hashlib.sha256(key.encode()).hexdigest()[:24],
                     region_id=r['region_id'],genome_id=r['genome_id'],original_gene=gid,
                     name=attrs.get('gene') or attrs.get('Name') or gid,contig=f[0],start=a,end=b,
-                    strand=f[6],kind=f[2],biotype=attrs.get('gene_biotype') or attrs.get('biotype') or f[2]))
+                    strand=f[6],kind=f[2],part=attrs.get('part',''),exception=attrs.get('exception',''),biotype=attrs.get('gene_biotype') or attrs.get('biotype') or f[2]))
+    grouped=defaultdict(list)
+    for item in features:grouped[item['region_id'],item['feature_id']].append(item)
+    for own in grouped.values():
+        if len(own)>1:
+            for item in own:
+                item['feature_group']=item['feature_id'];item['multipart']=True
+                item['feature_id']=hashlib.sha256(json.dumps([item['feature_group'],item['start'],item['end'],item['strand']]).encode()).hexdigest()[:24]
     return features
 
 

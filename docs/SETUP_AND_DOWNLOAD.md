@@ -168,3 +168,21 @@ unzip chicken_dataset.zip -d data/chicken_dataset
 ```
 
 The NCBI CLI is a separate installation; see its [installation guide](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/). Locate the assembly FASTA and GFF3 in the extracted package and list their actual paths in your local `genomes.tsv`.
+
+## Multipart annotations and trans-splicing
+
+Several GFF3 rows may describe one feature with the same ID. BGCV retains all
+coordinate parts and their source lines. Linear multipart genes can supply
+ordinary CDS models. Mixed-contig/strand or declared trans-spliced models are
+retained as `unsupported_annotation_model` diagnostics, with their product
+identifiers and CDS parts; BGCV does not reconstruct them as linear proteins.
+Other genes in the annotation remain searchable. Genuine identity conflicts
+and malformed undeclared cross-strand CDS remain errors.
+
+Discovery displays annotation limitations and exports their JSON. Gene context
+shows separate parts under one original gene identity. A complex feature touching
+the focal locus or its twenty-neighbor scoring window makes that local S evidence
+unavailable, with a reason. It is not a measured absence or zero, and it cannot
+serve as an oriented anchor. Both synteny engines preserve its supplied proteins
+as global BLAST competitors. The full Drosophila GCF_000001215.4 `mod(mdg4)` case
+is retained as a regression fixture; no gene or species exception is hardcoded.

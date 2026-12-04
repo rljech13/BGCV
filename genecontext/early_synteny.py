@@ -90,8 +90,33 @@ def attributes(raw):
             for k, v in [item.split('=', 1)]}
 
 
+def gene_projections(gene):
+    """One local extent per contig; complex extents are planning bounds only."""
+    parts = gene.get('parts') or [gene]
+    groups = defaultdict(list)
+    for part in parts:
+        groups[part['contig']].append(part)
+    for contig, own in groups.items():
+        strands = {p['strand'] for p in own}
+        yield dict(gene, contig=contig, start=min(p['start'] for p in own),
+                   end=max(p['end'] for p in own),
+                   strand=next(iter(strands)) if len(strands) == 1 else '.')
+
+
+def unsupported_annotation_models(genes):
+    return [item for gene in genes.values() for item in gene.get('unsupported_models', [])]
+
+
+def annotation_product_bindings(genes, models):
+    """Preserve competitors even when a product has no linear genomic model."""
+    for item in models.values():
+        yield item['model'].gene, item['aliases']
+    for item in unsupported_annotation_models(genes):
+        yield item['gene_id'], item['aliases']
+
+
 def parse_annotation(path, *, contig_aliases=None):
-    genes, meta, models, protein_ids, regions = {}, {}, {}, defaultdict(set), {}
+    genes, meta, parts, protein_ids, regions = {}, {}, defaultdict(list), defaultdict(set), {}
     from .stage2_quality import annotation_flags
     gtf = annotation_input.is_gtf(path)
     quality_flags = defaultdict(set)
@@ -113,25 +138,48 @@ def parse_annotation(path, *, contig_aliases=None):
             start, end = int(start)-1, int(end)
             if not 0 <= start < end:
                 raise ValueError('Invalid GFF3 coordinates')
-            # Alignment and miscellaneous sequence features can reuse an ID
-            # across separate blocks (e.g. NCBI immunoglobulin leader features).
-            # They are not annotation gene/transcript/CDS parent nodes.
             if kind in {'match', 'match_part', 'cDNA_match', 'EST_match',
                         'nucleotide_match', 'protein_match', 'translated_nucleotide_match',
                         'sequence_feature'}:
                 continue
             attrs = attributes(raw); fid = attrs.get('ID', '')
+            part = dict(contig=contig, start=start, end=end, strand=strand,
+                        source_line=number, part=attrs.get('part', ''),
+                        exception=attrs.get('exception', ''), partial=attrs.get('partial', ''))
             if fid:
-                if fid in meta and kind not in {'CDS', 'exon', 'stop_codon'}:
-                    raise ValueError('Repeated annotation ID: '+fid)
-                meta[fid] = dict(attrs, _contig=contig, _strand=strand)
+                old = meta.get(fid)
+                if old and old['_kind'] != kind:
+                    raise ValueError('Repeated annotation ID with conflicting feature type: '+fid)
+                if old and kind not in {'CDS', 'exon', 'stop_codon'}:
+                    # Repeated IDs denote ONE discontinuous feature, not copies.
+                    # Conflicting identities and unexplained overlapping rows
+                    # remain errors; a multipart ID is never renamed by species.
+                    for key in ['Parent', 'Name', 'gene', 'locus_tag', 'gene_biotype']:
+                        if old.get(key) and attrs.get(key) and old[key] != attrs[key]:
+                            raise ValueError('Repeated annotation ID with conflicting '+key+': '+fid)
+                    gids = lambda a: {x for x in a.get('Dbxref', '').split(',') if x.startswith('GeneID:')}
+                    if gids(old) and gids(attrs) and gids(old) != gids(attrs):
+                        raise ValueError('Repeated annotation ID with conflicting GeneID: '+fid)
+                    explicit = attrs.get('part') or old.get('part') or 'trans-splicing' in (
+                        attrs.get('exception', '')+' '+old.get('exception', '')).lower()
+                    for prior in old['_parts']:
+                        if (prior['contig'],prior['start'],prior['end'],prior['strand']) == (contig,start,end,strand):
+                            raise ValueError('Repeated annotation ID with duplicate coordinates: '+fid)
+                        if attrs.get('part') and prior['part'] == attrs['part']:
+                            raise ValueError('Repeated annotation ID with duplicate part: '+fid)
+                        if not explicit and prior['contig'] == contig and max(prior['start'],start)<min(prior['end'],end):
+                            raise ValueError('Repeated annotation ID with unexplained overlap: '+fid)
+                    old['_parts'].append(part)
+                elif not old or kind not in {'CDS', 'exon', 'stop_codon'}:
+                    meta[fid] = dict(attrs, _kind=kind, _contig=contig, _strand=strand, _parts=[part])
             if kind == 'gene':
                 if not fid:
                     raise ValueError('Gene without ID')
-                genes[fid] = dict(gene_id=fid, name=attrs.get('Name', fid), contig=contig,
-                    start=start, end=end, strand=strand, biotype=attrs.get('gene_biotype', ''),
-                    ncbi_gene_id=next((x[7:] for x in attrs.get('Dbxref', '').split(',') if x.startswith('GeneID:')), ''),
-                    models=[])
+                if fid not in genes:
+                    genes[fid] = dict(gene_id=fid, name=attrs.get('Name', fid), contig=contig,
+                        start=start, end=end, strand=strand, biotype=attrs.get('gene_biotype', ''),
+                        ncbi_gene_id=next((x[7:] for x in attrs.get('Dbxref', '').split(',') if x.startswith('GeneID:')), ''),
+                        models=[], parts=meta[fid]['_parts'])
             if kind not in {'CDS', 'stop_codon'}:
                 continue
             parents = attrs.get('Parent', '').split(',')
@@ -142,44 +190,66 @@ def parse_annotation(path, *, contig_aliases=None):
                 raise ValueError('Invalid GFF3 phase')
             for parent in parents:
                 quality_flags[parent].update(annotation_flags(attrs))
-                model = models.setdefault(parent, Model(parent, contig, strand))
-                if (model.contig, model.strand) != (contig, strand):
-                    raise ValueError('Transcript spans contigs or strands: '+parent)
+                parts[parent].append(dict(part, kind=kind, phase=value))
                 if kind == 'CDS':
-                    model.cds.append((start, end, value))
                     if gtf:
                         protein_ids[parent].update(annotation_input.product_aliases(attrs, 'protein'))
                     elif attrs.get('protein_id'):
                         protein_ids[parent].add(attrs['protein_id'])
-                else:
-                    model.stops.append((start, end))
+    # A mixed-axis gene retains every physical part. Its bounding box is never
+    # used as a protein model or evidence of an oriented neighbor.
+    for gid, gene in genes.items():
+        axes = {(p['contig'],p['strand']) for p in gene['parts']}
+        gene['geometry_status'] = 'linear' if len(axes) == 1 else 'unsupported_multipart_geometry'
+        projections = list(gene_projections(gene))
+        if len(projections) == 1:
+            gene.update({k:projections[0][k] for k in ['contig','start','end','strand']})
+        else:
+            gene.update(contig='', start=0, end=0, strand='.')
     retained = {}
-    for mid, model in models.items():
-        if not model.cds:
+    for mid, own in parts.items():
+        coding = [p for p in own if p['kind'] == 'CDS']
+        if not coding:
             continue
         attrs = meta.get(mid, {})
         parent = mid if mid in genes else attrs.get('Parent', '')
         if ',' in parent:
             raise ValueError('Transcript assigned to several genes: '+mid)
         if parent not in genes:
-            # Do not silently invent gene order from disconnected CDS features.
             continue
         gene = genes[parent]
-        if model.contig != gene['contig'] or model.strand != gene['strand']:
-            raise ValueError('Transcript/gene coordinate identity differs: '+mid)
-        if any(a < gene['start'] or b > gene['end'] for a, b, _ in model.cds):
-            raise ValueError('CDS outside parent gene: '+mid)
-        model.gene = parent; model.attrs = dict(attrs, _quality_flags=sorted(
-            quality_flags[mid] | set(annotation_flags(attrs)) | set(annotation_flags(meta.get(parent, {})))))
-        gene['models'].append(mid)
         proteins = protein_ids[mid] | ({attrs['protein_id']} if attrs.get('protein_id') else set())
         aliases = {mid, mid.removeprefix('rna-'), attrs.get('transcript_id', ''), attrs.get('protein_id', '')} | proteins
         if gtf:
             proteins.update(annotation_input.product_aliases(attrs, 'protein'))
             aliases.update(proteins | annotation_input.product_aliases(attrs, 'transcript'))
+        flags = sorted(quality_flags[mid] | set(annotation_flags(attrs)) | set(annotation_flags(meta[parent])))
+        flags=sorted(set(flags) | {f"exception={p['exception']}" for p in gene['parts']+attrs.get('_parts',[]) if p['exception']})
+        trans_spliced = any('trans-splicing' in flag.lower() for flag in flags)
+        axes = {(p['contig'],p['strand']) for p in own}
+        reason = ('unsupported_trans_splicing' if trans_spliced else
+                  gene['geometry_status'] if gene['geometry_status'] != 'linear' else '')
+        if len(axes) != 1 and not reason:
+            raise ValueError('Transcript spans contigs or strands: '+mid)
+        if reason:
+            gene.setdefault('unsupported_models', []).append(dict(model_id=mid, gene_id=parent,
+                status='unsupported_annotation_model', reason=reason, parts=own,
+                aliases=sorted(aliases), protein_ids=sorted(proteins), annotation_flags=flags))
+            continue
+        contig, strand = next(iter(axes))
+        if (contig,strand) != (gene['contig'],gene['strand']):
+            raise ValueError('Transcript/gene coordinate identity differs: '+mid)
+        if any(not any(p['contig']==g['contig'] and p['strand']==g['strand'] and
+                       g['start']<=p['start']<p['end']<=g['end'] for g in gene['parts']) for p in coding):
+            raise ValueError('CDS outside parent gene: '+mid)
+        model = Model(mid,contig,strand)
+        model.cds = [(p['start'],p['end'],p['phase']) for p in coding]
+        model.stops = [(p['start'],p['end']) for p in own if p['kind']=='stop_codon']
+        model.gene = parent; model.attrs = dict(attrs, _quality_flags=flags)
+        gene['models'].append(mid)
         retained[mid] = dict(model=model, protein_ids=sorted(proteins), aliases=sorted(aliases))
     for gene in genes.values():
-        gene['coding'] = bool(gene['models'])
+        gene['coding'] = bool(gene['models'] or gene.get('unsupported_models'))
     return genes, retained, regions
 
 
@@ -192,8 +262,9 @@ def parse_dataset_annotation(row):
             raise ValueError('Annotation sequence region exceeds the assembly sequence length')
         regions.setdefault(contig, (0, length))
     for gene in genes.values():
-        if gene['contig'] in lengths and gene['end'] > lengths[gene['contig']]:
-            raise ValueError('Annotation exceeds the assembly sequence length')
+        for part in gene['parts']:
+            if part['contig'] in lengths and part['end'] > lengths[part['contig']]:
+                raise ValueError('Annotation exceeds the assembly sequence length')
     return genes, models, regions
 
 
@@ -348,7 +419,7 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
         if not reused:
             tmp = Path(tempfile.mkdtemp(prefix=key+'.building-', dir=destination.parent))
             genes, models, regions = parse_dataset_annotation(row)
-            unavailable_products=[]
+            unavailable_products=unsupported_annotation_models(genes)
             aliases = defaultdict(set); sequences = defaultdict(list)
             for mid, item in models.items():
                 for alias in item['aliases']:
@@ -422,8 +493,9 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
             try:
                 if genome:
                     for gene in genes.values():
-                        if gene['end'] > genome.length(gene['contig']):
-                            raise ValueError('Annotation/FASTA contig or length mismatch')
+                        for part in gene['parts']:
+                            if part['end'] > genome.length(part['contig']):
+                                raise ValueError('Annotation/FASTA contig or length mismatch')
                     regions = {c:(0,v[0]) for c,v in genome.index.items()}
                 for mid, item in models.items():
                     model = item['model']
@@ -476,12 +548,16 @@ def build_catalog(row, cache_base, runner, known_fasta_digest=None):
             write_fasta(tmp/'proteins.faa', sorted(records))
             write_fasta(tmp/'all_products.faa',sorted(all_sequences.items()))
             save(tmp/'unavailable_products.json',unavailable_products)
+            diagnostics=[dict(gene_id=g['gene_id'],name=g['name'],geometry_status=g['geometry_status'],
+                parts=g['parts'],unsupported_models=g.get('unsupported_models', []))
+                for g in genes.values() if g.get('unsupported_models') or g['geometry_status']!='linear']
+            save(tmp/'annotation_diagnostics.json',diagnostics)
             save(tmp/'protein_alias_resolution.json', protein_alias_audit)
             payload = dict(genes=list(genes.values()), aliases=dict(alias_map),
                 sequence_genes={k:sorted(set(v)) for k,v in sequence_map.items()}, ncbi_gene_ids=dict(geneids),
                 contigs=regions, annotation_genes=len(genes), coding_genes=sum(g['coding'] for g in genes.values()),
                 protein_genes=len(records),all_product_models=product_count,unique_product_sequences=len(all_sequences),
-                unavailable_product_models=len(unavailable_products),inputs=inputs,
+                unavailable_product_models=len(unavailable_products),annotation_diagnostics=diagnostics,inputs=inputs,
                 fasta_read=use_genome,contig_lengths_available=len(regions))
             save(tmp/'catalog.json', payload)
             # Genome copies/indexes are scratch data, not a persistent proteome.
@@ -514,6 +590,47 @@ def iter_products(catalog):
                 yield json.loads(line)
 
 
+def annotated_neighbor_window(genome, model):
+    """A complex physical gene occupies one slot, never several votes.
+
+    Until its orientation/placement is representable, a touching scoring
+    window is unavailable, not a measured zero. Unrelated windows are unchanged.
+    """
+    neighbors, counts, unresolved, unsupported = {}, {}, [], set()
+    contig = model['contig']
+    known = {p['contig'] for gene in genome['genes'].values() for p in gene_projections(gene)}
+    if contig not in known:
+        aliases = genome.get('contig_aliases', {}).get(contig, [])
+        if len(aliases)>1:raise ValueError('Several annotation sequences match the focal assembly alias')
+        if aliases:contig=aliases[0]
+    local = [p for gene in genome['genes'].values() if gene['coding']
+             for p in gene_projections(gene) if p['contig']==contig]
+    complex_gene = lambda g: g.get('geometry_status','linear')!='linear' or bool(g.get('unsupported_models'))
+    for gene in local:
+        if complex_gene(gene) and max(gene['start'],model['start'])<min(gene['end'],model['end']):
+            unsupported.add(gene['gene_id'])
+    for side in [-1,1]:
+        choices=[]
+        for gene in local:
+            if gene['end']<=model['start']:s=-1 if model['strand']=='+' else 1;distance=model['start']-gene['end']
+            elif gene['start']>=model['end']:s=1 if model['strand']=='+' else -1;distance=gene['start']-model['end']
+            else:continue
+            if s==side:choices.append((distance,gene['gene_id'],gene))
+        choices.sort(key=lambda v:(v[0],v[1]))
+        for rank,(_,gid,gene) in enumerate(choices[:10],1):
+            if complex_gene(gene):unsupported.add(gid)
+            if complex_gene(gene) or gene['representative'] is None:
+                unresolved.append(gid);continue
+            neighbors[gid]=dict(gene=gid,rank=side*rank,
+                relative_strand=1 if gene['strand']==model['strand'] else -1,
+                representative=gene['representative'],start=gene['start'],end=gene['end'],strand=gene['strand'])
+        counts[str(side)]=sum(g['rank']*side>0 for g in neighbors.values())
+    return dict(neighbors=neighbors,complete=not unsupported and all(n==10 for n in counts.values()),
+                counts=counts,unresolved_neighbor_genes=unresolved,
+                unsupported_annotation_features=sorted(unsupported),
+                unavailable_reason=('Unsupported annotation geometry in focal/20-neighbor window: '+', '.join(sorted(unsupported))) if unsupported else '')
+
+
 class GeneIndex:
     def __init__(self, catalog):
         self.genes = {g['gene_id']:g for g in catalog['genes']}
@@ -521,7 +638,8 @@ class GeneIndex:
         groups = defaultdict(list)
         for gene in self.genes.values():
             if gene['coding']:
-                groups[gene['contig']].append(gene)
+                for projection in gene_projections(gene):
+                    groups[projection['contig']].append(projection)
         for contig, values in groups.items():
             by_start = sorted(values, key=lambda g:(g['start'],g['end'],g['gene_id']))
             by_end = sorted(values, key=lambda g:(g['end'],g['start'],g['gene_id']))
@@ -545,7 +663,7 @@ class GeneIndex:
                 count+=1
                 result.append(dict(gene,side=side,side_rank=count,
                     target_side=('upstream' if side=='left' else 'downstream') if strand=='+' else ('downstream' if side=='left' else 'upstream'),
-                    relative_strand='+' if gene['strand']==strand else '-',
+                    relative_strand=('.' if gene['strand'] not in {'+','-'} else '+' if gene['strand']==strand else '-'),
                     distance_bp=start-gene['end'] if side=='left' else gene['start']-end))
             limits[side]='enough_genes' if count==n else limited
         # Keep annotations omitted from independent anchors visible. Other
@@ -569,11 +687,13 @@ class GeneIndex:
             side = 'left' if gene['start']+gene['end'] < start+end else 'right'
             visible.append(dict(gene, side=side, side_rank=0,
                 target_side=('upstream' if side=='left' else 'downstream') if strand=='+' else ('downstream' if side=='left' else 'upstream'),
-                relative_strand='+' if gene['strand']==strand else '-',
+                relative_strand=('.' if gene['strand'] not in {'+','-'} else '+' if gene['strand']==strand else '-'),
                 distance_bp=max(0, start-gene['end'], gene['start']-end),
                 display_only=True,
                 display_reason='other_query_source' if gid in excluded else 'overlapping_annotation'))
         return dict(neighbors=result,display_only_genes=visible,limits=limits,
+                    annotation_warnings=[dict(gene_id=g['gene_id'],reason='unsupported_annotation_geometry')
+                        for g in result+visible if g.get('geometry_status','linear')!='linear' or g.get('unsupported_models')],
                     window_start=min([start]+[g['start'] for g in result]),
                     window_end=max([end]+[g['end'] for g in result]))
 
@@ -812,6 +932,7 @@ def run_early_synteny(data, *, genomes_manifest, source_genomes_manifest=None,
                     receipt.update(status='ready' if cat['protein_genes'] else 'protein_catalog_empty',
                         catalog_key=cat['key'],cache_reused=cat['cache_reused'],elapsed_seconds=cat['elapsed_seconds'],
                         annotation_genes=cat['annotation_genes'],coding_genes=cat['coding_genes'],protein_genes=cat['protein_genes'],inputs=cat['inputs'],
+                        annotation_diagnostics=cat.get('annotation_diagnostics', []),
                         protein_strategy='longest_usable_product_per_gene; all usable products retained for source resolution')
             except (OSError,ValueError,RuntimeError,EOFError) as error:
                 receipt.update(status='dataset_error',error=str(error));result['errors'].append(dict(genome_id=gid,error=str(error),stage='catalog'))
