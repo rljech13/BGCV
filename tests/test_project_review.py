@@ -75,7 +75,12 @@ class SequentialStudy(unittest.TestCase):
             self.assertEqual(len(evidence['rows']),2)
             self.assertFalse(evidence['conservation_scores']['tree_included'])
             self.assertTrue((output/'conservation_scores.tsv').is_file())
-            self.assertTrue(all(r['tree_score'] is None and r['score_upper_100']<=100 for r in evidence['rows']))
+            for row in evidence['rows']:
+                self.assertIsNone(row['tree_score'])
+                if row['score_earned_100'] is None:
+                    self.assertEqual(row['score_assessed_max'], 0)
+                else:
+                    self.assertTrue(0 <= row['score_earned_100'] <= row['score_assessed_max'] <= 100)
             self.assertIn('Stage 3 · Evidence', (output/'report.html').read_text())
             self.assertEqual(json.loads((output/'manifest.json').read_text())['commands'],[])
             self.assertEqual(hashes(source),before)

@@ -9,9 +9,9 @@ import math
 from pathlib import Path
 
 from .sequence import write_tsv
-from .synteny_projection import profile
+from .point_scoring import point_total
 
-METHOD = 'bgcv-basd-v1'
+METHOD = 'bgcv-basd-points-v2'
 CANONICAL = frozenset('ACDEFGHIKLMNPQRSTVWY')
 
 
@@ -161,7 +161,7 @@ def attach_scores(root, rows, alignments, sequences, references, hits, compariso
         raise ValueError('Scoring requires one primary model per group and assembly')
     refs = choose_references(references, sequences, groups, specified)
     source_code = {name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                   for name in ['conservation.py','synteny_projection.py']}
+                   for name in ['conservation.py','point_scoring.py']}
     input_rows=[{k:v for k,v in r.items() if not k.startswith(('score_', 'scoring_reference', 'tree_'))} for r in rows]
     inputs = dict(method=METHOD, models=input_rows, alignments=alignments, sequences=sequences,
                   references=refs, hsps=hits, structural_comparisons=comparisons,
@@ -174,21 +174,21 @@ def attach_scores(root, rows, alignments, sequences, references, hits, compariso
         b = blast_component(hits.get(mid, []), refs[group])
         a = alignment_component(mid, group, row['genome_id'], rows, alignments, sequences)
         d = structure_component(mid, refs[group], sequences, comparisons)
-        s = row.get('synteny_score') or dict(S=None,lower=0.,upper=25.,status='unavailable_local_evidence',reason='S not assessed')
-        p = profile(s, dict(blast=b['points'],alignment=a['points'],structure=d['points']))
-        p.update(method=METHOD, synteny_method=s.get('method') or p['method'], fingerprint=fingerprint,
-                 reference=refs[group], components=dict(blast=b,alignment=a,structure=d,
-                 synteny=dict(points=s['S'],maximum=25,lower=s['lower'],upper=s['upper'],
-                              status=s['status'],reason=s.get('reason',''))), tree_included=False)
-        if not p['assessed_max']:
-            p['status']='unavailable'
+        s = row.get('synteny_score') or dict(S=None, status='unavailable_local_evidence', reason='S not assessed')
+        if s['status'] == 'stale_inputs':
+            raise ValueError('Stale synteny cannot be used for scoring')
+        p = point_total(dict(blast=b['points'], alignment=a['points'], structure=d['points'], synteny=s['S']))
+        p.update(method=METHOD, synteny_method=s.get('method'), fingerprint=fingerprint,
+                 reference=refs[group], components=dict(blast=b, alignment=a, structure=d,
+                 synteny=component(s['S'], s.get('reason') or ('S is unavailable' if s['S'] is None else ''))),
+                 tree_included=False)
         row['tree_score']=None
         row['tree_score_included']=False
-        p['label']='NA' if p['earned'] is None else f"{p['lower']:.1f}"+('*' if p['status']!='complete' else '')
+        p['label']='NA' if p['earned'] is None else f"{p['earned']:.1f}"+('*' if p['status']!='complete' else '')
         profiles[mid] = p
         row.update(score_profile=p, score_blast_25=b['points'], score_alignment_25=a['points'],
-                   score_synteny_25=s['S'], score_structure_25=d['points'], score_lower_100=p['lower'],
-                   score_upper_100=p['upper'], score_earned_100=p['earned'], score_assessed_max=p['assessed_max'],
+                   score_synteny_25=s['S'], score_structure_25=d['points'],
+                   score_earned_100=p['earned'], score_assessed_max=p['assessed_max'],
                    score_status=p['status'], score_label=p['label'], score_fingerprint=fingerprint,
                    scoring_reference_id=refs[group]['id'] if refs[group] else None,
                    scoring_reference_sha256=refs[group]['protein_sha256'] if refs[group] else None)
@@ -201,7 +201,7 @@ def attach_scores(root, rows, alignments, sequences, references, hits, compariso
                   component_maximum=25,tree_included=False,fingerprint=fingerprint,
                   source_code_sha256=source_code,sources=sources or {},references=refs,models=profiles,
                   reference_file_sha256=reference_file_sha,
-                  interpretation='Confirmed lower-bound points; missing components retain fixed budgets. Bounds are not confidence intervals.')
+                  interpretation='The total sums assessed components on the fixed 0–100 scale. The assessed maximum identifies missing evidence.')
     (root/'conservation_scores.json').write_text(json.dumps(output,indent=2)+'\n')
     write_tsv(root/'conservation_scores.tsv', flat, list(flat[0]) if flat else ['model_id'])
     return {k:v for k,v in output.items() if k!='models'} | dict(file='conservation_scores.json',table='conservation_scores.tsv')

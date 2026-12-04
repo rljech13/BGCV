@@ -307,6 +307,23 @@ class SyntenyReferenceFrame:
             uncertainty='Conditional evidence bounds, not a statistical confidence interval')
 
 
+def scalar_s(result):
+    """Use the fixed panel loci once per reference assembly."""
+    terms = [r for r in result['references'] if r['reference_ids']]
+    weight = math.fsum(t['weight'] for t in terms)
+    ready = bool(terms) and all(
+        t['all_loci_observed'] and math.isclose(t['lower'], t['upper'], rel_tol=0, abs_tol=1e-10)
+        for t in terms
+    )
+    value = math.fsum(t['lower'] * t['weight'] for t in terms) / weight if ready else None
+    evidence = {k: v for k, v in result.items() if k not in {'references', 'uncertainty', 'unresolved_reference_mass'}}
+    evidence.update(S=value, status='assessed' if ready else 'unavailable',
+                    reason='' if ready else result.get('reason') or 'Fixed-reference synteny is unavailable',
+                    references=[dict(genome_id=t['genome_id'], reference_ids=t['reference_ids'],
+                                     weight=t['weight'] / weight, reasons=t['reasons']) for t in terms])
+    return evidence
+
+
 def create_frame(args):
     if args.results:
         from .stage1 import verify
@@ -354,9 +371,9 @@ def score_batch(args):
             frame_fingerprint=packet['reference_frame_fingerprint'], component_contract=packet['component_contract'],
             preparation_fingerprint=packet['preparation_fingerprint'], group=row.get('group'))
         results.append(dict(model_id=row['model_id'], target_genome_id=row['target_genome_id'],
-            target_species=row['target_species'], **result))
-    payload = dict(schema='bgcv_synteny_scores_v1', frame=frame.to_dict(), records=results,
-        directed_batch_sha256=fingerprint(packet), status='experimental')
+            target_species=row['target_species'], **scalar_s(result)))
+    payload = dict(schema='bgcv_synteny_scores_v2', frame=frame.to_dict(), records=results,
+        directed_batch_sha256=fingerprint(packet))
     with Path(args.out).open('x') as handle:
         handle.write(json.dumps(payload, ensure_ascii=False, indent=2)+'\n')
     print(json.dumps(dict(output=args.out, models=len(results), reference_frame_fingerprint=frame.to_dict()['fingerprint'])))

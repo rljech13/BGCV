@@ -63,9 +63,9 @@ class Conservation(unittest.TestCase):
         self.assertEqual(choose_references(refs,seq,['g'],{'g':'q'})['g']['id'],'q')
         with self.assertRaises(ValueError):choose_references(refs,seq,['g'],{'typo':'q'})
 
-    def test_bounds_never_rescale_missing_components_or_include_tree_points(self):
+    def test_missing_components_keep_fixed_budget_and_exclude_tree_points(self):
         rows=[dict(model_id=k,group='g',gene='g',genome_id=k,classification='primary_target',
-              synteny_score=dict(S=None,lower=5.,upper=10.,status='partial_comparison',assessed_comparison_mass=.5),tree_score=15)
+              synteny_score=dict(S=None,lower=5.,upper=10.,status='partial_comparison',assessed_comparison_mass=.5,method='joint-neighbor-gsc-v1'),tree_score=15)
               for k in 'abc']
         sequences={k:'MACDAA' for k in 'abc'};sequences['query']='MACD'
         hits={k:[dict(subject='query',bitscore=100,evalue=0,identity=.8,coverage_query=.5,coverage_subject=1)]for k in 'abc'}
@@ -73,14 +73,22 @@ class Conservation(unittest.TestCase):
             result=attach_scores(folder,rows,{'g':{k:sequences[k] for k in 'abc'}},sequences,
                                  [dict(id='query',group='g')],hits,[])
             self.assertFalse(result['tree_included'])
-            self.assertEqual(rows[0]['score_lower_100'],40)  # B10 + A25 + S5
-            self.assertEqual(rows[0]['score_upper_100'],70)  # B10 + A25 + S10 + missing D25
-            self.assertEqual(rows[0]['score_label'],'40.0*')
+            self.assertEqual(rows[0]['score_earned_100'], 35)
+            self.assertEqual(rows[0]['score_assessed_max'], 50)
+            self.assertEqual(rows[0]['score_label'], '35.0*')
+            self.assertIsNone(rows[0]['score_synteny_25'])
             self.assertIsNone(rows[0]['score_structure_25'])
             self.assertTrue((Path(folder)/'conservation_scores.tsv').is_file())
             saved=json.loads((Path(folder)/'conservation_scores.json').read_text())
             self.assertEqual(saved['models']['a']['fingerprint'],rows[0]['score_fingerprint'])
             self.assertEqual(saved['models']['a']['synteny_method'],'joint-neighbor-gsc-v1')
+
+    def test_direct_score_preserves_a_measured_zero(self):
+        from genecontext.point_scoring import direct_score
+        result = direct_score(dict(B=.5, A=1, S=0, D=None))
+        self.assertEqual(result['contributions_25'], dict(B=12.5, A=25, S=0, D=None))
+        self.assertEqual(result['index_100'], 37.5)
+        self.assertEqual(result['assessed_max'], 75)
 
     def test_changed_reference_or_sequence_invalidates_the_fingerprint(self):
         def calculate(root,sequence):

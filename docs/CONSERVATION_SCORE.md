@@ -1,53 +1,42 @@
 # BGCV conservation scoring
 
-The Stage 3 evidence report evaluates the coding models retained during manual
-review. It exports four contributions on a 25-point scale and an overall
-0–100 interval. Tree review and comments accompany the score as qualitative
-evidence.
+Stage 3 evaluates the coding models retained during manual review. It exports
+four contributions of up to 25 points and their sum on a fixed 0–100 scale.
+Tree review and comments accompany the score as qualitative evidence.
 
-## Calibrated score
+## Scoring with fixed project references
 
-A frozen standard specifies the measurement definitions, reference protein for
-each group, alignment species weights, the synteny reference frame and the
-calibration records. The standard is built once with
-`bgcv score-standard --frame frame.json --calibration-input calibration.json --out standard.json`.
-Use `bgcv score-reference-frame` to extract the frame from verified query
-provenance in a sealed Stage 1 checkpoint, combine frames from multiple groups,
-or record explicitly selected reference assemblies. The standard fingerprint
-changes if the measurements, weights or reference frame change.
+The scoring standard fixes the reference protein for each group, the alignment
+species weights and the synteny reference loci. Create it with
+`bgcv score-standard --frame frame.json --inputs inputs.json --out standard.json`.
+The input specifies `name`, `version`, `reference_by_group`, `reference_sequences`,
+`species_weights` and `preparation_fingerprint`. An optional
+`reference_structure_sha256` mapping pins the reference structures. Use
+`bgcv score-reference-frame` to build a frame from verified query sources or
+explicitly selected reference assemblies.
 
 - **B, sequence similarity.** Take the highest-bit-score BLASTP HSP to the
-  group's declared reference protein. Multiply its amino acid identity
-  fraction by the smaller of the model and reference coverage fractions.
-  The pairwise search uses `-evalue 1e-6 -max_hsps 1 -seg yes -comp_based_stats 2`.
-- **A, alignment.** In the saved alignment, use one primary model per species
-  with fixed species weights. Exclude the focal species. For each column,
-  estimate the weighted fraction of peers with a residue. The soft Jaccard
-  score is the occupancy summed at focal residues divided by the focal
-  residue count plus occupancy summed at focal gaps. Missing species widen
-  the occupancy bounds.
-- **S, synteny.** Measure the conservation of local neighborhoods against
-  pinned loci from the original query genomes. The raw measurement uses up
-  to ten flanking coding genes per side and a one-to-one assignment of
-  neighbors, weighted by match quality and placement. The reference frame
-  combines directed measurements with fixed genome weights and excludes
-  the target species. Missing comparisons contribute uncertainty. If a
-  reference genome has multiple eligible loci, the interval spans the
-  possible comparisons. A custom reference frame has its own fingerprint.
+  group's declared reference protein. Multiply amino acid identity by the
+  smaller of the model and reference coverage fractions. The pairwise search
+  uses `-evalue 1e-6 -max_hsps 1 -seg yes -comp_based_stats 2`.
+- **A, alignment coverage.** Use the saved alignment with one primary model
+  per other species. Normalize the fixed species weights over the peers
+  present. For each column, compute the weighted fraction of peers with a
+  standard residue. Divide the occupancy summed at focal residues by the focal
+  residue count plus the occupancy summed at focal gaps.
+- **S, synteny.** Compare up to ten flanking coding genes per side with the
+  fixed reference loci. Neighbor assignments are one to one and weighted by
+  match quality and placement. Take the weighted mean of the designated
+  comparisons, excluding the target species. S is unavailable when a required
+  comparison cannot be resolved.
 - **D, structure.** Multiply the smaller of the two full-length-normalized
   TM-scores by the smaller aligned fraction of the two full chains. The
-  compared structures must match the selected and declared reference protein
-  sequences. Identical model and reference sequences provide no independent
-  D comparison.
+  compared structures must match the exact selected and declared reference
+  proteins. Identical protein sequences provide no independent D comparison.
 
-Each raw component lies between 0 and 1. BGCV maps each component to its
-position in the frozen weighted reference distribution. Each calibration group
-has equal weight, divided among its models. The standard records any smoothing
-bandwidths. A component contributes 25 times its calibrated value, and the
-overall interval sums the four lower and four upper contributions. Bounds
-describe uncertainty from available evidence and calibration inputs. The
-optional overall reference percentile is a separate quantity. The score
-compares evidence within the specified standard.
+Each measurement is a fraction between 0 and 1. Multiplying by 25 converts it
+directly to points. The reported sum is independent of the distribution of
+measurements on other models.
 
 ### Run from verified manual review
 
@@ -62,8 +51,8 @@ standard. The export gives every retained model a record keyed by model ID:
 
 - `model_identity` contains `group`, `genome_id`, `contig`, `start`, `end`,
   `strand` and `protein_sha256`, using zero-based half-open coordinates.
-- `components` contains raw `B`, `A` and `D`. Each is a number, a two-element
-  interval, or `null` with a corresponding string in `reasons`.
+- `components` contains raw `B`, `A` and `D`. Each is a number or `null` with a
+  corresponding string in `reasons`.
 - `synteny` contains `model_identity` (the same fields except `group`),
   `reference_frame_fingerprint`, `preparation_fingerprint` and
   `directed_evidence`. Each directed row identifies the reference locus by
@@ -80,11 +69,12 @@ scoring with `--scoring-genomes` if they include query-source assemblies outside
 the discovery manifest. Managed projects can set `scoring_standard`,
 `scoring_evidence` or `scoring_genomes` under `options.report`; paths are
 relative to the project. The output records the standard and measurement
-provenance in JSON, with per-model bounds in TSV.
+provenance in JSON and the per-model scores and assessed maximum in TSV.
 
-## Direct score
+## Reports without a project standard
 
-Projects without a calibrated standard use the direct score described below.
+Reports without fixed project references use the reference and alignment rules
+below. They use the same 25-point budgets and direct aggregation.
 
 ## Fixed protein reference
 
@@ -144,11 +134,9 @@ rebuilding it.
 
 ## S: neighborhood conservation
 
-The existing versioned [synteny method](SYNTENY_SCORE.md) supplies S or its
-lower/upper bounds. It retains the fixed independent species frame and one-use
-physical neighbor assignments. Unknown windows do not become absent neighbors.
-An unavailable S retains the budget 0–25. This integration does not replace the
-synteny formula or infer orthology from a high S.
+The versioned [synteny method](SYNTENY_SCORE.md) supplies a measured S when the
+required neighborhood comparisons are available. The report shows NA for
+unresolved S and preserves the existing neighbor-assignment rules.
 
 ## D: whole-chain structural similarity
 
@@ -162,20 +150,18 @@ comparison. Confident-residue (`plddt_ge70`) overlays remain available for viewi
 and are not substituted for D. pLDDT is reported separately. Missing structures
 or US-align measurements leave D unavailable; they are not zero-valued matches.
 
-## Bounds and exports
+## Totals and exports
 
-The total lower bound adds measured B/A/D and the lower S bound. Its upper bound
-adds 25 for each unavailable B/A/D component and the upper S bound. No component
-budget is redistributed. These are missing-measurement bounds, not confidence
-intervals. The heatmap displays the lower bound, with `*` for incomplete evidence;
-when nothing has been assessed it displays NA. Cards show both endpoints and
-component reasons. A fully assessed low score and an unavailable component are
-different states.
+Add the measured B/A/S/D points with a fixed budget of 25 per component.
+The assessed maximum is 25 times the number of available components.
+A measured zero contributes zero points and counts as available. The heatmap
+uses an asterisk for incomplete evidence and shows NA when no component
+is available. Model cards list the scores and reasons for missing values.
 
 Both native handoff and legacy checkpoint routes produce:
 
 - `conservation_scores.json`: components, counts, references, fingerprints and reasons;
-- `conservation_scores.tsv`: per-model components, bounds and availability;
+- `conservation_scores.tsv`: per-model components, scores and availability;
 - `final_table.tsv` / `special_cases.tsv`: the same scalar score fields;
 - `project-report.html`: project-wide primary-model score matrix and model links;
 - `project-conservation.tsv`: current primary model data across the study;

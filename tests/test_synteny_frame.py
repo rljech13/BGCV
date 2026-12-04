@@ -143,7 +143,13 @@ class FrameTests(unittest.TestCase):
                 records=[dict(model_id='m',target_genome_id='other',target_species='Other species',directed_evidence=observations(f,{'duck_gene':1,'frog_gene':.5}))])
             ep=root/'directed.json';ep.write_text(json.dumps(packet))
             self.assertEqual(main(['score-synteny','--frame',str(fpath),'--evidence',str(ep),'--out',str(result)]),0)
-            self.assertEqual(json.loads(result.read_text())['records'][0]['S'],[.375,.875])
+            self.assertIsNone(json.loads(result.read_text())['records'][0]['S'])
+            complete = root/'complete.json'
+            packet['records'][0]['directed_evidence'] = observations(f, {
+                'duck_gene': 1, 'frog_gene': .5, 'shark_gene': 1, 'turtle_gene': 0})
+            ep.write_text(json.dumps(packet))
+            self.assertEqual(main(['score-synteny','--frame',str(fpath),'--evidence',str(ep),'--out',str(complete)]),0)
+            self.assertEqual(json.loads(complete.read_text())['records'][0]['S'], .625)
             self.assertEqual(main(['score-synteny','--frame',str(fpath),'--evidence',str(ep),'--out',str(result)]),2)
             custom=root/'custom.json'
             self.assertEqual(main(['score-reference-frame','--frame',str(fpath),'--reference-genome','duck','--out',str(custom)]),0)

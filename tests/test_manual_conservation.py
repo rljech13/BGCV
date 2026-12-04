@@ -39,7 +39,7 @@ def fixture(root):
         [dict(genome_id='query_genome',group='G',gene_id='focal',contig='chr1',start=3000,end=3243,strand='+')],name='query owners',version='1',mode='standard')
     standard=make_standard(name='Synthetic manual integration control',version='1',frame=frame,reference_by_group={'G':'reference_q'},
         reference_sequences={'reference_q':a},species_weights={'Species a':.5,'Species b':.5},
-        records=[dict(id=str(i),group='family'+str(i),components={x:v for x in 'BASD'}) for i,v in enumerate([.2,.8])],preparation_fingerprint=fingerprint('saved-local-S'))
+        preparation_fingerprint=fingerprint('saved-local-S'))
     p=frame.to_dict();loc=p['loci'][0];scoring=dict(standard=standard,synteny={})
     for m in members:
         if m['reference']:continue
@@ -76,13 +76,17 @@ class ManualConservation(unittest.TestCase):
             result=json.loads((out/'evidence.json').read_text());self.assertEqual(result['conservation']['status'],'computed')
             rows={r['model_id']:r for r in result['rows']};score=rows['b']['conservation']
             self.assertIsNotNone(score['measurements']['B'])
-            for v in score['measurements']['A']:self.assertAlmostEqual(v,1)
-            self.assertEqual(score['measurements']['S'],[.6,.6]);self.assertEqual(score['measurements']['D'],.8)
-            for side in [0,1]:self.assertAlmostEqual(score['index_100'][side],sum(v[side] for v in score['contributions_25'].values()))
-            self.assertEqual(score['index_100'][0],score['index_100'][1]);self.assertEqual(score['synteny_reference']['reference_mode'],'standard')
+            self.assertAlmostEqual(score['measurements']['A'], 1)
+            self.assertAlmostEqual(score['measurements']['S'], .6)
+            self.assertEqual(score['measurements']['D'], .8)
+            for axis, value in score['measurements'].items():
+                self.assertAlmostEqual(score['contributions_25'][axis], 25 * value)
+            self.assertAlmostEqual(score['index_100'], sum(score['contributions_25'].values()))
+            self.assertEqual(score['assessed_max'], 100)
+            self.assertEqual(score['synteny_reference']['reference_mode'], 'standard')
             self.assertIsNone(rows['a']['conservation']['measurements']['D'])
-            self.assertLess(rows['a']['conservation']['index_100'][0],rows['a']['conservation']['index_100'][1])
-            self.assertIn('BGCV_lower',(out/'final_table.tsv').read_text());self.assertTrue((out/'conservation/scores.tsv').is_file())
+            self.assertEqual(rows['a']['conservation']['assessed_max'], 75)
+            self.assertIn('BGCV_score',(out/'final_table.tsv').read_text());self.assertTrue((out/'conservation/scores.tsv').is_file())
             self.assertIn('BGCV /100',(out/'report.html').read_text());self.assertIn('conservation/scores.json',(out/'seal.json').read_text())
 
     @unittest.skipUnless(shutil.which('blastp') and shutil.which('makeblastdb'),'requires BLAST+')
@@ -113,16 +117,16 @@ class ManualConservation(unittest.TestCase):
             old=data['scoring_context']['standard']
             data['scoring_context']=dict(standard=make_standard(name='Raw manual S control',version='1',frame=frame,
                 reference_by_group=old['reference_by_group'],reference_sequences=old['reference_sequences'],species_weights=old['species_weights'],
-                records=old['calibration']['records'],preparation_fingerprint=preparation_fingerprint(frame)),
+                preparation_fingerprint=preparation_fingerprint(frame)),
                 datasets=dict(path=str(manifest),sha256=hashlib.sha256(manifest.read_bytes()).hexdigest()))
             f=root/'manual.json';handoff(f,data);cat,engine=structures(root,seq);out=root/'STOP4'
             args=parser().parse_args(['report','--handoff',str(f),'--out',str(out),'--structures',str(cat),'--usalign',str(engine)])
             run(args)
             result=json.loads((out/'evidence.json').read_text());scores=[r['conservation'] for r in result['rows']]
             for value in scores:
-                for bound in value['measurements']['S']:self.assertAlmostEqual(bound,1)
+                self.assertAlmostEqual(value['measurements']['S'], 1)
             self.assertTrue((out/'conservation/synteny_pairs.json').is_file())
-            b=next(r for r in scores if r['model_id']=='b');self.assertEqual(b['index_100'][0],b['index_100'][1])
+            b=next(r for r in scores if r['model_id']=='b');self.assertEqual(b['assessed_max'], 100)
 
     def test_unreviewed_and_stale_data_do_not_produce_a_final_score(self):
         with tempfile.TemporaryDirectory() as d:
@@ -135,10 +139,9 @@ class ManualConservation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'another model'):run(args)
             self.assertFalse((root/'STOP4/seal.json').exists())
 
-    def test_standard_mismatch_and_changed_calibration_are_rejected(self):
+    def test_changed_standard_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
-            data,_=fixture(Path(d));p=data['scoring_context']['standard'];p['calibration']['records'][0]['components']['B']=[1,1]
-            p['fingerprint']=fingerprint({k:v for k,v in p.items() if k!='fingerprint'})
+            data,_=fixture(Path(d));p=data['scoring_context']['standard'];p['species_weights']['Species a']=.6
             with self.assertRaises(ValueError):read_standard(p)
 
     def test_scoring_does_not_force_the_registered_reference_into_reviewed_alignment(self):
@@ -154,11 +157,11 @@ class ManualConservation(unittest.TestCase):
             self.assertTrue(all('A' not in r['conservation']['incomplete_axes'] for r in payload['rows']))
             self.assertTrue(all(r['conservation']['measurements']['B']==.7 for r in payload['rows']))
 
-    def test_unavailable_standard_is_explicit_and_does_not_fit_on_candidates(self):
+    def test_unavailable_standard_is_explicit(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);data,_=fixture(root);data.pop('scoring_context');f=root/'manual.json';handoff(f,data)
             args=parser().parse_args(['report','--handoff',str(f),'--out',str(root/'STOP4')])
-            with patch('genecontext.manual_conservation.measure_b',side_effect=AssertionError('No uncalibrated automatic score')):
+            with patch('genecontext.manual_conservation.measure_b',side_effect=AssertionError('No automatic measure without a reference')):
                 run(args)
             out=json.loads((root/'STOP4/evidence.json').read_text())
             self.assertEqual(out['conservation']['status'],'standard_not_configured')
@@ -172,7 +175,7 @@ class ManualConservation(unittest.TestCase):
                 standard_fingerprint=context['standard']['fingerprint'],models={})
             for mid,synteny in context['synteny'].items():
                 evidence['models'][mid]=dict(model_identity=dict(group='G', **synteny['model_identity']),
-                    components=dict(B=.7,A=[.5,.9],D=None),reasons={'D':'no structure'},
+                    components=dict(B=.7,A=.7,D=None),reasons={'D':'no structure'},
                     synteny=synteny)
             saved=root/'measurements.json';saved.write_text(json.dumps(evidence))
             out=root/'report'
@@ -182,7 +185,7 @@ class ManualConservation(unittest.TestCase):
                  patch('genecontext.manual_conservation.structure_d',side_effect=AssertionError('D rerun')):
                 self.assertEqual(run(args),0)
             artifact=json.loads((out/'evidence.json').read_text())
-            self.assertTrue(all(r['conservation']['measurements']==dict(B=.7,A=[.5,.9],S=[.6,.6],D=None)
+            self.assertTrue(all(r['conservation']['measurements']==dict(B=.7,A=.7,S=.6,D=None)
                                 for r in artifact['rows']))
             self.assertEqual(artifact['conservation']['evidence_fingerprint'],fingerprint(evidence))
             self.assertTrue((out/'conservation/imported_measurements.json').is_file())
@@ -195,20 +198,19 @@ class ManualConservation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'another model'):
                 run(args)
 
-    def test_absent_primary_species_stays_unknown_in_manual_A(self):
+    def test_absent_primary_species_is_excluded_from_manual_A(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);data,_=fixture(root);old=data['scoring_context']['standard']
             data['scoring_context']['standard']=make_standard(name='Missing peer control',version='1',
                 frame=SyntenyReferenceFrame(old['frame']),reference_by_group=old['reference_by_group'],
                 reference_sequences=old['reference_sequences'],species_weights={'Species a':1/3,'Species b':1/3,'Missing species':1/3},
-                records=old['calibration']['records'],preparation_fingerprint=old['preparation_fingerprint'])
+                preparation_fingerprint=old['preparation_fingerprint'])
             f=root/'manual.json';handoff(f,data);out=root/'STOP4';args=parser().parse_args(['report','--handoff',str(f),'--out',str(out)])
             with patch('genecontext.manual_conservation.measure_b',return_value=(.7,{})):run(args)
             result=json.loads((out/'evidence.json').read_text())
             for row in result['rows']:
-                self.assertAlmostEqual(row['conservation']['measurements']['A'][0],.5)
-                self.assertAlmostEqual(row['conservation']['measurements']['A'][1],1)
-                self.assertIn('A',row['conservation']['incomplete_axes'])
+                self.assertAlmostEqual(row['conservation']['measurements']['A'], 1)
+                self.assertNotIn('A', row['conservation']['incomplete_axes'])
 
     def test_project_standard_carried_from_model_review_without_extra_scoring_step(self):
         from genecontext.alignment_review import build

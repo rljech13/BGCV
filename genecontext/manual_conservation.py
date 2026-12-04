@@ -1,56 +1,38 @@
 """BGCV at the end of reviewed manual STOP 1–3; no new model selection.
 
-The project scoring standard is fitted once, outside the candidate run.
+The project scoring standard fixes the reference inputs and species weights.
 STOP 4 consumes exact reviewed sequences/columns and reports one index and four
-contributions. Missing evidence stays bounded; preliminary anchors are never S.
+contributions. Unavailable components are recorded separately.
 """
 from __future__ import annotations
 
 import copy,csv,hashlib,json,math,re,shutil
 from pathlib import Path
 
-from .conservation_score import (FrozenCalibrator,alignment_architecture,
+from .point_scoring import METHOD, direct_score, measurement, observed_alignment_value
+from .conservation_score import (alignment_architecture,
     build_alignment_profile,directed_context_retention,fingerprint,interval)
-from .synteny_frame import SyntenyReferenceFrame
+from .synteny_frame import SyntenyReferenceFrame, scalar_s
 from .sequence import write_fasta,write_tsv,sha256
 
-SCHEMA='bgcv_manual_scoring_standard_v1'
-
-
-def feature_contract(standard):
-    refs=standard['reference_sequences'];mapping=standard['reference_by_group']
-    return dict(B=fingerprint(dict(method='blastp_best_hsp_identity_min_coverage_v1',
-            references={g:fingerprint(refs[r]) for g,r in mapping.items()})),
-        A=fingerprint(dict(method='weighted_occupancy_jaccard_v1',weights=standard['species_weights'],
-            peers='reviewed_primary_models_one_per_species_v1')),
-        S=fingerprint(dict(frame=standard['frame']['fingerprint'],component=standard['frame']['component_contract'],
-            preparation=standard['preparation_fingerprint'])),
-        D=fingerprint(dict(method='full_chain_min_TM_min_bilateral_coverage_v1',
-            references={g:fingerprint(refs[r]) for g,r in mapping.items()},
-            reference_structures=standard.get('reference_structure_sha256',{}))))
+SCHEMA = 'bgcv_manual_scoring_standard_v3'
+LEGACY_SCHEMAS = {'bgcv_manual_scoring_standard_v1', 'bgcv_manual_scoring_standard_v2'}
 
 
 def make_standard(*, name, version, frame, reference_by_group, reference_sequences,
-                  species_weights, records, preparation_fingerprint,
-                  bandwidths=None, reference_structure_sha256=None):
-    """Administrator setup from named existing calibration measurements, once.
-
-    ``records`` are never inferred from the currently scored candidates.
-    Preserve their source identity in the enclosing project resource/receipt.
-    """
+                  species_weights, preparation_fingerprint, reference_structure_sha256=None):
+    """Bind the reference inputs once, independently of the scored models."""
     p=dict(schema=SCHEMA,name=name,version=version,frame=frame.to_dict(),
         reference_by_group=reference_by_group,reference_sequences=reference_sequences,
         species_weights=species_weights,preparation_fingerprint=preparation_fingerprint,
         reference_structure_sha256=reference_structure_sha256 or {})
-    p['calibration']=FrozenCalibrator.fit(records,scope=name+'@'+version,
-        feature_contract=feature_contract(p),bandwidths=bandwidths).to_dict()
     p['fingerprint']=fingerprint(p)
     return read_standard(p)
 
 
 def read_standard(value):
     p=copy.deepcopy(value)
-    if p.get('schema')!=SCHEMA or p.get('fingerprint')!=fingerprint({k:v for k,v in p.items() if k!='fingerprint'}):
+    if p.get('schema') not in LEGACY_SCHEMAS | {SCHEMA} or p.get('fingerprint')!=fingerprint({k:v for k,v in p.items() if k!='fingerprint'}):
         raise ValueError('Changed or unsupported manual BGCV standard')
     if not isinstance(p.get('name'),str) or not p['name'] or not isinstance(p.get('version'),str) or not p['version']:
         raise ValueError('Named and versioned manual scoring standard required')
@@ -65,19 +47,19 @@ def read_standard(value):
     validate_weights(weights)
     if not re.fullmatch('[0-9a-f]{64}',p.get('preparation_fingerprint','')):
         raise ValueError('Pinned local-S preparation identity required')
-    cal=FrozenCalibrator(p['calibration'])
-    if cal.to_dict()['feature_contract']!=feature_contract(p):
-        raise ValueError('Calibration does not match the manual scoring standard')
     return p
 
 
 def create_standard(args):
     frame = SyntenyReferenceFrame(json.loads(Path(args.frame).read_text()))
-    inputs = json.loads(Path(args.calibration_input).read_text())
+    inputs = json.loads(Path(args.inputs).read_text())
     from .synteny_prepare import preparation_fingerprint
     expected = preparation_fingerprint(frame)
     if inputs.pop('preparation_fingerprint', None) != expected:
-        raise ValueError('Calibration measurements must match the current frame and local-S preparation')
+        raise ValueError('Scoring configuration must match the current frame and local-S preparation')
+    # Accept previous input files while ignoring their retired fitting parameters.
+    inputs.pop('records', None)
+    inputs.pop('bandwidths', None)
     standard = make_standard(frame=frame, preparation_fingerprint=expected, **inputs)
     with Path(args.out).open('x') as handle:
         json.dump(standard, handle, indent=2)
@@ -126,7 +108,7 @@ def load_context(args, embedded=None):
 def active_context(args, embedded=None):
     context = load_context(args, embedded)
     if context.get('standard') and getattr(args, 'score_references', None):
-        raise ValueError('--score-references belongs to the direct score; use the frozen standard for calibrated scoring')
+        raise ValueError('--score-references conflicts with the reference proteins in --scoring-standard')
     return context if context.get('standard') else None
 
 
@@ -179,8 +161,15 @@ def alignment_scores(rows,alignments,sequences,reference_species,weights):
             if not any(s!=sp for s in peers):
                 result[mid]=(None,dict(reason='independent_alignment_profile_unavailable'));continue
             profile=build_alignment_profile(peers,weights,exclude_species=sp)
-            value=alignment_architecture(aln[mid],profile);profiles[profile['fingerprint']]=profile
-            result[mid]=(value['A'],value)
+            measured = alignment_architecture(aln[mid], profile)
+            missing = measured['missing_reference_mass']
+            a = observed_alignment_value(measured['query_residues'], measured['supported_query_mass'][0],
+                                         measured['reference_only_mass'][0], missing)
+            result[mid] = a, dict(A=a, observed_species=profile['observed_species'],
+                                  missing_reference_mass=missing, profile_fingerprint=profile['fingerprint'])
+            profiles[profile['fingerprint']] = dict(
+                observed_species=profile['observed_species'], missing_reference_mass=missing,
+                occupancy=[min(1., v / (1 - missing)) for v in profile['occupancy_lower']])
     return result,profiles
 
 
@@ -245,7 +234,14 @@ def imported_measurements(models, context):
         reasons = record.get('reasons', {})
         values = {}
         for axis, value in scores.items():
-            interval(value)
+            if isinstance(value, list):
+                prior = interval(value)
+                if axis == 'A' and prior.lower != prior.upper:
+                    continue
+                if prior.lower != prior.upper:
+                    raise ValueError('Saved measurement is not a scalar: ' + mid + '/' + axis)
+                value = prior.lower
+            measurement(value)
             reason = reasons.get(axis, '')
             if value is None and not reason:
                 raise ValueError('Missing saved measurement needs a reason: ' + mid + '/' + axis)
@@ -266,17 +262,17 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
     if not standard:
         payload['conservation']=dict(status='standard_not_configured',reason='A frozen project scoring standard is required')
         return
-    standard=read_standard(standard);frame=SyntenyReferenceFrame(standard['frame']);cal=FrozenCalibrator(standard['calibration'])
-    contract=feature_contract(standard);prep=standard['preparation_fingerprint']
+    standard=read_standard(standard);frame=SyntenyReferenceFrame(standard['frame'])
+    prep=standard['preparation_fingerprint']
     for group,rid in standard['reference_by_group'].items():
         if group in {r['group'] for r in rows}:
             if rid in sequences and sequences[rid]!=standard['reference_sequences'][rid]:
                 raise ValueError('Manual query reference differs from project scoring standard: '+rid)
     imported = imported_measurements(rows, context) if 'measurements' in context else None
-    if imported is None:
+    aa, profiles = {}, {}
+    if imported is None or any('A' not in values for values, _ in imported.values()):
         aa, profiles = alignment_scores(rows, alignments, sequences, reference_species, standard['species_weights'])
-    else:
-        aa, profiles = {}, {}
+    if imported is not None:
         context = dict(context, synteny={mid: item[1] for mid, item in imported.items()})
     rawprep=None;manifest=getattr(args,'scoring_genomes',None) or getattr(args,'genomes',None)
     synteny_enabled = getattr(args, 'synteny_mode', None) != 'none'
@@ -289,7 +285,7 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
         from .synteny_prepare import LocalSPreparation,preparation_fingerprint
         if preparation_fingerprint(frame)!=prep:
             if not context.get('synteny'):
-                raise ValueError('Raw S implementation differs from calibrated preparation')
+                raise ValueError('Raw S implementation differs from the fixed preparation')
             manifest=None
     if manifest:
         datasets_rows=datasets(manifest)
@@ -309,25 +305,23 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
             d,db=structure_d(root,payload,mid,rid,sequences[mid],reference,standard)
         else:
             saved, _ = imported[mid]
-            (b, bb), (a, ab), (d, db) = (saved[axis] for axis in ('B', 'A', 'D'))
+            (b, bb), (d, db) = saved['B'], saved['D']
+            (a, ab) = saved.get('A', aa.get(mid, (None, dict(reason='reviewed_alignment_unavailable'))))
         s=prepared_s(model,context,frame,prep) if synteny_enabled else None
         if s is None and rawprep is not None:s,_=rawprep.score(model)
         if s is None:
             p=frame.to_dict();s=frame.score(model['genome_id'],[],target_species=model['species'],group=group,
                 frame_fingerprint=p['fingerprint'],component_contract=p['component_contract'],preparation_fingerprint=prep)
-            if s['S'] is not None:
-                s['reason'] = 'local_synteny_measurements_unavailable' if synteny_enabled else 'synteny_disabled'
-        measurements=dict(B=b,A=a,S=s['S'],D=d)
-        if s['S'] is None:
-            transformed=cal.transform(dict(B=b,A=a,S=None,D=d))
-            score=dict(status='not_applicable',index_100=None,
-                contributions_25={axis:([25*transformed[axis].lower,25*transformed[axis].upper] if axis!='S' else None) for axis in 'BASD'},reason=s['reason'])
-        else:score=cal.score_with_synteny(dict(B=b,A=a,D=d),s,feature_contract=contract)
+            if not synteny_enabled:
+                s['reason'] = 'synteny_disabled'
+        s = scalar_s(s)
+        measurements = dict(B=b, A=a, S=s['S'], D=d)
+        score = direct_score(measurements)
+        score['synteny_reference'] = {k: s[k] for k in (
+            'reference_mode', 'reference_name', 'reference_version', 'reference_frame_fingerprint')}
         result=dict(model_id=mid,protein_sha256=model['protein_sha256'],standard_name=standard['name'],
             standard_version=standard['version'],standard_fingerprint=standard['fingerprint'],
             measurements=measurements,evidence=dict(B=bb,A=ab,S=s,D=db),**score)
-        result['incomplete_axes']=[axis for axis,value in measurements.items()
-            if value is None or interval(value).upper-interval(value).lower>1e-10]
         model['conservation']=result;results.append(result)
     folder=root/'conservation';folder.mkdir(exist_ok=True)
     (folder/'scores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
@@ -337,17 +331,21 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
     (folder/'standard.json').write_text(json.dumps(standard,ensure_ascii=False,indent=2)+'\n')
     flat=[]
     for r in results:
-        raw=r.get('index_100');item=dict(model_id=r['model_id'],BGCV_lower=raw[0] if raw else '',BGCV_upper=raw[1] if raw else '',BGCV_status=r['status'])
+        item = dict(model_id=r['model_id'], BGCV_score=r['index_100'], BGCV_assessable_max=r['assessed_max'],
+                    BGCV_status=r['status'])
         for axis in 'BASD':
-            v=(r.get('contributions_25') or {}).get(axis);item[axis+'_lower']=v[0] if v else '';item[axis+'_upper']=v[1] if v else ''
+            item[axis + '_points'] = r['contributions_25'][axis]
         item.update(BGCV_standard=standard['name'],BGCV_version=standard['version'],BGCV_reference_frame=frame.to_dict()['fingerprint']);flat.append(item)
-    write_tsv(folder/'scores.tsv',flat,list(flat[0]) if flat else ['model_id','BGCV_lower','BGCV_upper','BGCV_status'])
+    write_tsv(folder/'scores.tsv',flat,list(flat[0]) if flat else ['model_id','BGCV_score','BGCV_assessable_max','BGCV_status'])
     index={r['model_id']:r for r in flat}
     for name in ('final_table.tsv','special_cases.tsv'):
         path=root/name
         if not path.exists():continue
         with path.open() as handle:
-            reader=csv.DictReader(handle,delimiter='\t');columns=list(reader.fieldnames or []);table=list(reader)
+            reader = csv.DictReader(handle, delimiter='\t')
+            deprecated = {'BGCV_lower', 'BGCV_upper', *(a + suffix for a in 'BASD' for suffix in ('_lower', '_upper'))}
+            columns = [k for k in (reader.fieldnames or []) if k not in deprecated]
+            table = [{k: r[k] for k in columns} for r in reader]
         added=[k for k in (list(flat[0]) if flat else []) if k!='model_id']
         for row in table:row.update({k:v for k,v in index.get(row['model_id'],{}).items() if k!='model_id'})
         write_tsv(path,table,columns+[k for k in added if k not in columns])
@@ -359,49 +357,43 @@ def attach(root,payload,*,sequences,alignments,reference_species=None,context,ar
             ensure_ascii=False,indent=2)+'\n')
     payload['conservation']=dict(status='computed',standard_name=standard['name'],standard_version=standard['version'],
         standard_fingerprint=standard['fingerprint'],models=len(results),scores='conservation/scores.json',table='conservation/scores.tsv',
-        calibration_fingerprint=standard['calibration']['fingerprint'],reference_frame=frame.to_dict()['fingerprint'],
+        method=METHOD, reference_frame=frame.to_dict()['fingerprint'],
         evidence_fingerprint=fingerprint(context['measurements']) if imported is not None else None)
 
 
 def attach_report(root, rows, alignments, sequences, structures, comparisons, context, args, runner, *, preview=False):
-    """Publish the calibrated result through the report's shared export contract."""
-    from .conservation_score import METHOD
-
+    """Publish the direct score through the report's shared export contract."""
     payload = dict(rows=rows, structures=structures, structure_comparisons=comparisons, preview=preview)
     attach(root, payload, sequences=sequences, alignments=alignments, context=context, args=args, runner=runner)
     standard = context['standard']
     profiles = {}
     for row in rows:
         result = row.get('conservation', {})
-        bounds = result.get('index_100')
+        earned = result.get('index_100')
+        assessed = result.get('assessed_max', 0)
         axes = result.get('contributions_25') or {}
         status = result.get('status', payload['conservation']['status'])
-        incomplete = bool(result.get('incomplete_axes'))
-        lower, upper = bounds or (None, None)
-        label = 'NA' if lower is None else f'{lower:.2f}' + ('*' if incomplete else '')
+        label = 'NA' if earned is None else f'{earned:.2f}' + ('*' if assessed < 100 else '')
         names = dict(zip('BASD', ('blast', 'alignment', 'synteny', 'structure'), strict=True))
-        components = {}
-        for axis, name in names.items():
-            interval_values = axes.get(axis)
-            lo, hi = interval_values or (None, None)
-            components[name] = dict(points=lo if lo == hi else None, lower=lo, upper=hi,
-                                    reason=result.get('evidence', {}).get(axis, {}).get('reason', ''))
-        profile = dict(method=METHOD, label=label, lower=lower, upper=upper, earned=lower, status=status,
-                       components=components,
-                       standard=standard['name'], version=standard['version'], reason=result.get('reason', ''),
-                       tree_included=False)
-        row.update(score_profile=profile, score_lower_100=lower, score_upper_100=upper, score_status=status,
-                   score_earned_100=lower, score_label=label, scoring_method=METHOD,
+        components = {
+            name: dict(points=axes.get(axis),
+                       reason=result.get('evidence', {}).get(axis, {}).get('reason', ''))
+            for axis, name in names.items()
+        }
+        profile = dict(method=METHOD, label=label, earned=earned, assessed_max=assessed, status=status,
+                       components=components, standard=standard['name'], version=standard['version'],
+                       reason=result.get('reason', ''), tree_included=False)
+        row.update(score_profile=profile, score_status=status, score_earned_100=earned,
+                   score_assessed_max=assessed, score_label=label, scoring_method=METHOD,
                    score_standard_fingerprint=standard['fingerprint'], tree_score=None, tree_score_included=False,
-                   BGCV_lower=lower, BGCV_upper=upper, BGCV_status=status, BGCV_standard=standard['name'],
-                   BGCV_version=standard['version'], BGCV_reference_frame=standard['frame']['fingerprint'])
+                   BGCV_score=earned, BGCV_assessable_max=assessed, BGCV_status=status,
+                   BGCV_standard=standard['name'], BGCV_version=standard['version'],
+                   BGCV_reference_frame=standard['frame']['fingerprint'])
         for name, contribution in components.items():
             row[f'score_{name}_25'] = contribution['points']
-            row[f'score_{name}_lower_25'] = contribution['lower']
-            row[f'score_{name}_upper_25'] = contribution['upper']
         profiles[row['model_id']] = profile
     source_code = {name: sha256(Path(__file__).with_name(name)) for name in (
-        'manual_conservation.py', 'conservation_score.py', 'synteny_frame.py', 'synteny_prepare.py',
+        'manual_conservation.py', 'conservation_score.py', 'point_scoring.py', 'synteny_frame.py', 'synteny_prepare.py',
         'synteny_inputs.py', 'experimental_synteny_soft.py', 'early_synteny.py', 'protein_loci.py')}
     data = dict(payload['conservation'], method=METHOD, source_code_sha256=source_code,
                 reference_file_sha256=None, standard_fingerprint=standard['fingerprint'])
