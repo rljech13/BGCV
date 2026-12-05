@@ -27,8 +27,8 @@ The first review stop is **stage 1**: search all supplied genomes, assemble loca
 ## Install
 
 ```bash
-git clone https://github.com/rljech13/gene-context-finder.git
-cd gene-context-finder
+git clone https://github.com/rljech13/BGCV.git
+cd BGCV
 conda env create -f environment.yml
 conda activate bgcv
 ```

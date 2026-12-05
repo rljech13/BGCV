@@ -17,8 +17,8 @@ structures = ["gemmi>=0.7.3,<0.8"]
 synteny = ["scipy>=1.11,<2"]
 
 [project.urls]
-Repository = "https://github.com/rljech13/gene-context-finder"
-Issues = "https://github.com/rljech13/gene-context-finder/issues"
+Repository = "https://github.com/rljech13/BGCV"
+Issues = "https://github.com/rljech13/BGCV/issues"
 
 [project.scripts]
 bgcv = "genecontext.cli:main"

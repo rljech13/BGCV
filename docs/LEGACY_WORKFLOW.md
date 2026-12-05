@@ -32,8 +32,8 @@ Use already downloaded files directly, with their original filenames.
 ## Install once
 
 ```bash
-git clone https://github.com/rljech13/gene-context-finder.git
-cd gene-context-finder
+git clone https://github.com/rljech13/BGCV.git
+cd BGCV
 conda env create -f environment.yml
 conda activate gene-context
 bgcv setup-predictor --with-reference

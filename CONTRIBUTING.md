@@ -11,8 +11,8 @@ request for changes so that another contributor can review them.
 ## Start from a clean clone
 
 ```sh
-git clone https://github.com/rljech13/gene-context-finder.git
-cd gene-context-finder
+git clone https://github.com/rljech13/BGCV.git
+cd BGCV
 python3 -m venv .venv
 ```
 

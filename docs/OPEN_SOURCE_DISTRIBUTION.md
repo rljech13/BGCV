@@ -10,7 +10,7 @@ as source. Retain source-based installation alongside optional release binaries.
 
 ## Initial audit on 2026-12-01 (before release preparation)
 
-- Repository: <https://github.com/rljech13/gene-context-finder>, already public.
+- Repository: <https://github.com/rljech13/BGCV>, already public.
 - Remote `main`: `e59bcb69bb43ba4d1b3f5c49845f9eb371844a95`, version `0.10.2`.
 - Local checkout: `a1378eddd856544646d57176ffd207069755c886`, with substantial
   uncommitted work and package version `0.13.2.dev4` at inspection time.

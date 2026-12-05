@@ -7,8 +7,8 @@ The [README](../README.md) shows the usual search workflow. Start with files you
 Run from a terminal on the machine where you want the analysis to run:
 
 ```bash
-git clone https://github.com/rljech13/gene-context-finder.git
-cd gene-context-finder
+git clone https://github.com/rljech13/BGCV.git
+cd BGCV
 conda env create -f environment.yml
 conda activate bgcv
 bgcv setup-predictor --models mammalia --with-reference

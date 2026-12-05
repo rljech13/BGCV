@@ -2,7 +2,7 @@
 
 Product: **BGCV**. Python distribution:
 `batch-gene-conservation-visualizer`. Launch with `bgcv` or `python -m bgcv`.
-The GitHub URL is retained so existing source links continue to work.
+[Source and issues on GitHub](https://github.com/rljech13/BGCV).
 
 ## One workflow, three stages
 

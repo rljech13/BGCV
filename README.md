@@ -31,7 +31,7 @@ Python, BLAST, Tiberius and the other analysis tools.
 Clone the project:
 
 ```sh
-git clone https://github.com/rljech13/gene-context-finder.git BGCV
+git clone https://github.com/rljech13/BGCV.git BGCV
 cd BGCV
 ```
 
