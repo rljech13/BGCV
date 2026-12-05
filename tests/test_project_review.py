@@ -84,6 +84,8 @@ class SequentialStudy(unittest.TestCase):
                     self.assertEqual(main(['project', 'review', '--project', str(project), '--target', 'custom',
                                            '--app-out', str(output)]), 0)
                 self.assertIn('gcf-separate-synteny-stop-v2', (output/'report.html').read_text())
+                from genecontext.synteny_auto import runtime_options
+                self.assertEqual(runtime_options(output)['genomes'], str(Project(project).genomes))
                 with ZipFile(output/'review_app.zip') as archive:
                     self.assertIsNone(archive.testzip())
                 self.assertEqual(len(Project(project).load()['reviews']), 1)

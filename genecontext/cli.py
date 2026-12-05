@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -84,7 +85,8 @@ def predictor_options(command):
                          help="vertebrates, mammalia, or an unmasked local model directory; TSV tiberius_model overrides this")
     command.add_argument("--prediction-models", help="Optional TSV: genome_id, model; overrides models for new or saved searches")
     command.add_argument("--predictor-cache", default=DEFAULT_PREDICTOR_CACHE)
-    command.add_argument("--tiberius-python", help="Optional Python executable of an existing Tiberius 2.0.9 CPU environment")
+    command.add_argument("--tiberius-python", default=os.environ.get("BGCV_TIBERIUS_PYTHON"),
+                         help="Optional Python executable of an existing Tiberius 2.0.9 CPU environment")
     command.add_argument("--tiberius-worker-mode", choices=["isolated", "reuse"], default="isolated",
                          help="Reuse neural weights across independent windows, or start one process per window")
     command.add_argument("--tiberius-batch-size", type=positive, default=1,
@@ -249,6 +251,8 @@ def parser():
     workflow.add_argument('--app', required=True, help='Folder containing the portable review app and its saved state')
     workflow.add_argument('--structures', help='Optional saved exact structure catalogue for Stage 3')
     workflow.add_argument('--no-browser', action='store_true')
+    workflow.add_argument('--container-port', type=positive,
+                          help='Bind inside Docker; publish the same port on host loopback only')
     placement = add_command('tree-assess', help='Automatically assess every model on a gene tree against one independent species scaffold; no leaf/branch choice')
     placement.add_argument('--tree', dest='tree_file', required=True, help='Gene-tree Newick')
     placement.add_argument('--models', required=True, help='JSON list: model_id, tree_id, taxon; optional primary and protein_sha256')
@@ -277,7 +281,10 @@ def parser():
     setup.add_argument("--predictor-cache", default=DEFAULT_PREDICTOR_CACHE)
     setup.add_argument("--python", help="Python 3.12/3.13 used to create the isolated runtime")
     setup.add_argument("--models", nargs="+", choices=sorted(MODELS), default=["vertebrates", "mammalia"])
-    setup.add_argument("--models-only", action="store_true", help="Prepare weights without installing Python packages")
+    setup_mode = setup.add_mutually_exclusive_group()
+    setup_mode.add_argument("--models-only", action="store_true", help="Prepare weights without installing Python packages")
+    setup_mode.add_argument("--runtime-only", action="store_true", help="Install CPU packages without fetching model weights")
+    setup.add_argument("--model-archives", help="Directory with pinned vertebrates.tar.gz and/or mammalia.tar.gz files")
     setup.add_argument("--with-reference", action="store_true", help="Also prepare Swiss-Prot for subsequent offline identification")
     setup.add_argument("--reference-cache", default=DEFAULT_CACHE)
     reference = add_command("prepare-context", help="Download and checksum-pin Swiss-Prot for offline context annotation")
@@ -427,7 +434,7 @@ def parser():
     s2.add_argument("--identification-evalue", type=float, default=1e-5)
     s2.add_argument("--competing-ratio", type=fraction, default=.95)
     predictor_options(s2)
-    s2.set_defaults(predictor_cache=None)
+    s2.set_defaults(predictor_cache=os.environ.get("BGCV_PREDICTOR_CACHE"))
     next(a for a in s2._actions if a.dest=="predictor").choices=["tiberius"]
     compact = add_command("compact-report", help="Create a smaller standalone HTML beside an existing report; retain the original")
     compact.add_argument("--report", required=True, help="Existing report.html")

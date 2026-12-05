@@ -154,11 +154,11 @@ jobs:
           echo "$RUNNER_TEMP/miniprot-0.18" >> "$GITHUB_PATH"
       - run: python -m pip install '.[structures]'
       - name: Prepare the pinned CPU predictor and verified weights
-        run: bgcv setup-predictor
+        run: bgcv setup-predictor --models mammalia
       - name: Run installed Stage 1 to Stage 4 software control
         run: |
           cd "$RUNNER_TEMP"
-          python "$GITHUB_WORKSPACE/tests/release_workflow_smoke.py" --out "$RUNNER_TEMP/gcf-workflow" --predictor-cache "$HOME/.cache/gene-context/tiberius"
+          python "$GITHUB_WORKSPACE/tests/release_workflow_smoke.py" --out "$RUNNER_TEMP/gcf-workflow" --predictor-cache "$HOME/.cache/gene-context/tiberius" --model mammalia
       - uses: actions/upload-artifact@v4
         if: always()
         with:

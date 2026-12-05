@@ -849,10 +849,15 @@ func (a *App) handle(w http.ResponseWriter, r *http.Request) {
 func main() {
 	root := flag.String("root", "", "Report folder")
 	noBrowser := flag.Bool("no-browser", false, "Do not open a browser")
+	containerPort := flag.Int("container-port", 0, "Container port published to the same port on host loopback")
 	editorPage := flag.String("editor-page", "", "Generated view of the saved review app")
 	stage4Python := flag.String("report-python", "", "Installed Python for in-session Stage 3 reports")
 	stage4Structures := flag.String("report-structures", "", "Optional local exact structure catalogue")
 	flag.Parse()
+	if *containerPort < 0 || *containerPort > 65535 {
+		fmt.Fprintln(os.Stderr, "Container port must be between 1 and 65535")
+		os.Exit(2)
+	}
 	if *root == "" {
 		exe, _ := os.Executable()
 		*root = filepath.Dir(exe)
@@ -881,17 +886,24 @@ func main() {
 	token := make([]byte, 24)
 	rand.Read(token)
 	a.token = hex.EncodeToString(token)
-	ln, e := net.Listen("tcp", "127.0.0.1:0")
+	listen := "127.0.0.1:0"
+	if *containerPort != 0 {
+		listen = net.JoinHostPort("0.0.0.0", strconv.Itoa(*containerPort))
+	}
+	ln, e := net.Listen("tcp", listen)
 	if e != nil {
 		panic(e)
 	}
 	a.origin = "http://" + ln.Addr().String()
+	if *containerPort != 0 {
+		a.origin = "http://" + net.JoinHostPort("127.0.0.1", strconv.Itoa(*containerPort))
+	}
 	address := a.origin + "/?review_token=" + url.QueryEscape(a.token)
 	fmt.Println("Open:", address)
 	fmt.Println("MAFFT is downloaded only after Recalculate. Use Finish and clean up in the report.")
 	server := &http.Server{Handler: http.HandlerFunc(a.handle), ReadHeaderTimeout: 10 * time.Second}
 	go server.Serve(ln)
-	if !*noBrowser {
+	if !*noBrowser && *containerPort == 0 {
 		var c *exec.Cmd
 		switch runtime.GOOS {
 		case "darwin":

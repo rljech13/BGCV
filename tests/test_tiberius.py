@@ -83,6 +83,22 @@ class TiberiusCacheTests(unittest.TestCase):
                 ensure_model('fixture', self.root/'cache')
         self.assertFalse((self.root/'cache/models/fixture/model').exists())
 
+    def test_local_archive_import_keeps_the_same_pins_and_rejects_drift(self):
+        local = self.root/'fixture.tar.gz'
+        local.write_bytes(self.payload + b'stranger')
+        cache = self.root/'cache'
+        with patch.dict(MODELS, fixture=self.spec), patch('genecontext.tiberius_backend.transfer') as download:
+            with self.assertRaisesRegex(ValueError, 'pinned SHA-256'):
+                ensure_model('fixture', cache, offline=True, source_archives=self.root)
+            self.assertFalse((cache/'models/fixture/model').exists())
+            self.assertEqual(local.read_bytes(), self.payload + b'stranger')
+            local.write_bytes(self.payload)
+            info = ensure_model('fixture', cache, offline=True, source_archives=self.root)
+            self.assertEqual(info['archive_sha256'], self.spec['sha256'])
+            self.assertEqual(ensure_model('fixture', cache, offline=True)['files_sha256'], self.spec['files'])
+            self.assertEqual(local.read_bytes(), self.payload)
+            download.assert_not_called()
+
     def test_model_map_and_venv_executable_are_preserved(self):
         model_dir = self.root/'local_model'; model_dir.mkdir()
         mapping = self.root/'models.tsv'; mapping.write_text('genome_id\tmodel\nfirst\tmammalia\nsecond\tlocal_model\n')

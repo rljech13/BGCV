@@ -69,6 +69,12 @@ def serve(args):
             command.extend(["-report-structures", str(Path(args.structures).resolve(strict=True))])
         if args.no_browser:
             command.append("-no-browser")
+        if port := getattr(args, "container_port", None):
+            if not 1 <= port <= 65535:
+                raise ValueError("Container port must be between 1 and 65535")
+            if "-container-port" not in capabilities.stderr + capabilities.stdout:
+                raise ValueError("Update the review launcher to enable container port mapping")
+            command.extend(["-container-port", str(port)])
         return subprocess.call(command)
 
 

@@ -60,7 +60,8 @@ def conservation_matrix(project, statuses, state):
             if not p or p['earned'] is None:
                 cells.append('<td title="'+escape(reason if not p else p.get('reason') or 'No measured conservation components',quote=True)+'">NA</td>');continue
             t=p['earned']/100;rgb=[round(a+(b-a)*t)for a,b in zip([250,246,250],[89,31,79])]
-            color='white'if p['earned']>60 else '#3d2038';url=report.as_uri()+'#model_'+quote(r['model_id'])
+            color='white'if p['earned']>60 else '#3d2038'
+            url=report_url(project, report)+'#model_'+quote(r['model_id'])
             title=f"{r['original_model']}. BGCV {p['earned']:.2f} / 100. Assessed maximum {p.get('assessed_max', 100)}"
             if p.get('standard'):
                 title += f". Standard {p['standard']} {p['version']}"
@@ -160,6 +161,11 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     return dict(report=str(path), exports=exports, calculations_started=False)
 
 
+def report_url(project, path):
+    path = path.resolve()
+    return quote(path.relative_to(project.root).as_posix()) if path.is_relative_to(project.root) else path.as_uri()
+
+
 def report_link(project, value, label):
     if not value:
         return ''
@@ -167,8 +173,7 @@ def report_link(project, value, label):
     path = Path(filename)
     if not path.is_file():
         return ''
-    path = path.resolve()
-    url = quote(path.relative_to(project.root).as_posix()) if path.is_relative_to(project.root) else path.as_uri()
+    url = report_url(project, path)
     return '<p><a href="'+escape(url+separator+query, quote=True)+'">'+escape(label)+'</a></p>'
 
 

@@ -6,7 +6,9 @@ import time
 
 class WorkerSession:
     def __init__(self, python, worker, args, root, runner):
-        self.argv = [str(python), str(worker), '--serve', '--threads', str(args.threads),
+        # A project may put its own site-packages on PYTHONPATH. Keep the
+        # worker bound to the installed predictor environment in either mode.
+        self.argv = [str(python), '-I', str(worker), '--serve', '--threads', str(args.threads),
                      '--batch-size', str(args.tiberius_batch_size)]
         self.root = root; self.runner = runner; self.process = None; self.log = None
 

@@ -34,6 +34,11 @@ python -m bgcv setup-predictor \
   --models vertebrates mammalia
 ```
 
+The upstream vertebrate URL now serves a new model release. For the BGCV
+release used in existing projects, supply the pinned archives using
+`setup-predictor --model-archives DIRECTORY`. See [the archive checksums and
+Docker setup](DOCKER.md#prepare-the-models-once).
+
 ## Start from saved selections
 
 ```bash

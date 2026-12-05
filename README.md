@@ -34,6 +34,9 @@ research data remain readable without renaming them.
 
 ## Install
 
+Use [Docker](docs/DOCKER.md) to run discovery, Tiberius model preparation,
+browser review and final scoring with no Python installation on the host.
+
 Python 3.10+; installation includes SciPy for automatic synteny optimization:
 
 ```sh

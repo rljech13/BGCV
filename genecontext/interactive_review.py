@@ -156,6 +156,8 @@ exec ".review/bin/review-$os-$arch" --root "$PWD"
         files[name]=raw
     if 'manifest.json' in files:
         names=['manifest.json','review_data.json','report.html']
+        if 'synteny.runtime.json' in files:
+            names.append('synteny.runtime.json')
         files['seal.json']=(json.dumps({name:hashlib.sha256(files[name]).hexdigest() for name in names},indent=2)+'\n').encode()
     (root/'LICENSE-Go.txt').write_bytes(files['LICENSE-Go.txt'])
     (root/'REVIEW_RUNTIME.txt').write_bytes(files['README.txt']+b'\n'+files['THIRD_PARTY.txt'])
@@ -223,6 +225,13 @@ def saved_review_files(source, data):
             sealed(folder/'dossier','seal.json')
     if data.get('workflow')=='gcf_alignment_first_v1':
         files['manifest.json']=read(source/'manifest.json')
+        runtime = source/'synteny.runtime.json'
+        if runtime.exists():
+            config = read(runtime)
+            seal = json.loads(read(source/'seal.json'))
+            if hashlib.sha256(config).hexdigest() != seal.get(runtime.name):
+                raise ValueError('Review presentation seal differs: '+runtime.name)
+            files[runtime.name] = config
     return files
 
 

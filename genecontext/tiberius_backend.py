@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 import json
 import hashlib
+import os
 import time
 from pathlib import Path, PurePosixPath
 import shutil
@@ -14,7 +15,7 @@ from .download import transfer
 from .sequence import read_fasta, read_gff, reverse_complement, sha256, translate, write_fasta
 
 
-DEFAULT_PREDICTOR_CACHE = str(Path.home() / ".cache" / "gene-context" / "tiberius")
+DEFAULT_PREDICTOR_CACHE = os.environ.get("BGCV_PREDICTOR_CACHE", str(Path.home() / ".cache" / "gene-context" / "tiberius"))
 TIBERIUS_COMMIT = "b3ea48f263a075260dbf1e91a412e82ccdc96d3c"
 WORKER = Path(__file__).with_name("tiberius_worker.py")
 MODELS = {
@@ -60,7 +61,7 @@ def validate_model(path, expected=None):
     return dict(path=str(path), files_sha256=files, files_fingerprint=snapshots)
 
 
-def ensure_model(name, cache, offline=False):
+def ensure_model(name, cache, offline=False, source_archives=None):
     name = model_name(name)
     if name not in MODELS:
         return dict(name="custom", **validate_model(name))
@@ -69,7 +70,8 @@ def ensure_model(name, cache, offline=False):
     model = root / "model"
     if model.exists():
         return dict(name=name, url=spec["url"], archive_sha256=spec["sha256"], **validate_model(model, spec["files"]))
-    if offline:
+    source = Path(source_archives) / f"{name}.tar.gz" if source_archives is not None else None
+    if offline and source is None:
         raise ValueError(f"Tiberius model {name} is not cached. Run bgcv setup-predictor first, or provide a local model directory.")
     root.mkdir(parents=True, exist_ok=True)
     lock = root / "prepare.lock"
@@ -79,13 +81,23 @@ def ensure_model(name, cache, offline=False):
     except FileExistsError as error:
         raise RuntimeError(f"Tiberius model preparation is already running: {lock}") from error
     try:
-        archive = root / "archive.tar.gz"
-        print(f"[predictor] Preparing shared {name} model: {spec['url']}", file=sys.stderr, flush=True)
-        transfer(spec["url"], archive, spec["md5"])
-        if sha256(archive) != spec["sha256"]:
-            raise ValueError(f"Tiberius archive differs from the pinned SHA-256: {archive}")
         with tempfile.TemporaryDirectory(prefix="extract-", dir=root) as temporary:
-            staging = Path(temporary) / "model"; staging.mkdir()
+            workspace = Path(temporary)
+            archive = root / "archive.tar.gz"
+            if source is None:
+                print(f"[predictor] Preparing shared {name} model: {spec['url']}", file=sys.stderr, flush=True)
+                try:
+                    transfer(spec["url"], archive, spec["md5"])
+                except ValueError as error:
+                    raise ValueError(f"{error} If the upstream archive changed, use --model-archives with the pinned release.") from error
+            else:
+                if not source.is_file():
+                    raise ValueError(f"Missing pinned {name} archive: {source}")
+                archive = workspace / "archive.tar.gz"
+                shutil.copyfile(source, archive)
+            if sha256(archive) != spec["sha256"]:
+                raise ValueError(f"Tiberius archive differs from the pinned SHA-256: {source or archive}")
+            staging = workspace / "model"; staging.mkdir()
             seen = set()
             with tarfile.open(archive, "r:gz") as packed:
                 for member in packed:
@@ -120,7 +132,7 @@ def runtime_python(args):
 
 def runtime_info(python):
     try:
-        result = subprocess.run([python, str(WORKER), "--probe"], capture_output=True, text=True, timeout=30)
+        result = subprocess.run([python, "-I", str(WORKER), "--probe"], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ValueError("Tiberius CPU runtime is unavailable. Run bgcv setup-predictor, or set --tiberius-python to a prepared Python 3.12 environment.") from error
     if result.returncode:
@@ -170,7 +182,9 @@ def setup_predictor(args):
                 (root / "runtime_receipt.json").write_text(json.dumps(info, indent=2) + "\n")
         finally:
             lock.unlink()
-    models = [ensure_model(name, root) for name in args.models]
+    models = [] if args.runtime_only else [
+        ensure_model(name, root, source_archives=args.model_archives) for name in args.models
+    ]
     receipt = dict(cache=str(root), python=None if args.models_only else python, models=models)
     if args.with_reference:
         from .context_reference import swissprot
@@ -266,7 +280,7 @@ def predict_batches(args, root, rows, windows, runner, errors):
                         if mode == 'reuse':
                             session.predict(info['path'], fasta, output, staging/'stdout.log', staging/'stderr.log')
                         else:
-                            runner.run([python, WORKER, '--threads', args.threads, '--batch-size', args.tiberius_batch_size,
+                            runner.run([python, '-I', WORKER, '--threads', args.threads, '--batch-size', args.tiberius_batch_size,
                                         '--model', info['path'], '--fasta', fasta, '--out', output],
                                        staging/'stdout.log', staging/'stderr.log')
                         validate_prediction(staging, own)
