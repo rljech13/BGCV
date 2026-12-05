@@ -92,7 +92,7 @@ To revise one model from its dossier, open the original editable app with
 `bgcv review-workflow --app APP`. The dossier links to the exact model
 and stage. The linked app saves new dossiers beside its checkpoints. To also
 update the study ledger, export the new `Stage4-input.json` and register it with
-`project handoff`. See [the portable review guide](REPORT_PORTABILITY.md#move-from-a-stage-4-model-back-to-the-editor).
+`project handoff`. See [the portable review guide](REPORT_PORTABILITY.md#move-from-a-stage-3-model-back-to-the-editor).
 
 Configurations without `workflow` retain [legacy behavior](PROJECTS_LEGACY.md).
 Create a new sequential study and attach their existing preparation checkpoints

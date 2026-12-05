@@ -4,9 +4,9 @@ The generic package generates the same current presentation for arbitrary
 gene/family labels. The pluripotency deployment is an application, not a
 required server or input catalogue.
 
-The review order is model choice, saved protein/CDS alignment, tree and outgroup,
-confirmation, then Stage 2 synteny and final outcomes. Stage 3 is a distinct step
-on the same page. Existing `?view=synteny` links open its section. Full model
+In Stage 2, choose models, review the protein/CDS alignment and tree, inspect
+synteny, and confirm the final models. Existing `?view=synteny` links open the
+synteny section. Stage 3 builds the evidence report from the final export. Full model
 accessions and stable short identifiers are shown consistently in the model
 list, alignment, outgroup controls and final dossier. Exon/splice marks use the
 provided native CDS coordinates; protein-only references remain unmarked.
@@ -25,10 +25,13 @@ an HTML file or launching the viewer.
 | New genome search and model preparation | Python package plus the external scientific tools and suitable predictor models described in the setup guide |
 
 Build a launcher with `python scripts/build_review.py --out RUNTIME`. Set
-`GCF_REVIEW_BIN_DIR` to that directory and run `bgcv review-package`
-on a saved model-review workspace. The default packages the current platform;
+`GCF_REVIEW_BIN_DIR` to that directory. For a project, run
+`bgcv project review --project STUDY --target ID --app-out DIR`. For a
+standalone workspace, run `bgcv review-package --results REVIEW --out DIR`.
+Both package the current platform by default. For a portable bundle covering
+multiple platforms,
 build with `--platform all` and package with `--platform all` to include the
-six configured OS/CPU launchers. Move the entire extracted folder, not only
+six configured OS/CPU launchers using `bgcv review-package`. Move the entire extracted folder, not only
 its HTML. On a different OS/CPU, include that destination's launcher.
 
 Exporting an existing session preserves the exact dataset bytes, saved choices,

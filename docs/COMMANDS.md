@@ -14,6 +14,9 @@ The GitHub URL is retained so existing source links continue to work.
 
 `bgcv project report --project STUDY` refreshes the study overview; `bgcv report`
 builds one final evidence report. Opening either page starts no scientific job.
+For a stopped local preparation with a saved checkpoint, add `--resume` to
+`bgcv project run --project STUDY --target ID --stage prepare-models`. Add
+`--app-out DIR` to `bgcv project review` to package the interactive review.
 
 Project configuration uses those same step names:
 
@@ -77,11 +80,12 @@ preservation prevents a naming update from invalidating or losing research data.
 Earlier distribution metadata used `gene-context-finder`; the current
 distribution has the BGCV name, with only the `bgcv` command entry point.
 
-For calibrated scoring, use `bgcv report --scoring-standard standard.json`.
+For direct scoring against fixed project references, use
+`bgcv report --scoring-standard standard.json`.
 Add `--scoring-evidence measurements.json` to reuse measurements from a finished
 manual review. `score-reference-frame`, `score-synteny` and `score-standard`
 freeze the reference frame, aggregate directed synteny measurements and build
-the calibration standard. [Scoring and input formats](CONSERVATION_SCORE.md).
+the scoring standard. [Scoring and input formats](CONSERVATION_SCORE.md).
 
 Scientific helper names such as `synteny-auto`, `tree-review`, `structure-fetch`
 and `af3-import` are unchanged. `bgcv --help` and `bgcv COMMAND --help` describe

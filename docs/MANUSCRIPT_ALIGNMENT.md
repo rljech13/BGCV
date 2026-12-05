@@ -1,8 +1,9 @@
 # Manuscript and code contract
 
 Source: working Google Doc `16FeRTJHZsTovQ1qh6Xo5IEt0JLy9xogXa-Y4wJtsLLQ`,
-read on 2026-12-01. This document records the implementation contract, not an
-instruction to execute editorial notes or a replacement for scientific review.
+read on 2026-12-01. The table records the implementation contract for that
+manuscript draft. For the scoring rules in the current tool, see
+[BGCV conservation scoring](CONSERVATION_SCORE.md).
 
 | Current manuscript | Implementation |
 | --- | --- |

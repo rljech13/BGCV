@@ -3,14 +3,14 @@
 Run `bgcv report` for Stage 3. The saved Stage 2 model/context export feeds
 this report. Older checkpoint schema keys and filenames are retained as data;
 old command spellings are removed. See [COMMANDS.md](COMMANDS.md).
-The current B/A/S/D formula, fixed references, bounds and exports are documented
+The current B/A/S/D formulas, fixed references and assessed maximum are documented
 in [CONSERVATION_SCORE.md](CONSERVATION_SCORE.md). Trees add no conservation points.
 
 
 `bgcv report` reads the exact reviewed Stage 2 handoff and reuses its saved alignment,
 tree and synteny. The primary-model table, individual cards and separate-cases
 table show the selected models, their evidence and score components. A linked
-review session lets you [reopen the saved analysis for a particular model](REPORT_PORTABILITY.md#move-from-a-stage-4-model-back-to-the-editor).
+review session lets you [reopen the saved analysis for a particular model](REPORT_PORTABILITY.md#move-from-a-stage-3-model-back-to-the-editor).
 
 ```sh
 bgcv report --handoff Stage4-input.json --out "Stage 3"
@@ -310,13 +310,13 @@ Stage 3 computes S automatically from the matching original dataset manifest:
 bgcv report --handoff Stage4-input.json --genomes genomes.tsv --out Stage4
 ```
 
-Projects pass `--genomes` and a shared cache themselves. Both Stage 3 input routes
-use the same preparer: physical neighbors, full-proteome reciprocal searches,
-unmasked self calibration, independent species frame and bounded joint score.
-There is no manual assembly of scoring JSON. OpenTree/TimeTree relationships are
-cached for the whole dataset; an optional independent dated species tree can be
-supplied with `--synteny-species-tree`. Unknown data give explicit ranges or NA.
-The report and TSV retain S, bounds and reasons; sources and scores enter the
-checkpoint seal. Existing accepted models, alignments and gene trees are kept.
-See [the complete S specification](SYNTENY_SCORE.md#automatic-stage-4-integration)
-for reference selection, formats, cache behavior and diagnostic outputs.
+Projects pass `--genomes` and a shared cache themselves. With a fixed scoring
+standard, BGCV uses its declared reference loci. Without a standard, it uses
+the independent species frame and the joint-neighbor method. OpenTree/TimeTree
+relationships for that method are cached for the dataset. You can supply a dated
+species tree with `--synteny-species-tree`.
+
+The final score includes S when a measurement is available and records a reason
+when S is unavailable. Diagnostic synteny evidence can retain comparison bounds.
+See [score formulas and fixed references](CONSERVATION_SCORE.md) and
+[automatic synteny](SYNTENY_SCORE.md#automatic-stage-3-integration).

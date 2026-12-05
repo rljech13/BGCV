@@ -250,7 +250,7 @@ def package_review(args):
     elif data.get('stage')==3:
         from .stage4 import checked_source
         _,manifest=checked_source(source);review_id=manifest['source_review_id']
-    else:raise ValueError('Portable review requires Stage 2 or Stage 2')
+    else:raise ValueError('Portable review requires a prepared Stage 2 checkpoint or a saved model review')
     if data['review_id']!=review_id:raise ValueError('Review dataset belongs to another checkpoint')
     chosen=args.platform
     if chosen=='current':

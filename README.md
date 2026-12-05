@@ -82,6 +82,8 @@ bgcv project decisions --project work/my-study --target family_a \
 
 Set up the predictor and build the local protein database once. Replace
 `inputs/proteins.faa` with the versioned naming catalogue for your study.
+If the vertebrate weight download fails checksum verification, see
+[using an existing verified predictor cache](docs/SETUP_AND_DOWNLOAD.md#predictor-and-naming-caches).
 
 ```sh
 bgcv setup-predictor --predictor-cache work/cache/tiberius --models vertebrates

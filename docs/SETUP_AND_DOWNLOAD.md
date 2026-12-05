@@ -47,6 +47,13 @@ The default predictor cache is `~/.cache/gene-context/tiberius`: `runtime/` cont
 
 Python 3.12 or 3.13 and Git are required for setup. If the driver uses another Python, pass `setup-predictor --python /path/to/python3.12`. The main package requires Python >=3.10 and installs SciPy for automatic synteny scoring. The predictor is pinned to upstream commit `b3ea48f263a075260dbf1e91a412e82ccdc96d3c`; its independent dependency lock is shipped with the package. Install a new release in a fresh `--predictor-cache` directory if its runtime requirements change.
 
+**Vertebrate weights download.** On 2026-12-04 the official archive served at
+the pinned URL failed checksum verification in CI. Stage 2 works with the
+existing verified model and runtime. If you already have these, set
+`options.prepare-models.predictor_cache` in `project.json` to that cache
+directory, or pass it to `prepare-models --predictor-cache DIR`. A fresh
+download requires an archive that matches the pinned checksums.
+
 Swiss-Prot is separate, under `~/.cache/gene-context/references/swissprot`. `--with-reference` prepares it once; analysis otherwise prepares it on first use. The verified cached release stays pinned. The pipeline builds naming BLAST databases inside each comparison output, not in your input folders.
 
 For custom locations, use matching flags during setup **and analysis**:
@@ -81,7 +88,10 @@ Use unique genome IDs. Paths are relative to this TSV, or absolute. Empty `gff3`
 
 The search reads this local-path table and does not download genome files. Run on the machine that has these paths: files on a colleague's computer must first be copied there or made accessible. Inputs are read-only; working FASTA and indexes are created under the output directory. Default protein naming uses cached Swiss-Prot, downloaded once if missing. `--offline` prevents downloads; `--context-reference none` uses only local naming inputs while retaining predicted unnamed genes.
 
-The default protein/CDS discovery uses TBLASTn, then annotation-supported CDS extraction or dense local miniprot reconstruction. It builds a nucleotide BLAST database under each search output as well as FASTA indexes; allow extra disk space beyond the genomes. No naming reference or network request is needed for target discovery. `--protein-search miniprot` selects the previous fast mapper for closer comparisons.
+For protein and CDS queries, `bgcv discover` searches usable annotated products
+with BLASTP. Assemblies supplied without annotation are searched with TBLASTn.
+DNA queries use BLASTN. Genomic searches need storage for BLAST databases and
+genome indexes. See [Stage 1 discovery](STAGE1.md) for modes and optional refinement.
 
 ## Prepare the query FASTA
 
