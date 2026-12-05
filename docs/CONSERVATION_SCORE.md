@@ -39,6 +39,19 @@ Each measurement is a fraction between 0 and 1. Multiplying by 25 converts it
 directly to points. The reported sum is independent of the distribution of
 measurements on other models.
 
+### Scoring a verified terminal flank
+
+For a target near a verified telomere, a shorter observed flank can
+contribute against the full reference neighborhood. In the scored frame's
+`component_contract.verified_target_ends`, record the curated verification of
+the gap-free interval between the chromosome end and the locus. Each entry
+specifies `genome_id`, `contig`, `side` (`left` or `right` in native sequence
+coordinates), zero-based half-open `start` and `end`, `gff3_sha256`, and
+`interval_fasta_sha256` of the verified interval FASTA. The assembly report must provide
+the chromosome length. BGCV checks interval coordinates and annotation identity
+and retains the witness in directed scoring evidence. Each short flank needs
+a matching witness. Windows with unresolved annotated neighbors remain incomplete.
+
 ### Run from verified manual review
 
 ```sh

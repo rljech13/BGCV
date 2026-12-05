@@ -149,6 +149,36 @@ def window(genome,model):
     return annotated_neighbor_window(genome,model)
 
 
+def verified_target_window(neighborhood, genome, model, evidence):
+    """Close a short flank only with a pinned, independently verified terminal interval."""
+    if (neighborhood["complete"] or neighborhood.get("unavailable_reason")
+            or neighborhood.get("unresolved_neighbor_genes") or not evidence):
+        return neighborhood
+    contig = model["contig"]
+    length = genome["contig_lengths"].get(contig)
+    short = {int(side) for side, count in neighborhood["counts"].items() if count < 10}
+    needed = {side: "left" if (side == -1) == (model["strand"] == "+") else "right"
+              for side in short}
+    accepted = {}
+    for proof in evidence:
+        side = proof["side"]
+        if side not in needed.values() or (proof["genome_id"], proof["contig"]) != (model["genome_id"], contig):
+            continue
+        if proof["gff3_sha256"] != genome["inputs"].get("gff3"):
+            raise ValueError("Verified terminal interval belongs to a different annotation")
+        start, end = proof["start"], proof["end"]
+        if length is None or not 0 <= start < end <= length:
+            raise ValueError("Verified terminal interval requires matching assembly-report coordinates")
+        if not (start == 0 if side == "left" else end == length):
+            raise ValueError("Verified terminal interval must reach the stated chromosome end")
+        reaches_model = end >= model["start"] if side == "left" else start <= model["end"]
+        if reaches_model:
+            accepted[side] = proof
+    if needed and set(needed.values()) <= accepted.keys():
+        return neighborhood | {"complete": True, "verified_target_ends": [accepted[s] for s in sorted(needed.values())]}
+    return neighborhood
+
+
 class Searches:
     def __init__(self,genomes,cache,runner,threads,blastp,makeblastdb):
         self.genomes=genomes;self.cache=Path(cache);self.runner=runner;self.threads=threads
@@ -237,6 +267,8 @@ def preparation_fingerprint(frame):
 
 
 class LocalSPreparation:
+    verified_target_ends = ()
+
     def __init__(self, frame, rows, cache, runner, threads=2, blastp=None, makeblastdb=None):
         self.frame=frame;self.rows={r['genome_id']:r for r in rows};self.cache=Path(cache)
         self.runner=runner;self.threads=threads;self.genomes={};self.engine=None
@@ -247,6 +279,18 @@ class LocalSPreparation:
             raise ValueError('Raw S currently requires ten neighbors per side without a distance cap')
         if contract.get('scope','conventional_protein20_v1')!='conventional_protein20_v1':
             raise ValueError('Raw S scope differs from the frozen preparation')
+        self.verified_target_ends = contract.get("verified_target_ends", [])
+        if not isinstance(self.verified_target_ends, list):
+            raise ValueError("Verified target ends must be a list")
+        end_keys = set()
+        for proof in self.verified_target_ends:
+            key = proof["genome_id"], proof["contig"], proof["side"]
+            if (key in end_keys or key[2] not in {"left", "right"}
+                    or any(type(proof[k]) is not int for k in ("start", "end"))
+                    or any(not isinstance(proof[k], str) or not re.fullmatch(r"[0-9a-f]{64}", proof[k])
+                           for k in ("gff3_sha256", "interval_fasta_sha256"))):
+                raise ValueError("Invalid or duplicate verified target end")
+            end_keys.add(key)
 
     def genome(self,gid):
         if gid not in self.genomes:
@@ -286,6 +330,7 @@ class LocalSPreparation:
     def directed(self, model, ref):
         rg=ref['genome_id'];tg=model['genome_id'];source=self.checked_reference(ref)
         target=self.genome(tg);rw=window(source,ref);tw=window(target,model)
+        tw=verified_target_window(tw,target,model,self.verified_target_ends)
         row=dict(reference_id=ref['reference_id'],locus_fingerprint=ref['fingerprint'])
         if rw.get('unavailable_reason') or tw.get('unavailable_reason'):
             return dict(row,S=None,reason=rw.get('unavailable_reason') or tw['unavailable_reason'])
@@ -303,6 +348,8 @@ class LocalSPreparation:
         result=directed_context_retention(prepared['lower'],prepared['upper'],prepared['reference_weights'])
         item=dict(row,S=result['S'],reason='' if result['S'][0]==result['S'][1] else 'bounded_target_evidence',
             target_counts=tw['counts'],reference_weights=prepared['reference_weights'],selected_pairs=result)
+        if tw.get("verified_target_ends"):
+            item["verified_target_ends"] = tw["verified_target_ends"]
         self.audit.append(dict(model_id=model['model_id'],**item));return item
 
     def score(self, model):

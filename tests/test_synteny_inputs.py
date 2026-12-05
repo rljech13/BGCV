@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import tempfile
 import unittest
 from genecontext.synteny_inputs import summarize_self_hits,prepare_window,verified_witnesses,self_calibration_command
+from genecontext.synteny_prepare import verified_target_window
 from genecontext.experimental_synteny_soft import local_evidence
 from genecontext.synteny_score import score_packet,file_sha,run_pack,evidence_bounds
 from test_synteny_score import fixture,edge
@@ -23,6 +24,27 @@ def inputs():
 
 
 class InputPreparationTests(unittest.TestCase):
+    def test_short_flank_uses_only_a_verified_end_that_reaches_the_model(self):
+        target = dict(genome_id="target", contig="chr", start=100, end=200, strand="-")
+        genome = dict(contig_lengths={"chr": 500}, inputs={"gff3": "a" * 64})
+        window = dict(complete=False, counts={"-1": 9, "1": 10}, unresolved_neighbor_genes=[])
+        proof = dict(genome_id="target", contig="chr", side="right", start=200, end=500,
+                     gff3_sha256="a" * 64, interval_fasta_sha256="b" * 64)
+        measured = verified_target_window(window, genome, target, [proof])
+        self.assertTrue(measured["complete"])
+        self.assertEqual(measured["verified_target_ends"], [proof])
+        self.assertEqual(measured["counts"], window["counts"])
+        self.assertFalse(verified_target_window(window, genome, target, [proof | {"start": 201}])["complete"])
+        self.assertFalse(verified_target_window(window, genome, target | {"strand": "+"}, [proof])["complete"])
+        self.assertFalse(verified_target_window(window | {"counts": {"-1": 9, "1": 9}},
+                                                genome, target, [proof])["complete"])
+        unresolved = window | {"unresolved_neighbor_genes": ["missing_product"]}
+        self.assertFalse(verified_target_window(unresolved, genome, target, [proof])["complete"])
+        with self.assertRaisesRegex(ValueError, "different annotation"):
+            verified_target_window(window, genome, target, [proof | {"gff3_sha256": "c" * 64}])
+        with self.assertRaisesRegex(ValueError, "stated chromosome end"):
+            verified_target_window(window, genome, target, [proof | {"end": 499}])
+
     def test_self_calibration_is_uniformly_unmasked(self):
         argv=self_calibration_command('blastp','all_neighbors.faa',threads=2)
         self.assertEqual(argv[argv.index('-seg')+1],'no')
