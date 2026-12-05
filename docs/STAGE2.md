@@ -1,6 +1,6 @@
 # Stage 2: prepare coding models (`bgcv prepare-models`)
 
-For a managed study, follow [the project walkthrough](../README.md#2-prepare-and-review-models).
+For a managed study, follow [the project walkthrough](DOCKER.md#2-prepare-and-review-models).
 The project's `project-report.html` provides the preparation status, diagnostics
 and a link to the current review workspace.
 
