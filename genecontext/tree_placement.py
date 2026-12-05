@@ -335,7 +335,7 @@ def attach_stage4(root, trees, rows, args):
 
 
     from .tree_review import write_bundle
-    panels = {'analysis': dict(label='Batch Gene Conservation Visualizer · tree review', seal='', groups={})}
+    panels = {'analysis': dict(label='BGCV · tree review', seal='', groups={})}
     for tree in trees:
         if tree['status'] != 'computed':
             continue

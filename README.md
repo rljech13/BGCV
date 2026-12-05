@@ -1,4 +1,4 @@
-# Batch Gene Conservation Visualizer (BGCV)
+# BGCV
 
 Find candidate loci for a gene across genome assemblies, choose coding
 models in the browser, and export the evidence and conservation scores.
@@ -23,25 +23,33 @@ models in the browser, and export the evidence and conservation scores.
 
 Install [Git](https://git-scm.com/install/) in the terminal you will use. Start
 Docker and run `docker info` to check that it is ready. BGCV uses Linux ARM64
-or AMD64 containers. The AMD64 predictor needs AVX. Python, Conda, BLAST and
-Tiberius run inside the image.
+or AMD64 containers. The AMD64 predictor needs AVX. The image contains
+Python, BLAST, Tiberius and the other analysis tools.
 
-### 2. Build BGCV and try discovery
+### 2. Install BGCV in one step
 
-The clone and first build need internet access. The example runs locally
-after the image is built.
+Clone the project:
 
 ```sh
-git clone https://github.com/rljech13/gene-context-finder.git
-cd gene-context-finder
-docker build -t bgcv:local .
-bash scripts/bgcv-docker demo
+git clone https://github.com/rljech13/gene-context-finder.git BGCV
+cd BGCV
 ```
 
-Open the printed `project-report.html` path in your browser. BGCV finds two
-loci and stops for your selection. This small example needs no genome
-downloads or Tiberius weights. In WSL, change to the printed folder and run
-`explorer.exe .` to open it in Windows. The [full software control](docs/DOCKER.md#run-the-software-control)
+On macOS, double-click **Install BGCV.command** in Finder. On Linux or Windows
+with WSL 2, run this from the project folder:
+
+```sh
+bash scripts/bgcv-docker setup
+```
+
+Setup builds the Docker image, prepares the verified Mammalia weights, checks
+the bundled tools and runs a two-locus example. The first setup needs internet
+access. On macOS the installer opens the example report. In a terminal, open
+the printed `project-report.html` path in your browser. In WSL, you can open
+the containing folder with `explorer.exe .`.
+
+Run `bash scripts/bgcv-docker demo` to repeat discovery with the installed
+image. The [full software control](docs/DOCKER.md#run-the-software-control)
 also runs Tiberius and scores the models.
 
 ## Start a study
@@ -94,12 +102,11 @@ export it to `work/my-study/loci.decisions.tsv`.
 
 ### 3. Prepare and review coding models
 
-For the mammalian example, download the verified weights and build the
-protein database once. For other species, first choose an appropriate
-predictor model. [Model selection and verified weight imports](docs/DOCKER.md#prepare-the-models-once)
+Setup prepares the Mammalia model used in this example. Build the protein
+database once for each reference catalogue. For other species, choose an
+appropriate predictor model. [Model selection and verified weight imports](docs/DOCKER.md#prepare-the-models-once)
 
 ```sh
-bash scripts/bgcv-docker work setup-predictor --models-only --models mammalia
 bash scripts/bgcv-docker work prepare-protein-database \
   --fasta /work/inputs/proteins.faa --out /work/protein-db
 ```

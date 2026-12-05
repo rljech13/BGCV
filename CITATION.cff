@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the exact version and source revision used in your analysis."
-title: "Batch Gene Conservation Visualizer (BGCV)"
+title: "BGCV"
 authors:
   - name: "Batch Gene Conservation Visualizer contributors"
 type: software

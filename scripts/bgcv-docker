@@ -3,21 +3,45 @@ set -euo pipefail
 
 image=${BGCV_IMAGE:-bgcv:local}
 cache=${BGCV_DOCKER_CACHE:-"$HOME/.cache/bgcv-docker"}
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 docker_args=(run --rm --pull never --hostname bgcv --user "$(id -u):$(id -g)" --env HOME=/tmp)
 
+if [[ "${1:-}" == setup && $# -eq 1 ]]; then
+    if ! docker info --format '{{.ServerVersion}}' >/dev/null; then
+        printf 'Start Docker and run BGCV setup again.\n' >&2
+        exit 1
+    fi
+    docker buildx build --load --tag "$image" "$root"
+    mkdir -p "$cache"
+    cache=$(cd -- "$cache" && pwd -P)
+    cache_mount="type=bind,src=$cache,dst=/cache"
+    printf 'Preparing the verified Mammalia weights.\n'
+    docker "${docker_args[@]}" --mount "$cache_mount" "$image" \
+        setup-predictor --models-only --models mammalia >/dev/null
+    if ! diagnostics=$(docker "${docker_args[@]}" --network none --mount "$cache_mount" "$image" \
+        doctor --tiberius-model mammalia); then
+        printf '%s\n' "$diagnostics" >&2
+        exit 1
+    fi
+    printf 'BGCV is ready. Running example discovery.\n'
+    set -- demo
+fi
+
 if [[ "${1:-}" == demo && $# -eq 1 ]]; then
-    root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
     study=$(mktemp -d "$HOME/bgcv-example.XXXXXX")
     cp -R "$root/examples/minimal/." "$study/"
     docker "${docker_args[@]}" --network none \
         --mount "type=bind,src=$study,dst=/work" "$image" \
         project run --project /work --target family_a --stage discover > "$study/discovery.json"
     printf 'Open in your browser: %s/project-report.html\n' "$study"
+    if [[ "${BGCV_OPEN_REPORT:-0}" == 1 ]]; then
+        open "$study/project-report.html"
+    fi
     exit 0
 fi
 
 if [[ $# -lt 2 ]]; then
-    printf 'Usage: %s demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
+    printf 'Usage: %s setup | demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
     exit 2
 fi
 

@@ -167,7 +167,7 @@ class BGCVParser(argparse.ArgumentParser):
 
 
 def parser():
-    parser = BGCVParser(prog='bgcv', description=APP_NAME+' (BGCV): discover loci, review models and compare conservation',
+    parser = BGCVParser(prog='bgcv', description=APP_NAME+': discover loci, review models and compare conservation',
         epilog='Three stages: discover → prepare-models / review → report. See docs/COMMANDS.md for the command reference.')
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)

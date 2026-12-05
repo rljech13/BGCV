@@ -134,7 +134,7 @@ def write_report(project):
         body.append('<tr><th>'+escape(target['gene'])+'<small>'+escape(tid)+'</small></th>'+''.join(cells)+'</tr>')
     html='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
-<p>Batch Gene Conservation Visualizer (BGCV)</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
+<p>BGCV</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
 <p>Use this page to open the current review and find the next action for each target.</p>
 <div class="scroll"><table><thead><tr><th>Gene / group</th><th>Stage 1 · candidate loci</th><th>Stage 2 · model and context review</th><th>Stage 3 · evidence and scoring</th></tr></thead><tbody>__ROWS__</tbody></table></div>
 __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''

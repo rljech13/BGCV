@@ -8,7 +8,7 @@
 .neighbor-link{opacity:.42;pointer-events:stroke;transition:opacity .12s,stroke-width .12s}.neighbor-label{paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}.linked-neighborhood.link-focus .neighbor-link{opacity:.07}.linked-neighborhood.link-focus .neighbor-link.link-active{opacity:.95;stroke-width:4}.linked-neighborhood.link-focus polygon.link-active{filter:drop-shadow(0 0 2px #263c50)}
 /* gcf-stop1-blast-alignment-20261119-v1 */
 .blast-hsp{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:6px}.blast-lines{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto}.blast-line{display:grid;grid-template-columns:62px 64px max-content 64px;gap:6px;white-space:pre}.blast-start{text-align:right}.blast-residue{display:inline-block;width:1ch}.blast-match{background:#dff0e8}.blast-diff{background:#fff0cf}.blast-gap{background:#edf0f3;color:#89929a}.blast-controls{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.blast-controls select{max-width:100%}.blast-lines .blast-line:nth-child(3n){margin-bottom:12px}
-</style><meta name="application-name" content="Batch Gene Conservation Visualizer"></head><body><main>
+</style><meta name="application-name" content="BGCV"></head><body><main>
 <h1 id="title">Stage 1 — locus review</h1>
 <p class="muted">Review a locus, inspect its neighbors, then choose what to investigate.</p><p id="candidateLimit" class="notice" hidden></p><p id="sourceWarnings" class="notice" hidden></p>
 <section class="panel">

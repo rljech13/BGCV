@@ -18,7 +18,7 @@ assert(doc.querySelector('#primary tbody tr').textContent.includes('Structure no
 assert(!doc.querySelector('main').textContent.includes('999'));
 assert(!doc.querySelector('main').textContent.includes('T/15'));
 assert(doc.title.startsWith('BGCV · Stage 3'));
-assert.equal(doc.querySelector('meta[name="application-name"]').content, 'Batch Gene Conservation Visualizer');
+assert.equal(doc.querySelector('meta[name="application-name"]').content, 'BGCV');
 assert.equal(doc.querySelectorAll('#primary th').length,8);
 assert.equal(doc.querySelector('#primary tbody tr').cells.length,8);
 assert.equal(doc.querySelector('[data-column="tree-review"]').textContent,'Not reviewedQualitative evidence; no conservation points');

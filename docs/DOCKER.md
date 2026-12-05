@@ -1,13 +1,15 @@
 # BGCV in Docker
 
-Use the [README](../README.md#quick-start) to install Docker, build the image,
-and run your first analysis. This page covers model archives, offline data,
-and software controls.
+Use the [README](../README.md#quick-start) to install Docker and run
+`bash scripts/bgcv-docker setup` or open **Install BGCV.command** on macOS.
+Setup builds the image, installs the Mammalia weights, checks the tools
+and runs the discovery example.
 
 ## Prepare the models once
 
-BGCV validates model archives and extracted files before inference. The
-mammalian model can be installed from its pinned public archive.
+Setup already prepares the Mammalia model. To populate another cache with
+that model, run the command below. BGCV validates the archive and the
+extracted files before inference.
 
 ```sh
 mkdir -p work

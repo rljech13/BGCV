@@ -1,4 +1,4 @@
-# Batch Gene Conservation Visualizer
+# BGCV
 
 Find, review and compare gene loci across user-supplied genomes and reference panels.
 

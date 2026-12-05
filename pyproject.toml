@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "batch-gene-conservation-visualizer"
 version = "0.13.3.dev6"
-description = "Batch Gene Conservation Visualizer: discover, review and compare gene models"
+description = "BGCV: discover, review and compare gene models"
 readme = "README.md"
 license = "MIT AND BSD-3-Clause"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "genecontext/vendor/*LICENSE*.txt", "genecontext/vendor/review/LICENSE-*.txt"]

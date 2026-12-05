@@ -56,6 +56,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     python3 scripts/build_review.py --platform all --out /launchers
 
 FROM python-base AS bgcv
+LABEL org.opencontainers.image.title="BGCV"
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends ncbi-blast+ samtools mafft libgomp1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*

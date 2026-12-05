@@ -1,6 +1,7 @@
 include LICENSE THIRD_PARTY_NOTICES.md README.md CONTRIBUTING.md CITATION.cff environment.yml package.json package-lock.json
 include .gitattributes
 include Dockerfile .dockerignore scripts/bgcv-docker docs/images/bgcv-dossier.png
+include Install?BGCV.command
 recursive-include .github *.yml
 recursive-include docs *.md *.json
 recursive-include scripts *.py

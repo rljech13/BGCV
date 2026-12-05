@@ -70,7 +70,7 @@ their original identifiers.
 
 ## Move from a Stage 3 model back to the editor
 
-Start the linked workspace from an installed Batch Gene Conservation Visualizer with the
+Start the linked workspace from an installed BGCV with the
 current portable runtime:
 
     bgcv review-workflow --app path/to/app

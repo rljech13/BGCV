@@ -1,6 +1,6 @@
 # BGCV names and commands
 
-Product: **Batch Gene Conservation Visualizer (BGCV)**. Python distribution:
+Product: **BGCV**. Python distribution:
 `batch-gene-conservation-visualizer`. Launch with `bgcv` or `python -m bgcv`.
 The GitHub URL is retained so existing source links continue to work.
 

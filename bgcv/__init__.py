@@ -1,4 +1,4 @@
-"""Public name for Batch Gene Conservation Visualizer.
+"""Public name for BGCV.
 
 The scientific implementation stays importable as ``genecontext`` for saved
 data and internal APIs. The public launcher is ``bgcv``.

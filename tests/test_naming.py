@@ -15,7 +15,7 @@ from genecontext.project import Project
 class PublicNaming(unittest.TestCase):
     def test_public_identity_and_module_share_the_engine(self):
         import genecontext
-        self.assertEqual(APP_NAME, 'Batch Gene Conservation Visualizer')
+        self.assertEqual(APP_NAME, 'BGCV')
         self.assertEqual(DISTRIBUTION_NAME, 'batch-gene-conservation-visualizer')
         self.assertEqual(__version__, genecontext.__version__)
         self.assertIn(APP_NAME, parser().format_help())
