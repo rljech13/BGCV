@@ -11,11 +11,11 @@ git clone https://github.com/rljech13/gene-context-finder.git
 cd gene-context-finder
 conda env create -f environment.yml
 conda activate bgcv
-bgcv setup-predictor --with-reference
+bgcv setup-predictor --models mammalia --with-reference
 bgcv doctor
 ```
 
-Create the environment from the repository root so `pip: -e .` resolves correctly. Mamba can replace conda. The environment provides Python 3.12, Git, samtools, miniprot, BLAST+ (including TBLASTn), MAFFT and IQ-TREE. `setup-predictor` installs the pinned Tiberius 2.0.9 CPU runtime in a separate virtual environment and prepares the two shared models. It avoids TensorFlow CUDA extras; no GPU is required. Existing installations can use `conda env update -f environment.yml` and then run setup.
+Create the environment from the repository root so `pip: -e .` resolves correctly. Mamba can replace conda. The environment provides Python 3.12, Git, samtools, miniprot, BLAST+ (including TBLASTn), MAFFT and IQ-TREE. The setup command installs the pinned Tiberius 2.0.9 CPU runtime and the public mammalian weights. Set `tiberius_model` to `mammalia` for applicable assemblies in `genomes.tsv`. For other assemblies, see [verified model setup](DOCKER.md#prepare-the-models-once). Existing installations can use `conda env update -f environment.yml` and then run setup.
 
 With existing tools, use Python >=3.10 and install the package with `python -m pip install -e .`. Alternatively, run `python -m bgcv` from this checkout. External tools must be on PATH. Linux/macOS are supported where tool builds are available; use Linux under WSL on Windows. Miniprot needs x86_64 or ARM hardware. See [validation](VALIDATION.md) for tested environments.
 
@@ -51,8 +51,10 @@ Python 3.12 or 3.13 and Git are required for setup. If the driver uses another P
 the pinned URL failed checksum verification in CI. Stage 2 works with the
 existing verified model and runtime. If you already have these, set
 `options.prepare-models.predictor_cache` in `project.json` to that cache
-directory, or pass it to `prepare-models --predictor-cache DIR`. A fresh
-download requires an archive that matches the pinned checksums.
+directory, or pass it to `prepare-models --predictor-cache DIR`. To import
+the original archive into a fresh installation, name it
+`vertebrates.tar.gz` in a local folder and run
+`bgcv setup-predictor --models vertebrates --model-archives /path/to/archives`.
 
 Swiss-Prot is separate, under `~/.cache/gene-context/references/swissprot`. `--with-reference` prepares it once; analysis otherwise prepares it on first use. The verified cached release stays pinned. The pipeline builds naming BLAST databases inside each comparison output, not in your input folders.
 
@@ -60,7 +62,7 @@ For custom locations, use matching flags during setup **and analysis**:
 
 ```bash
 bgcv setup-predictor --predictor-cache /data/gcf-predictor \
-  --reference-cache /data/gcf-references --with-reference
+  --reference-cache /data/gcf-references --models mammalia --with-reference
 bgcv diagnose --query targets.faa --query-type protein \
   --genomes genomes.tsv --out results/analysis --threads 4 --offline \
   --predictor-cache /data/gcf-predictor --reference-cache /data/gcf-references
