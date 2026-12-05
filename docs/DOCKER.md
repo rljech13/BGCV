@@ -2,13 +2,20 @@
 
 Use the [README](../README.md#quick-start) to install Docker and run
 `bash scripts/bgcv-docker setup` or open **Install BGCV.command** on macOS.
-Setup builds the image, installs the Mammalia weights, checks the tools
-and runs the discovery example.
+Setup pulls the lightweight image for the Git commit and runs the discovery
+example. Preparing coding models pulls the matching image with Tiberius.
+Docker shares the base layers between the two images. To prepare both images
+and the Mammalia weights in one command, run
+`bash scripts/bgcv-docker setup --with-tiberius`.
+
+For a checkout without published images, prefix the launcher with
+`BGCV_BUILD_FROM_SOURCE=1` to build the same Docker targets locally.
 
 ## Prepare the models once
 
-Setup already prepares the Mammalia model. To populate another cache with
-that model, run the command below. BGCV validates the archive and the
+The first model preparation that uses Mammalia downloads its weights into the
+shared cache. To prepare those weights separately, run the command below.
+BGCV validates the archive and the
 extracted files before inference.
 
 ```sh
@@ -37,16 +44,17 @@ a compatible local model directory. [Genome input format](SETUP_AND_DOWNLOAD.md#
 
 ## Keep a study offline
 
-Transfer the Docker image as described in the
+Transfer the Docker images as described in the
 [offline installation](../README.md#install-on-a-machine-without-internet).
-The image includes the prediction runtime. The default host cache
+The Tiberius image includes the prediction runtime. The default host cache
 `~/.cache/bgcv-docker` contains the installed model files under
 `tiberius/models/`. Copy that cache separately.
 
 Use the same mount locations throughout a study or when resuming a run.
 The launcher maps the first argument to `/work` and the cache to `/cache`.
-`BGCV_IMAGE` and `BGCV_DOCKER_CACHE` select a different local image tag or
-host cache. `BGCV_REVIEW_PORT` changes the localhost port if 8765 is occupied.
+`BGCV_IMAGE` and `BGCV_TIBERIUS_IMAGE` override the default image tags.
+`BGCV_DOCKER_CACHE` selects a host cache. `BGCV_REVIEW_PORT` changes the
+localhost port if 8765 is occupied.
 
 To block network access for analysis containers, set `BGCV_OFFLINE=1`.
 Set Stage 1 `query_metadata_lookup` to `"off"` if all queries are local.
@@ -62,10 +70,12 @@ Use the public mammalian weights prepared above.
 ```sh
 STUDY=$(mktemp -d "$HOME/bgcv-control.XXXXXX")
 CACHE="$HOME/.cache/bgcv-docker"
+bash scripts/bgcv-docker setup --with-tiberius
+TIBERIUS_IMAGE=ghcr.io/rljech13/bgcv:sha-$(git rev-parse HEAD)-tiberius
 docker run --rm --pull never --network none --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
   --mount "type=bind,src=$STUDY,dst=/work" \
   --mount "type=bind,src=$CACHE,dst=/cache" \
-  --entrypoint python bgcv:local /opt/bgcv-control/tests/release_workflow_smoke.py \
+  --entrypoint python "$TIBERIUS_IMAGE" /opt/bgcv-control/tests/release_workflow_smoke.py \
   --model mammalia --out /work/control --predictor-cache /cache/tiberius --prepare-only
 bash scripts/bgcv-docker "$STUDY" review-browser /work/control/review-app
 ```

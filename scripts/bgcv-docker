@@ -1,33 +1,114 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-image=${BGCV_IMAGE:-bgcv:local}
-cache=${BGCV_DOCKER_CACHE:-"$HOME/.cache/bgcv-docker"}
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-docker_args=(run --rm --pull never --hostname bgcv --user "$(id -u):$(id -g)" --env HOME=/tmp)
+revision=$(git -C "$root" rev-parse --verify HEAD)
+repository=${BGCV_IMAGE_REPOSITORY:-ghcr.io/rljech13/bgcv}
+if [[ "${BGCV_BUILD_FROM_SOURCE:-0}" == 1 ]]; then
+    default_image=bgcv:local-$revision
+else
+    default_image=$repository:sha-$revision
+fi
+image=${BGCV_IMAGE:-$default_image}
+tiberius_image=${BGCV_TIBERIUS_IMAGE:-${image}-tiberius}
+cache=${BGCV_DOCKER_CACHE:-"$HOME/.cache/bgcv-docker"}
 
-if [[ "${1:-}" == setup && $# -eq 1 ]]; then
-    if ! docker info --format '{{.ServerVersion}}' >/dev/null; then
-        printf 'Start Docker and run BGCV setup again.\n' >&2
-        exit 1
+if ! engine_platform=$(docker info --format '{{.OSType}}/{{.Architecture}}'); then
+    printf 'Start Docker and run BGCV again.\n' >&2
+    exit 1
+fi
+platform=${DOCKER_DEFAULT_PLATFORM:-$engine_platform}
+case "$platform" in
+    linux/x86_64|linux/amd64) platform=linux/amd64 ;;
+    linux/aarch64|linux/arm64|linux/arm64/v8) platform=linux/arm64 ;;
+    *) printf 'BGCV needs a Linux ARM64 or AMD64 Docker container. Got %s.\n' "$platform" >&2; exit 1 ;;
+esac
+docker_args=(run --rm --pull never --platform "$platform" --hostname bgcv --user "$(id -u):$(id -g)" --env HOME=/tmp)
+
+have_image() {
+    local ref=$1 installed
+    if docker image inspect --platform "$platform" "$ref" >/dev/null 2>&1; then
+        return
     fi
-    docker buildx build --load --tag "$image" "$root"
+    # Older Docker engines only store one platform per tag.
+    installed=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref" 2>/dev/null) &&
+        [[ "$installed" == "$platform" ]]
+}
+
+ensure_image() {
+    local ref=$1 target=$2
+    if [[ "${BGCV_BUILD_FROM_SOURCE:-0}" == 1 && "${refresh_source:-0}" == 1 && "${BGCV_OFFLINE:-0}" != 1 ]]; then
+        docker buildx build --platform "$platform" --target "$target" --load --tag "$ref" "$root"
+    elif have_image "$ref"; then
+        return
+    elif [[ "${BGCV_OFFLINE:-0}" == 1 ]]; then
+        printf 'Missing image %s for %s. Load it before running offline.\n' "$ref" "$platform" >&2
+        return 1
+    elif [[ "${BGCV_BUILD_FROM_SOURCE:-0}" == 1 ]]; then
+        docker buildx build --platform "$platform" --target "$target" --load --tag "$ref" "$root"
+    elif ! docker image pull --platform "$platform" "$ref" >&2; then
+        printf 'Could not download %s. For a local source build, rerun with BGCV_BUILD_FROM_SOURCE=1.\n' "$ref" >&2
+        return 1
+    fi
+}
+
+prepare_cache() {
     mkdir -p "$cache"
     cache=$(cd -- "$cache" && pwd -P)
-    cache_mount="type=bind,src=$cache,dst=/cache"
-    printf 'Preparing the verified Mammalia weights.\n'
-    docker "${docker_args[@]}" --mount "$cache_mount" "$image" \
-        setup-predictor --models-only --models mammalia >/dev/null
-    if ! diagnostics=$(docker "${docker_args[@]}" --network none --mount "$cache_mount" "$image" \
-        doctor --tiberius-model mammalia); then
-        printf '%s\n' "$diagnostics" >&2
-        exit 1
+    docker_args+=(--mount "type=bind,src=$cache,dst=/cache")
+}
+
+needs_tiberius() {
+    local arg stage= predictor=tiberius context=predict previous=
+    local command=$1 action=${2:-}
+    for arg in "$@"; do
+        case "$arg" in
+            -h|--help) return 1 ;;
+            --stage=*) stage=${arg#*=} ;;
+            --predictor=*) predictor=${arg#*=} ;;
+            --context-mode=*) context=${arg#*=} ;;
+            --models-only) if [[ "$command" == setup-predictor ]]; then return 1; fi ;;
+            *)
+                case "$previous" in
+                    --stage) stage=$arg ;;
+                    --predictor) predictor=$arg ;;
+                    --context-mode) context=$arg ;;
+                esac
+                ;;
+        esac
+        previous=$arg
+    done
+    case "$command" in
+        project) [[ "$action" == run && "$stage" == prepare-models ]] ;;
+        prepare-models|stage2|setup-predictor) return 0 ;;
+        doctor) [[ "$predictor" == tiberius ]] ;;
+        quick-run|run|diagnose|analyze|prepare-contexts|contexts)
+            [[ "$predictor" == tiberius && "$context" == predict ]] ;;
+        *) return 1 ;;
+    esac
+}
+
+if [[ "${1:-}" == setup && ( $# -eq 1 || ( $# -eq 2 && "$2" == --with-tiberius ) ) ]]; then
+    refresh_source=1
+    ensure_image "$image" bgcv-light
+    if [[ $# -eq 2 ]]; then
+        ensure_image "$tiberius_image" bgcv-tiberius
+        prepare_cache
+        if [[ "${BGCV_OFFLINE:-0}" != 1 ]]; then
+            docker "${docker_args[@]}" "$tiberius_image" setup-predictor --models-only --models mammalia >/dev/null
+        fi
+        if ! diagnostics=$(docker "${docker_args[@]}" --network none "$tiberius_image" doctor --tiberius-model mammalia); then
+            printf '%s\n' "$diagnostics" >&2
+            exit 1
+        fi
     fi
     printf 'BGCV is ready. Running example discovery.\n'
+    unset refresh_source
     set -- demo
 fi
 
 if [[ "${1:-}" == demo && $# -eq 1 ]]; then
+    ensure_image "$image" bgcv-light
     study=$(mktemp -d "$HOME/bgcv-example.XXXXXX")
     cp -R "$root/examples/minimal/." "$study/"
     docker "${docker_args[@]}" --network none \
@@ -40,16 +121,25 @@ if [[ "${1:-}" == demo && $# -eq 1 ]]; then
     exit 0
 fi
 
-if [[ $# -lt 2 ]]; then
-    printf 'Usage: %s setup | demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
+if [[ $# -lt 2 || "${1:-}" == setup || "${1:-}" == demo ]]; then
+    printf 'Usage: %s setup [--with-tiberius] | demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
     exit 2
 fi
 
 work=$(cd -- "$1" && pwd -P)
 shift
-mkdir -p "$cache"
-cache=$(cd -- "$cache" && pwd -P)
-docker_args+=(--mount "type=bind,src=$work,dst=/work" --mount "type=bind,src=$cache,dst=/cache")
+prepare_cache
+docker_args+=(--mount "type=bind,src=$work,dst=/work")
+
+if needs_tiberius "$@"; then
+    image=$tiberius_image
+    ensure_image "$image" bgcv-tiberius
+    if [[ "${BGCV_OFFLINE:-0}" != 1 ]]; then
+        docker_args+=(--env BGCV_AUTO_FETCH_MAMMALIA=1)
+    fi
+else
+    ensure_image "$image" bgcv-light
+fi
 
 if [[ "$1" == review-browser ]]; then
     if [[ $# -ne 2 ]]; then

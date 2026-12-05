@@ -19,6 +19,7 @@ def main():
     p.add_argument('--resume', action='store_true')
     p.add_argument('--model', choices=('vertebrates', 'mammalia'), default='vertebrates')
     stop = p.add_mutually_exclusive_group()
+    stop.add_argument('--discover-only', action='store_true', help='Save the reviewed Stage 1 fixture before invoking Stage 2 separately')
     stop.add_argument('--prepare-only', action='store_true', help='Leave a portable app for browser review')
     stop.add_argument('--review-export', type=Path, help='Finish from the real browser export of a prepared app')
     args = p.parse_args()
@@ -89,6 +90,8 @@ def main():
             reason='sequence_support', notes='Software acceptance control') for x in loci],
             ['review_id', 'genome_id', 'locus_id', 'decision', 'pair_decision', 'selection_status', 'reason', 'notes'])
         managed('decisions', '--stage', 'discover', '--file', root/'selection.tsv')
+        if args.discover_only:
+            return
         result = managed('run', '--stage', 'prepare-models')[0]
         prepared['models'] = result['output']
     native = json.loads((Path(prepared['models'])/'evidence.json').read_text())

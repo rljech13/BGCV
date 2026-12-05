@@ -147,7 +147,11 @@ def setup_predictor(args):
     root = Path(args.predictor_cache).expanduser().resolve(); root.mkdir(parents=True, exist_ok=True)
     runtime = root / "runtime"
     python = str(runtime / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python"))
-    if not args.models_only:
+    bundled_python = os.environ.get("BGCV_TIBERIUS_PYTHON") if not args.python else None
+    if not args.models_only and bundled_python:
+        python = bundled_python
+        runtime_info(python)
+    elif not args.models_only:
         lock = root / "setup.lock"
         try:
             handle = lock.open("x")

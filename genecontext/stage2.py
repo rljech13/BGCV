@@ -4,6 +4,7 @@ from dataclasses import replace
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import sqlite3
 import time
@@ -480,7 +481,9 @@ def _run(args):
     args.offline=True;args.predictor='tiberius'
     inputs=datasets(args.genomes);by_genome={r['genome_id']:r for r in inputs}
     if set(r['genome_id'] for r in regions)-set(by_genome):raise ValueError('Selected genome absent from --genomes')
-    predictor_identity=validate_prediction_inputs(args,[by_genome[g] for g in sorted({r['genome_id'] for r in regions})])
+    selected_genomes = [by_genome[g] for g in sorted({r['genome_id'] for r in regions})]
+    predictor_identity = validate_prediction_inputs(args, selected_genomes,
+        fetch_mammalia=os.environ.get('BGCV_AUTO_FETCH_MAMMALIA') == '1')
     from .stage2_intervals import project_model
     from .stage2_resume import prepare as prepare_resume
     from .artifact_cache import cached

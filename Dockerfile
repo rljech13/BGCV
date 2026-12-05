@@ -55,16 +55,16 @@ COPY genecontext/vendor/review/LICENSE-Go.txt genecontext/vendor/review/
 RUN --mount=type=cache,target=/root/.cache/go-build \
     python3 scripts/build_review.py --platform all --out /launchers
 
-FROM python-base AS bgcv
+FROM python-base AS bgcv-light
 LABEL org.opencontainers.image.title="BGCV"
+LABEL org.opencontainers.image.source="https://github.com/rljech13/BGCV"
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends ncbi-blast+ samtools mafft libgomp1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=engines /tools/ /usr/local/
-COPY --from=predictor /opt/tiberius/ /opt/tiberius/
 COPY --from=launchers /launchers/ /opt/bgcv-review/
 ENV PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    BGCV_PREDICTOR_CACHE=/cache/tiberius BGCV_TIBERIUS_PYTHON=/opt/tiberius/bin/python \
+    BGCV_PREDICTOR_CACHE=/cache/tiberius \
     GCF_REVIEW_BIN_DIR=/opt/bgcv-review XDG_CACHE_HOME=/cache
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
@@ -73,10 +73,14 @@ COPY genecontext/ genecontext/
 RUN --mount=type=cache,target=/root/.cache/pip,id=bgcv-app-${TARGETARCH} \
     python -m pip install '.[structures]' scipy==1.18.1 numpy==2.5.5 gemmi==0.7.5 \
     && python -m pip check \
-    && python -c 'from genecontext.tiberius_backend import runtime_info; runtime_info("/opt/tiberius/bin/python")' \
     && rm -rf /src/*
 COPY tests/release_workflow_smoke.py /opt/bgcv-control/tests/
 COPY tests/fixtures/HS04636.fna tests/fixtures/PTGS2.reference.faa /opt/bgcv-control/tests/fixtures/
 COPY examples/queries/chicken_Pou5f3.cds.fna examples/queries/chicken_Pou5f3.protein.faa /opt/bgcv-control/examples/queries/
 WORKDIR /work
 ENTRYPOINT ["bgcv"]
+
+FROM bgcv-light AS bgcv-tiberius
+COPY --from=predictor /opt/tiberius/ /opt/tiberius/
+ENV BGCV_TIBERIUS_PYTHON=/opt/tiberius/bin/python
+RUN python -c 'from genecontext.tiberius_backend import runtime_info; runtime_info("/opt/tiberius/bin/python")'

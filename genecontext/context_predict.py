@@ -37,11 +37,12 @@ def prediction_model(args, entry):
     return model_name(entry.get("tiberius_model") or args.tiberius_model)
 
 
-def validate_prediction_inputs(args, genomes):
+def validate_prediction_inputs(args, genomes, *, fetch_mammalia=False):
     if args.predictor == "tiberius":
         from .tiberius_backend import runtime_info, runtime_python, ensure_model
         runtime = runtime_info(runtime_python(args))
-        models = {name:ensure_model(name, args.predictor_cache, args.offline)
+        models = {name:ensure_model(name, args.predictor_cache,
+                                   offline=args.offline and not (fetch_mammalia and name == "mammalia"))
                   for name in sorted({prediction_model(args, g) for g in genomes})}
         return dict(runtime=runtime, models=models)
     if not tool_versions(["augustus"])["augustus"]["path"]:

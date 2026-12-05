@@ -23,30 +23,25 @@ models in the browser, and export the evidence and conservation scores.
 
 Install [Git](https://git-scm.com/install/) in the terminal you will use. Start
 Docker and run `docker info` to check that it is ready. BGCV uses Linux ARM64
-or AMD64 containers. The AMD64 predictor needs AVX. The image contains
-Python, BLAST, Tiberius and the other analysis tools.
+or AMD64 containers. The AMD64 predictor needs AVX.
 
 ### 2. Install BGCV in one step
 
-Clone the project:
+On macOS, Linux, or Windows with WSL 2, run this in a terminal:
 
 ```sh
-git clone https://github.com/rljech13/BGCV.git BGCV
-cd BGCV
+git clone https://github.com/rljech13/BGCV.git BGCV && (cd BGCV && bash scripts/bgcv-docker setup)
 ```
 
-On macOS, double-click **Install BGCV.command** in Finder. On Linux or Windows
-with WSL 2, run this from the project folder:
+From an existing clone, run `bash scripts/bgcv-docker setup` or double-click
+**Install BGCV.command** in Finder on macOS.
 
-```sh
-bash scripts/bgcv-docker setup
-```
-
-Setup builds the Docker image, prepares the verified Mammalia weights, checks
-the bundled tools and runs a two-locus example. The first setup needs internet
-access. On macOS the installer opens the example report. In a terminal, open
-the printed `project-report.html` path in your browser. In WSL, you can open
-the containing folder with `explorer.exe .`.
+Setup downloads the lightweight Docker image for your checkout and runs a
+two-locus example. Open the printed `project-report.html` path in your browser.
+In WSL, you can open the containing folder with `explorer.exe .`. The first
+model preparation downloads the matching Tiberius image and any needed Mammalia
+weights. Later runs reuse both. To download everything for the Mammalia
+example upfront, run `bash scripts/bgcv-docker setup --with-tiberius`.
 
 Run `bash scripts/bgcv-docker demo` to repeat discovery with the installed
 image. The [full software control](docs/DOCKER.md#run-the-software-control)
@@ -102,9 +97,9 @@ export it to `work/my-study/loci.decisions.tsv`.
 
 ### 3. Prepare and review coding models
 
-Setup prepares the Mammalia model used in this example. Build the protein
-database once for each reference catalogue. For other species, choose an
-appropriate predictor model. [Model selection and verified weight imports](docs/DOCKER.md#prepare-the-models-once)
+Build the protein database once for each reference catalogue. This example
+uses the Mammalia predictor. For other species, choose an appropriate
+predictor model. [Model selection and verified weight imports](docs/DOCKER.md#prepare-the-models-once)
 
 ```sh
 bash scripts/bgcv-docker work prepare-protein-database \
@@ -145,12 +140,13 @@ The report shows the assessed maximum when evidence is missing.
 
 ## Install on a machine without internet
 
-Prepare the image and required weights on a connected computer. Build for the
-destination CPU, either `linux/amd64` or `linux/arm64`, and save the image.
+Download the images and required weights on a connected computer. Use the
+destination platform, either `linux/amd64` or `linux/arm64`.
 
 ```sh
-docker buildx build --platform linux/amd64 --load -t bgcv:local .
-docker image save -o bgcv.tar bgcv:local
+DOCKER_DEFAULT_PLATFORM=linux/amd64 bash scripts/bgcv-docker setup --with-tiberius
+image=ghcr.io/rljech13/bgcv:sha-$(git rev-parse HEAD)
+docker image save -o bgcv.tar "$image" "$image-tiberius"
 ```
 
 Transfer `bgcv.tar`, the BGCV checkout, the prepared weight cache and your
@@ -158,7 +154,7 @@ input files to the computer with Docker. Load the image there.
 
 ```sh
 docker image load -i bgcv.tar
-bash scripts/bgcv-docker demo
+BGCV_OFFLINE=1 bash scripts/bgcv-docker demo
 ```
 
 For a full offline study, place the prepared weight cache in
