@@ -1,114 +1,75 @@
-# Run BGCV in Docker
+# BGCV in Docker
 
-Start Docker and build `bgcv:local` using the [README](../README.md#quick-start).
-Docker selects ARM64 or AMD64 for your machine. AMD64 needs AVX.
+Use the [README](../README.md#quick-start) to install Docker, build the image,
+and run your first analysis. This page covers model archives, offline data,
+and software controls.
 
-## Start a study
+## Prepare the models once
 
-From the repository root, create `work/inputs/` and put your FASTA files,
-`genomes.tsv`, `targets.tsv` and the protein naming reference `proteins.faa`
-there. Use paths relative to each TSV. The commands use a target named
-`family_a`. [Input formats](SETUP_AND_DOWNLOAD.md)
-
-Run these commands in the same terminal. On the host, the study overview is
-`work/my-study/project-report.html`.
+BGCV validates model archives and extracted files before inference. The
+mammalian model can be installed from its pinned public archive.
 
 ```sh
-mkdir -p work/inputs "$HOME/.cache/bgcv-docker"
-BGCV_WORK="$(cd work && pwd)"
-BGCV_CACHE="$HOME/.cache/bgcv-docker"
-bgcv_docker() {
-  docker run --rm --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
-    --mount "type=bind,src=$BGCV_WORK,dst=/work" \
-    --mount "type=bind,src=$BGCV_CACHE,dst=/cache" bgcv:local "$@"
-}
+mkdir -p work
+bash scripts/bgcv-docker work setup-predictor --models-only --models mammalia
 ```
 
-### 1. Find and select loci
+For the pinned vertebrate model used by existing BGCV projects, get
+`models/vertebrates/archive.tar.gz` from a verified BGCV cache. The current
+upstream vertebrate URL serves a replacement model. Copy the pinned archive
+to `work/weights/vertebrates.tar.gz` and import it.
 
 ```sh
-bgcv_docker project init --name 'My study' --out /work/my-study \
-  --genomes /work/inputs/genomes.tsv --targets /work/inputs/targets.tsv \
-  --model-executor local
-bgcv_docker project run --project /work/my-study --target family_a --stage discover
-```
-
-Open the discovery report from the overview. Save a decision for each
-assembly and export `work/my-study/loci.decisions.tsv`.
-
-### 2. Prepare and review models
-
-#### Prepare the models once
-
-If the weights are already in `$BGCV_CACHE/tiberius`, proceed to the protein
-database. Otherwise put the pinned archive from your verified BGCV cache
-in `work/weights/vertebrates.tar.gz`. The upstream vertebrate URL now serves
-a different model.
-
-```sh
-bgcv_docker setup-predictor --models-only --models vertebrates \
+bash scripts/bgcv-docker work setup-predictor --models-only --models vertebrates \
   --model-archives /work/weights
 ```
 
-| Model archive | Pinned SHA-256 |
+| File in `work/weights/` | SHA-256 |
 | --- | --- |
 | `vertebrates.tar.gz` | `cffe4571ba515adbfe8d68b9fec58d2682320011836c4f167466cba5917c0149` |
 | `mammalia.tar.gz` | `f57551eb5d6ee04a011d7b5c828e6283ded1e04d26135048185c9b27b1948053` |
 
-For a mammal study, `bgcv_docker setup-predictor --models-only --models mammalia`
-can fetch the pinned archive. Set `tiberius_model` to `mammalia` for the
-applicable assemblies in `genomes.tsv`.
+Select the installed model per assembly with `tiberius_model` in
+`genomes.tsv`. An empty value defaults to `vertebrates`. BGCV also accepts
+a compatible local model directory. [Genome input format](SETUP_AND_DOWNLOAD.md#use-files-downloaded-by-a-colleague)
 
-#### Run preparation and open review
+## Keep a study offline
 
-Build the protein database once. In `work/my-study/project.json`, add
-`"prepare-models": {"protein_db": "../protein-db"}` under `"options"`.
-[Window settings and recovery](STAGE2.md)
+Transfer the Docker image as described in the
+[offline installation](../README.md#install-on-a-machine-without-internet).
+The image includes the prediction runtime. The default host cache
+`~/.cache/bgcv-docker` contains the installed model files under
+`tiberius/models/`. Copy that cache separately.
 
-```sh
-bgcv_docker prepare-protein-database --fasta /work/inputs/proteins.faa --out /work/protein-db
-bgcv_docker project decisions --project /work/my-study --target family_a \
-  --stage discover --file /work/my-study/loci.decisions.tsv
-bgcv_docker project run --project /work/my-study --target family_a --stage prepare-models
-bgcv_docker project review --project /work/my-study --target family_a \
-  --app-out /work/my-study/review-app
-docker run --rm --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  --publish 127.0.0.1:8765:8765 \
-  --mount "type=bind,src=$BGCV_WORK,dst=/work" \
-  --mount "type=bind,src=$BGCV_CACHE,dst=/cache" bgcv:local \
-  review-workflow --app /work/my-study/review-app --container-port 8765
-```
+Use the same mount locations throughout a study or when resuming a run.
+The launcher maps the first argument to `/work` and the cache to `/cache`.
+`BGCV_IMAGE` and `BGCV_DOCKER_CACHE` select a different local image tag or
+host cache. `BGCV_REVIEW_PORT` changes the localhost port if 8765 is occupied.
 
-Open the printed URL. Save model choices, check the alignment and tree, review
-synteny, and assign the final model roles. Click **Download Stage 3 input**
-and save the export as `work/my-study/review.json`.
-
-### 3. Build the report and score
-
-```sh
-bgcv_docker project handoff --project /work/my-study --target family_a --file /work/my-study/review.json
-bgcv_docker project run --project /work/my-study --target family_a --stage report
-```
-
-Open `project-report.html` for the dossier and current TSV. Reuse the same
-mount paths for future commands on this study.
+To block network access for analysis containers, set `BGCV_OFFLINE=1`.
+Set Stage 1 `query_metadata_lookup` to `"off"` if all queries are local.
+For final synteny, set `synteny_offline` to `true` and supply the required
+local evidence. Supply structure files locally for structural comparisons.
+The review browser uses localhost. [Project settings](PROJECTS.md)
 
 ## Run the software control
 
-With the vertebrate weights prepared, run the control in a fresh folder.
+The control runs packaged discovery and Tiberius on a small test dataset.
+Use the public mammalian weights prepared above.
 
 ```sh
 STUDY=$(mktemp -d "$HOME/bgcv-control.XXXXXX")
 CACHE="$HOME/.cache/bgcv-docker"
-docker run --rm --network none --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
+docker run --rm --pull never --network none --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
   --mount "type=bind,src=$STUDY,dst=/work" \
   --mount "type=bind,src=$CACHE,dst=/cache" \
   --entrypoint python bgcv:local /opt/bgcv-control/tests/release_workflow_smoke.py \
-  --out /work/control --predictor-cache /cache/tiberius --prepare-only
+  --model mammalia --out /work/control --predictor-cache /cache/tiberius --prepare-only
+bash scripts/bgcv-docker "$STUDY" review-browser /work/control/review-app
 ```
 
-Open `/work/control/review-app` with `review-workflow`. Save the JSON in the
-control folder as `review.json`. Rerun the command with
-`--resume --review-export /work/control/review.json` in place of `--prepare-only`.
-The [browser test](../tests/container_review_browser.cjs) exercises the same
-review controls.
+Review the models using the steps in the [README](../README.md#3-prepare-and-review-coding-models).
+Save the export as `control/review.json` inside `$STUDY`. Rerun the Docker
+command with `--resume --review-export /work/control/review.json` in place of
+`--prepare-only` to verify the final dossier and TSV. The
+[browser test](../tests/container_review_browser.cjs) exercises the same controls.

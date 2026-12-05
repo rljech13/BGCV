@@ -3,3 +3,4 @@ genecontext/vendor/** -whitespace
 genecontext/vendor/legacy_review/* text eol=lf
 genecontext/stage2_cluster.txt text eol=lf
 genecontext/stage2_model_compare.txt text eol=lf
+scripts/bgcv-docker text eol=lf

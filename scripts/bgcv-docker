@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image=${BGCV_IMAGE:-bgcv:local}
+cache=${BGCV_DOCKER_CACHE:-"$HOME/.cache/bgcv-docker"}
+docker_args=(run --rm --pull never --hostname bgcv --user "$(id -u):$(id -g)" --env HOME=/tmp)
+
+if [[ "${1:-}" == demo && $# -eq 1 ]]; then
+    root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+    study=$(mktemp -d "$HOME/bgcv-example.XXXXXX")
+    cp -R "$root/examples/minimal/." "$study/"
+    docker "${docker_args[@]}" --network none \
+        --mount "type=bind,src=$study,dst=/work" "$image" \
+        project run --project /work --target family_a --stage discover > "$study/discovery.json"
+    printf 'Open in your browser: %s/project-report.html\n' "$study"
+    exit 0
+fi
+
+if [[ $# -lt 2 ]]; then
+    printf 'Usage: %s demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
+    exit 2
+fi
+
+work=$(cd -- "$1" && pwd -P)
+shift
+mkdir -p "$cache"
+cache=$(cd -- "$cache" && pwd -P)
+docker_args+=(--mount "type=bind,src=$work,dst=/work" --mount "type=bind,src=$cache,dst=/cache")
+
+if [[ "$1" == review-browser ]]; then
+    if [[ $# -ne 2 ]]; then
+        printf 'Usage: %s WORKDIR review-browser /work/path/to/review-app\n' "$0" >&2
+        exit 2
+    fi
+    port=${BGCV_REVIEW_PORT:-8765}
+    exec docker "${docker_args[@]}" --publish "127.0.0.1:$port:$port" "$image" \
+        review-workflow --app "$2" --container-port "$port"
+fi
+
+if [[ "${BGCV_OFFLINE:-0}" == 1 ]]; then
+    docker_args+=(--network none)
+fi
+exec docker "${docker_args[@]}" "$image" "$@"
