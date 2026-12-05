@@ -26,13 +26,17 @@ esac
 docker_args=(run --rm --pull never --platform "$platform" --hostname bgcv --user "$(id -u):$(id -g)" --env HOME=/tmp)
 
 have_image() {
-    local ref=$1 installed
+    local ref=$1 installed probe
     if docker image inspect --platform "$platform" "$ref" >/dev/null 2>&1; then
         return
     fi
-    # Older Docker engines only store one platform per tag.
-    installed=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref" 2>/dev/null) &&
-        [[ "$installed" == "$platform" ]]
+    installed=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref" 2>/dev/null) || return 1
+    if [[ "$installed" == "$platform" ]]; then
+        return
+    fi
+    # Older Docker clients inspect the native image even if another platform is cached.
+    probe=$(docker create --pull never --platform "$platform" "$ref" --version 2>/dev/null) || return 1
+    docker rm "$probe" >/dev/null
 }
 
 ensure_image() {
