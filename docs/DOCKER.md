@@ -80,7 +80,7 @@ docker run --rm --pull never --network none --hostname bgcv --user "$(id -u):$(i
 bash scripts/bgcv-docker "$STUDY" review-browser /work/control/review-app
 ```
 
-Review the models using the steps in the [README](../README.md#3-prepare-and-review-coding-models).
+Review the models using the steps in the [README](../README.md#stage-2-model-preparation-and-review).
 Save the export as `control/review.json` inside `$STUDY`. Rerun the Docker
 command with `--resume --review-export /work/control/review.json` in place of
 `--prepare-only` to verify the final dossier and TSV. The

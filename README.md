@@ -3,13 +3,9 @@
 Find candidate loci for a gene across genome assemblies, choose coding
 models in the browser, and export the evidence and conservation scores.
 
-[Quick start](#quick-start) · [Use your own genomes](#start-a-study) ·
+[Quick start](#quick-start) · [After setup](#what-opens-after-setup) · [Use your own genomes](#start-a-study) ·
 [Install offline](#install-on-a-machine-without-internet) ·
 [How scoring works](docs/CONSERVATION_SCORE.md)
-
-![BGCV evidence report showing two selected coding models, their loci, conservation scores, and TSV downloads](docs/images/bgcv-dossier.png)
-
-*Final report from the two-assembly Pou5f3 software control. The asterisk marks missing score components.*
 
 ## Quick start
 
@@ -47,21 +43,32 @@ Run `bash scripts/bgcv-docker demo` to repeat discovery with the installed
 image. The [full software control](docs/DOCKER.md#run-the-software-control)
 also runs Tiberius and scores the models.
 
+### What opens after setup?
+
+`project-report.html` is the overview for the bundled example. The search for
+**FACTOR_A** has already run. In its **Stage 1 · candidate loci** cell, click
+**Open report or review**. Try selecting and saving a locus for each assembly
+using the [Stage 1 instructions](#stage-1-search-and-locus-review). Setup stops at
+this review. To analyse your own genomes, start a study in the terminal below.
+
+![Overview after setup with the FACTOR_A search awaiting locus review](docs/images/bgcv-first-launch.jpg)
+
 ## Start a study
 
-Run the commands below from the repository root. Put your files in
-`work/inputs/`. The launcher mounts `work/` as `/work` inside Docker
-and keeps the model cache under `~/.cache/bgcv-docker` on the host.
+Open a terminal in the cloned `BGCV` folder. Put your inputs in `work/inputs/`
+on your computer. Commands use `/work/inputs/` for the same folder inside Docker.
 
 ```sh
 mkdir -p work/inputs
 ```
 
-### 1. Supply genomes and a query
+### Prepare the input files
 
-Create these two tab-separated files in `work/inputs/`. Replace the file
-names and gene name with yours. The example selects the mammalian
-predictor for both assemblies.
+Put the genome FASTA and matching GFF3 for each assembly, the query FASTA,
+and a reference protein FASTA for model identification in that folder.
+Create the two TSVs below using tab separators. Change the filenames and gene
+name to match your data. The example uses the `mammalia` predictor for both
+assemblies. [Choosing or importing other predictor weights](docs/DOCKER.md#prepare-the-models-once)
 
 **`genomes.tsv`**
 
@@ -78,12 +85,11 @@ id	gene	query	query_type
 my_gene	MY_GENE	query.faa	protein
 ```
 
-Paths in each TSV are relative to that TSV. Use matching FASTA and GFF3 files
-from the same assembly. A query can be a protein, CDS or genomic DNA. Put a
-reference protein FASTA named `proteins.faa` in the same input folder for
-naming predicted models. [Input formats](docs/SETUP_AND_DOWNLOAD.md#use-files-downloaded-by-a-colleague)
+Paths in each TSV are relative to that TSV. For this walkthrough, name the
+reference protein FASTA `proteins.faa`. For a CDS or genomic DNA query, use
+`cds` or `dna` in `query_type`. [Input formats](docs/SETUP_AND_DOWNLOAD.md#use-files-downloaded-by-a-colleague)
 
-### 2. Search and save your loci
+### Stage 1 search and locus review
 
 ```sh
 bash scripts/bgcv-docker work project init --name 'My study' --out /work/my-study \
@@ -91,41 +97,82 @@ bash scripts/bgcv-docker work project init --name 'My study' --out /work/my-stud
 bash scripts/bgcv-docker work project run --project /work/my-study --target my_gene --stage discover
 ```
 
-Open **`work/my-study/project-report.html`** on your computer throughout the
-study. Open the discovery report, save a decision for each assembly, and
-export it to `work/my-study/loci.decisions.tsv`.
+The first command creates the study. The second searches for `my_gene`, the
+`id` from `targets.tsv`. Open **`work/my-study/project-report.html`** and click
+**Open report or review** under **Stage 1 · candidate loci** for that target.
 
-### 3. Prepare and review coding models
+1. Choose an assembly in **Genome**. Check the loci you want to carry forward.
+   The candidate cards show query coverage and sequence identity. Expand
+   **Synteny** to inspect the available neighbourhood evidence.
+2. Click **Decision / reason**, choose **Investigate selected loci** and a short
+   reason, then click **Save pair decision**. To record an unresolved or excluded
+   pair, clear its locus checkboxes, choose that outcome and save.
+3. Use **Next pair** until the saved count includes every assembly. Open
+   **Download or reload decisions** → **Validate and download decisions TSV**.
+   Save or move the downloaded file to `work/my-study/loci.decisions.tsv`.
 
-Build the protein database once for each reference catalogue. This example
-uses the Mammalia predictor. For other species, choose an appropriate
-predictor model. [Model selection and verified weight imports](docs/DOCKER.md#prepare-the-models-once)
+![Stage 1 locus review with a checked candidate and a saved pair decision](docs/images/bgcv-stage-1.jpg)
+
+Register the downloaded choices in the study before preparing the models.
+
+```sh
+bash scripts/bgcv-docker work project decisions --project /work/my-study --target my_gene \
+  --stage discover --file /work/my-study/loci.decisions.tsv
+```
+
+### Stage 2 model preparation and review
+
+Build the protein database once for your reference catalogue.
 
 ```sh
 bash scripts/bgcv-docker work prepare-protein-database \
   --fasta /work/inputs/proteins.faa --out /work/protein-db
 ```
 
-In `work/my-study/project.json`, add
-`"prepare-models": {"protein_db": "../protein-db"}` under `"options"`.
-For assemblies without usable annotation, choose a supported prediction
-window policy. [Stage 2 settings](docs/STAGE2.md#reannotation-bounds-from-preliminary-synteny)
+Open `work/my-study/project.json` in a text editor. The `options` field should
+include this entry.
+
+```json
+"options": {
+  "prepare-models": {"protein_db": "../protein-db"}
+},
+```
+
+If an assembly lacks usable annotation, configure the prediction window
+before preparing the models. [Stage 2 window settings](docs/STAGE2.md#reannotation-bounds-from-preliminary-synteny)
 
 ```sh
-bash scripts/bgcv-docker work project decisions --project /work/my-study --target my_gene \
-  --stage discover --file /work/my-study/loci.decisions.tsv
 bash scripts/bgcv-docker work project run --project /work/my-study --target my_gene --stage prepare-models
 bash scripts/bgcv-docker work project review --project /work/my-study --target my_gene \
   --app-out /work/my-study/review-app
 bash scripts/bgcv-docker work review-browser /work/my-study/review-app
 ```
 
-Open the printed localhost address. Save your coding model choices, inspect
-the alignment and tree, confirm the set for synteny review, and assign the
-final model roles. Click **Download Stage 3 input** and save the JSON as
-`work/my-study/review.json`. Click **Finish and clean up** when done.
+Keep the terminal open and visit the printed localhost address.
 
-### 4. Export the report and score
+1. In **Choose gene models**, review the proposed CDS or choose another
+   **Main model**. For each row, set the decision to **Use for next stage**,
+   **Unresolved** or **Exclude**, then click **Save**.
+2. Click **Save models and build alignment**. Inspect the alignment and the
+   included sequences, then click **Build tree from this alignment**.
+3. Click **Confirm current choices and review synteny**. Inspect the displayed
+   neighbours and assign a role to each model in **Final models for Stage 3**.
+   **Main model** designates the primary model for that genome and group.
+4. Click **Download Stage 3 input** and save or move the JSON to
+   `work/my-study/review.json`. Click **Finish and clean up** when done.
+
+![Stage 2 table for choosing each CDS model and saving a decision](docs/images/bgcv-stage-2.jpg)
+
+<details>
+<summary>See the alignment and final model choices</summary>
+
+![Stage 2 alignment viewer with selected sequence rows](docs/images/bgcv-stage-2-alignment.jpg)
+
+![Stage 2 final model roles and the Download Stage 3 input button](docs/images/bgcv-stage-2-synteny.jpg)
+
+</details>
+
+### Stage 3 report and score
 
 ```sh
 bash scripts/bgcv-docker work project handoff --project /work/my-study --target my_gene \
@@ -133,10 +180,16 @@ bash scripts/bgcv-docker work project handoff --project /work/my-study --target 
 bash scripts/bgcv-docker work project run --project /work/my-study --target my_gene --stage report
 ```
 
-Open the study overview again. It links to the final HTML dossier and the
-current score TSV in `project-exports/`. The score sums the measured sequence,
-alignment, synteny and structure components. Each contributes up to 25 points.
-The report shows the assessed maximum when evidence is missing.
+Reload `work/my-study/project-report.html`. Under **Stage 3 · evidence and
+scoring**, open the report and click **Scores TSV ↓**. For the whole study,
+use **Current primary model scores · TSV** in the overview.
+
+Expand **Four components** to see the contributions from sequence, alignment,
+synteny and structure. Each can contribute up to 25 points. An asterisk
+marks a score with unavailable components. **Assessed maximum** shows how
+many points were available from the measured components.
+
+![Stage 3 dossier with conservation scores, the component breakdown and Scores TSV](docs/images/bgcv-stage-3.jpg)
 
 ## Install on a machine without internet
 
