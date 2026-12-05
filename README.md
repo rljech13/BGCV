@@ -26,122 +26,153 @@ Reference-model approval is explicit and separate. Only that approval enables
 preparation of an AlphaFold Server upload for the exact protein. Nothing is
 submitted to a folding service automatically.
 
-Use `bgcv` or `python -m bgcv`. The primary commands are `discover`,
-`prepare-models`, `review` and `report`. Studies use these same names in
-`project ... --stage STEP`. [Command reference and migration](docs/COMMANDS.md).
+Use `bgcv project run` with `--stage discover`, `--stage prepare-models`
+or `--stage report` to execute a study step. Use `bgcv project review` to
+open the manual model workflow. [Command reference and migration](docs/COMMANDS.md).
 Only the current command names are registered. Saved checkpoint formats and
 research data remain readable without renaming them.
 
 ## Install
 
-Use [Docker](docs/DOCKER.md) to run discovery, Tiberius model preparation,
-browser review and final scoring with no Python installation on the host.
-
-Python 3.10+; installation includes SciPy for automatic synteny optimization:
+Start Docker and build the image from the repository root. Docker selects
+Linux ARM64 or AMD64 for the host. The image includes BGCV, the Tiberius CPU
+runtime, the sequence tools and the browser review launcher.
 
 ```sh
-python -m pip install .
-bgcv --help
+docker build -t bgcv:local .
+docker run --rm bgcv:local --version
 ```
 
-BLAST+ and samtools are needed for discovery. Model preparation additionally
-needs Tiberius and a local naming database. MAFFT and IQ-TREE are used during
-explicit alignment/tree calculations. Existing exact structures can be imported;
-`pip install '.[structures]'` adds the optional mmCIF parser.
-See [setup and input preparation](docs/SETUP_AND_DOWNLOAD.md).
+Try the first stage with a fresh copy of the included synthetic study.
 
-Gene names and species are unrestricted labels. Prediction quality depends on
-appropriate models and data: supplied vertebrate/mammal predictor weights do
-not establish support for every taxon. Custom predictor models can be configured.
+```sh
+EXAMPLE=$(mktemp -d "$HOME/bgcv-example.XXXXXX")
+cp -R examples/minimal/. "$EXAMPLE/"
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  --mount "type=bind,src=$EXAMPLE,dst=/work" bgcv:local \
+  project run --project /work --target family_a --stage discover
+```
+
+Open `project-report.html` in the directory named by `EXAMPLE`. BGCV finds two
+loci and stops for your selection. This example checks discovery and its
+report. For model preparation, use your own inputs or the [full software
+control](docs/DOCKER.md#run-the-software-control).
+
+See [Docker setup](docs/DOCKER.md) for platform selection and model checksums,
+or [native installation](docs/SETUP_AND_DOWNLOAD.md#install) to run BGCV with
+Python, Conda and locally installed sequence tools.
 
 ## Start a study
 
-Create a genome TSV (`genome_id`, `fasta`, optional matching `gff3`, `protein`,
-`cds`) and a target TSV (`id`, `gene`, `query`, `query_type`). File paths are
-relative to their TSV. Each target can have multiple reference FASTA records.
+Put your inputs under `work/inputs/`. Create `genomes.tsv` with `genome_id` and
+`fasta` columns plus matching `gff3`, `protein` or `cds` when available.
+Create `targets.tsv` with `id`, `gene`, `query` and `query_type`. Use
+paths relative to the TSV for files in that folder. This walkthrough uses
+one target with `id=family_a`. See [input preparation](docs/SETUP_AND_DOWNLOAD.md#use-files-downloaded-by-a-colleague).
 
-This walkthrough runs on a local analysis machine and uses one target with
-`id=family_a`. Open **`work/my-study/project-report.html`** after each step for
-the current review links and next actions.
+Set up this helper in the same terminal. It keeps the project at `/work` and
+the predictor cache at `/cache` inside each container. On the host, open
+**`work/my-study/project-report.html`** after each project step.
+
+```sh
+mkdir -p work/inputs "$HOME/.cache/bgcv-docker"
+BGCV_WORK="$(cd work && pwd)"
+BGCV_CACHE="$HOME/.cache/bgcv-docker"
+bgcv_docker() {
+  docker run --rm --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    --mount "type=bind,src=$BGCV_WORK,dst=/work" \
+    --mount "type=bind,src=$BGCV_CACHE,dst=/cache" bgcv:local "$@"
+}
+```
 
 ### 1. Find and select loci
 
 ```sh
-bgcv project init --name 'My study' --out work/my-study \
-  --genomes inputs/genomes.tsv --targets inputs/targets.tsv --model-executor local
-bgcv project validate --project work/my-study
-bgcv project run --project work/my-study --target family_a --stage discover
+bgcv_docker project init --name 'My study' --out /work/my-study \
+  --genomes /work/inputs/genomes.tsv --targets /work/inputs/targets.tsv \
+  --model-executor local
+bgcv_docker project validate --project /work/my-study
+bgcv_docker project run --project /work/my-study --target family_a --stage discover
 ```
 
-Open the discovery report from the project page. Select the loci, save your
-choices and export the decisions. Use the actual path of that download:
+Open the discovery report from the project page. Select and save loci for
+follow-up, then export decisions as `work/my-study/loci.decisions.tsv`.
 
 ```sh
-bgcv project decisions --project work/my-study --target family_a \
-  --stage discover --file /path/to/loci.review.draft.json
+bgcv_docker project decisions --project /work/my-study --target family_a \
+  --stage discover --file /work/my-study/loci.decisions.tsv
 ```
 
 ### 2. Prepare and review models
 
-Set up the predictor and build the local protein database once. Replace
-`inputs/proteins.faa` with the versioned naming catalogue for your study.
-If the vertebrate weight download fails checksum verification, see
-[using an existing verified predictor cache](docs/SETUP_AND_DOWNLOAD.md#predictor-and-naming-caches).
+The image includes the predictor runtime. Stage 2 reads verified model files
+from `$BGCV_CACHE/tiberius`. If you already prepared that cache, proceed to
+the protein database command below. For a fresh vertebrate cache, put the
+original pinned archive in `work/weights/vertebrates.tar.gz` and import it once.
+The upstream vertebrate URL now serves a different version. The Docker
+manual shows [how to find and verify the pinned archive or prepare the mammalian
+model](docs/DOCKER.md#prepare-the-models-once).
 
 ```sh
-bgcv setup-predictor --predictor-cache work/cache/tiberius --models vertebrates
-bgcv prepare-protein-database --fasta inputs/proteins.faa --out work/cache/protein-db
+bgcv_docker setup-predictor --models-only --models vertebrates \
+  --model-archives /work/weights
+bgcv_docker prepare-protein-database --fasta /work/inputs/proteins.faa \
+  --out /work/protein-db
 ```
 
-Add these options to `work/my-study/project.json`, keeping its other fields.
-These paths are relative to the project file.
+Use a versioned protein FASTA for the naming database. In
+`work/my-study/project.json`, add the database path under `options`, keeping
+the existing project fields. It is relative to `project.json`. Preparation
+uses annotated neighbors to define its windows by default. For assemblies
+without usable annotations, see [the window policies](docs/STAGE2.md#reannotation-bounds-from-preliminary-synteny).
 
 ```json
 {
   "options": {
     "prepare-models": {
-      "protein_db": "../cache/protein-db",
-      "predictor_cache": "../cache/tiberius"
+      "protein_db": "../protein-db"
     }
   }
 }
 ```
 
 ```sh
-bgcv project plan --project work/my-study --target family_a --stage prepare-models
-bgcv project run --project work/my-study --target family_a --stage prepare-models
+bgcv_docker project plan --project /work/my-study --target family_a --stage prepare-models
+bgcv_docker project run --project /work/my-study --target family_a --stage prepare-models
 ```
 
-If an unsealed local run stops after saving its checkpoint, repeat the run
-command with `--resume`. For a managed queue, use `bgcv project sync --project
-work/my-study` after the queue finishes. See [Stage 2 recovery](docs/STAGE2.md#continue-an-interrupted-run).
-
-For interactive alignment and tree calculations, build the local review
-launcher once from the source checkout (Go 1.23+) and package this target.
+BGCV stops again when the models are ready. Package the review and start its
+browser session on localhost.
 
 ```sh
-python scripts/build_review.py --out work/review-runtime
-export GCF_REVIEW_BIN_DIR="$PWD/work/review-runtime"
-bgcv project review --project work/my-study --target family_a \
-  --app-out work/my-study/family-a-review
+bgcv_docker project review --project /work/my-study --target family_a \
+  --app-out /work/my-study/family-a-review
+docker run --rm --hostname bgcv --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  --publish 127.0.0.1:8765:8765 \
+  --mount "type=bind,src=$BGCV_WORK,dst=/work" \
+  --mount "type=bind,src=$BGCV_CACHE,dst=/cache" bgcv:local \
+  review-workflow --app /work/my-study/family-a-review --container-port 8765
 ```
 
-Run `Start_review` for your platform in `work/my-study/family-a-review`.
-Choose the coding models, check the alignment and tree,
-inspect synteny, confirm the final models and export the report input JSON.
-For a static review page, omit `--app-out` and open the review from the project page.
+Open the URL printed by the launcher. Save the coding model choices, inspect
+the alignment and tree, review synteny, and assign the final model roles.
+Select **Download Stage 3 input** and save the file as
+`work/my-study/review.json`. Use **Finish and clean up** to close the session
+with the review saved. For an interrupted preparation run, see
+[Stage 2 recovery](docs/STAGE2.md#continue-an-interrupted-run).
 
 ### 3. Build the report and score
 
 ```sh
-bgcv project handoff --project work/my-study --target family_a \
-  --file /path/to/Stage4-input.json
-bgcv project run --project work/my-study --target family_a --stage report
+bgcv_docker project handoff --project /work/my-study --target family_a \
+  --file /work/my-study/review.json
+bgcv_docker project run --project /work/my-study --target family_a --stage report
 ```
 
-Return to the project page to open the report and score table. The project keeps
-earlier attempts and decisions. For prepared checkpoints, managed execution or
-an explicit refresh of the project overview, see [project commands](docs/PROJECTS.md).
+Open `work/my-study/project-report.html` for the dossier and the current TSV
+under `project-exports/`. Earlier attempts and decisions remain in the
+project. See [project commands](docs/PROJECTS.md) for managed execution,
+existing checkpoints and refreshing the overview.
 
 ## Reports and optional portable apps
 
