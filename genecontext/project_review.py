@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-from .project import atomic, now, verify_record
+from .project import atomic, now, verify_discovery_query, verify_record
 from .sequence import sha256
 
 
@@ -27,6 +27,7 @@ def prepared_checkpoint(project, state, tid, full=False, *, allow_partial=False)
         choice = project.decision(state, upstream)
         if choice and choice['sha256'] != parent.get('decision_sha256'):
             raise ValueError('Prepared models belong to an earlier Stage 1 selection')
+        verify_discovery_query(project, tid, upstream['output'])
     return parent
 
 
@@ -143,23 +144,48 @@ def handoff(project,state,tid,full=False,*,review=None):
     return entry
 
 
-def plan_final(project,tid,new_attempt=False,state=None):
+def final_request(project, tid, entry, output):
     from .project import signature
-    from .project_run import argv_for,options_argv,input_files
+    from .project_run import options_argv, input_files
     from .cli import parser
+    from .manual_conservation import active_context
+    options = project.options(tid, 'stage4')
+    defaults=['--genomes',str(project.genomes)]
+    if 'synteny_cache' not in options:
+        defaults += ['--synteny-cache',str(project.store/'cache'/'synteny')]
+    args=parser().parse_args(['report','--handoff',str(project.root/entry['object']),'--out',str(output),
+                              *defaults,*options_argv(project,tid,'stage4')])
+    envelope = json.loads(Path(args.handoff).read_text())
+    active_context(args, json.loads(envelope['payload']).get('scoring_context'))
+    inputs=dict(input_files(project,tid,args),handoff_sha256=entry['sha256'])
+    key=signature(dict(target=project.target(tid),handoff=entry['sha256'],review=entry['review_id'],options=options,inputs=inputs))
+    return args, inputs, key
+
+
+def verify_current_final(run, args, key):
+    from .conservation import verify_scores
+    if run.get('config_sha256') != key:
+        raise ValueError('Report inputs or options changed.')
+    verify_scores(run['output'], args.score_references,
+                  standard_file=args.scoring_standard, evidence_file=args.scoring_evidence)
+
+
+def plan_final(project,tid,new_attempt=False,state=None):
+    from .project_run import argv_for
     import sys
     state=state or project.load();entry=handoff(project,state,tid,True)
     if not entry:raise ValueError('Import the explicit final model/context export with project handoff first')
-    defaults=['--genomes',str(project.genomes)]
-    if 'synteny_cache' not in project.options(tid,'stage4'):
-        defaults += ['--synteny-cache',str(project.store/'cache'/'synteny')]
-    args=parser().parse_args(['report','--handoff',str(project.root/entry['object']),'--out',str(project.store/'runs'/tid/'stage4'/uuid4().hex),*defaults,*options_argv(project,tid,'stage4')])
-    inputs=dict(input_files(project,tid,args),handoff_sha256=entry['sha256'])
-    key=signature(dict(target=project.target(tid),handoff=entry['sha256'],review=entry['review_id'],options=project.options(tid,'stage4'),inputs=inputs))
     current=project.current(state,tid,'stage4')
+    output = project.store/'runs'/tid/'stage4'/uuid4().hex
+    args, inputs, key = final_request(project, tid, entry, output)
     if current and not new_attempt:
-        if current.get('config_sha256')==key and current.get('checkpoint'):
-            verify_record(current,True);return dict(action='reuse',target=tid,stage='stage4',output=current['output'],run_id=current['id'])
+        if current.get('checkpoint') and current['status'] == 'completed':
+            try:
+                verify_current_final(current, args, key)
+            except (OSError, ValueError, KeyError) as error:
+                raise ValueError(f'{error} Use --new-attempt to retain the previous report.') from error
+            verify_record(current,True)
+            return dict(action='reuse',target=tid,stage='stage4',output=current['output'],run_id=current['id'])
         raise ValueError('A final result/attempt exists; --new-attempt retains it in history')
     return dict(action='run',target=tid,stage='stage4',output=args.out,argv=[sys.executable,'-m','bgcv',*argv_for(args)],config_sha256=key,
         source_run_id=project.current(state, tid, 'stage2')['id'],decision_sha256=entry['sha256'],inputs=inputs,windows=None,executor='local',next_stop='stage4',automatic_next_stage=False)
@@ -182,6 +208,13 @@ def status(project,state,rows):
                 if not final or run.get('decision_sha256')!=final['sha256']:
                     selected['stage4'].update(status='stale', ready_for_report=bool(final),
                                               detail='Final handoff changed; previous result retained.')
+                elif selected['stage4']['status'] == 'completed':
+                    try:
+                        args, _, key = final_request(project, tid, final, run['output'])
+                        verify_current_final(run, args, key)
+                    except (OSError, ValueError, KeyError) as error:
+                        selected['stage4'].update(status='stale', ready_for_report=True,
+                                                  detail=str(error))
             elif final and not run:selected['stage4']['status']='ready'
         except (ValueError,OSError,KeyError) as error:
             selected['stage3'].update(status='stale',detail=str(error))

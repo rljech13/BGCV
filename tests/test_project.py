@@ -78,6 +78,7 @@ class ProjectSafety(unittest.TestCase):
                 return type('Result', (), {'returncode': 9})()
 
             with (patch('genecontext.project_run.verify_record'),
+                  patch('genecontext.project_run.verify_discovery_query'),
                   patch('genecontext.project.validate_decision'),
                   patch('genecontext.stage1.verify', return_value=(root, {})),
                   patch('genecontext.stage2.planned_regions', return_value=([], {}, [], [])),
@@ -97,6 +98,53 @@ class ProjectSafety(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'inputs or options changed'):
                     run_stage(p, 'custom', 'stage2', resume=True)
                 self.assertEqual(execute.call_count, 2)
+
+    def test_discovery_import_and_current_status_require_exact_query(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = study(root)
+            source = root/'discovery'
+            source.mkdir()
+            query = root/'query.faa'
+            actual_query = query.read_bytes()
+            different_query = b'>q\nMACE\n'
+            query.write_bytes(different_query)
+            data = dict(schema='blast_loci_v1', review_id='control',
+                        config=dict(gene='TEST', query_type='protein'),
+                        query_provenance=dict(sha256=sha256(query), metadata_sha256=None))
+            query.write_bytes(actual_query)
+            (source/'evidence.json').write_text(json.dumps(data))
+            (source/'queries.fasta').write_bytes(different_query)
+            (source/'manifest.json').write_text('{}')
+            (source/'loci.tsv').write_text('locus_id\n')
+            seal(source)
+            with self.assertRaisesRegex(ValueError, 'query FASTA differs'):
+                attach(project, 'custom', 'stage1', source)
+            self.assertIsNone(project.current(project.load(), 'custom', 'stage1'))
+            query.write_bytes(different_query)
+            attach(project, 'custom', 'stage1', source)
+            self.assertEqual(status_rows(project)[0]['status'], 'awaiting_review')
+            query.write_bytes(actual_query)
+            self.assertEqual(status_rows(project)[0]['status'], 'stale')
+            with self.assertRaisesRegex(ValueError, 'query FASTA differs'):
+                attach(project, 'custom', 'stage1', source)
+
+    def test_overview_leaves_existing_tables_intact_and_links_current_exports(self):
+        from genecontext.project_report import write_report
+        with tempfile.TemporaryDirectory() as tmp:
+            project = study(Path(tmp))
+            existing = project.root/'project-conservation.tsv'
+            existing.write_bytes(b'user table\n')
+            first = write_report(project)
+            self.assertEqual(write_report(project)['exports'], first['exports'])
+            edited = Path(first['exports'][existing.name])
+            edited.write_bytes(b'edited export\n')
+            new = write_report(project)
+            self.assertEqual(existing.read_bytes(), b'user table\n')
+            self.assertEqual(edited.read_bytes(), b'edited export\n')
+            current = Path(new['exports'][existing.name])
+            self.assertNotEqual(edited, current)
+            self.assertIn(current.relative_to(project.root).as_posix(), Path(new['report']).read_text())
 
     def test_native_stage2_checkpoint_without_separate_manifest_can_open_review(self):
         with tempfile.TemporaryDirectory() as tmp:

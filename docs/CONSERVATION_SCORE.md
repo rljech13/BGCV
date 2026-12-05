@@ -165,8 +165,11 @@ Both native handoff and legacy checkpoint routes produce:
 - `conservation_scores.tsv`: per-model components, scores and availability;
 - `final_table.tsv` / `special_cases.tsv`: the same scalar score fields;
 - `project-report.html`: project-wide primary-model score matrix and model links;
-- `project-conservation.tsv`: current primary model data across the study;
-- `project-conservation-cells.tsv`: every displayed gene/assembly cell, including unavailable cases.
+- `project-exports/<export>/project-conservation.tsv`: current primary model data across the study;
+- `project-exports/<export>/project-conservation-cells.tsv`: every displayed gene/assembly cell, including unavailable cases.
+
+The overview links the current export. Reports marked stale do not contribute
+scores to the current matrix or TSV.
 
 Reference sequences, selected protein/CDS, cohort/alignment, HSP measurements,
 structural measurements, source checkpoint and scoring code are fingerprinted.

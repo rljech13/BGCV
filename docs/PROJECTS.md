@@ -5,6 +5,9 @@ Open `project-report.html` in the same folder as `project.json`. BGCV creates
 the overview at initialization and refreshes it after project actions that
 change the study. It links the current reports even when their files live in
 the hidden ledger. Use `bgcv project report --project STUDY` to refresh it on demand.
+The overview links its current TSVs under `project-exports/`. Each distinct
+set of tables gets its own folder. Existing tables, including older copies in
+the project root, stay intact.
 References can represent a gene, a family or a reviewed copy group. Their
 labels do not select different code paths.
 
@@ -28,6 +31,11 @@ TSV. Query types are `protein`, `cds` and `dna`. Options use native CLI destinat
 names with underscores; unknown options fail validation. Input/output and
 handoff paths are owned by the project, never arbitrary option overrides.
 Global options can be overridden within a target's `options` object.
+An attached discovery must match the target's query type and the checksums of
+the query FASTA and any query metadata. If those inputs change, run discovery
+again with `--new-attempt`. A final report becomes stale when its handoff,
+scoring options, checked inputs or scoring implementation change. Refresh the
+overview to see that status and build a new report with `--new-attempt`.
 
 For annotations using chromosome names different from NCBI genomic FASTA
 accessions, supply the matching official `assembly_report` in the genome TSV.

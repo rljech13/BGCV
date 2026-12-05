@@ -165,6 +165,21 @@ class SequentialStudy(unittest.TestCase):
             self.assertEqual(hashes(source),before)
             self.assertEqual([r for r in status_rows(p) if r['stage']=='stage2'][0]['status'],'reviewed')
             self.assertEqual([r for r in status_rows(p) if r['stage']=='stage4'][0]['status'],'completed')
+            settings = json.loads(p.path.read_text())
+            settings['options']['stage4']['synteny_mode'] = 'none'
+            p.path.write_text(json.dumps(settings))
+            changed = Project(p.path)
+            row = next(r for r in status_rows(changed) if r['stage'] == 'stage4')
+            self.assertEqual(row['status'], 'stale')
+            self.assertIn('inputs or options changed', row['detail'])
+            with self.assertRaisesRegex(ValueError, 'Use --new-attempt'):
+                plan(changed, 'custom', 'stage4')
+            from genecontext.project_report import write_report as overview
+            refreshed = overview(changed)
+            self.assertIn('Report needs updating', home.read_text())
+            with Path(refreshed['exports']['project-conservation.tsv']).open() as stream:
+                self.assertEqual(len(stream.readlines()), 1)
+            self.assertTrue((output/'report.html').is_file())
 
     def test_new_stage1_selection_blocks_reuse_of_old_model_preparation(self):
         from genecontext.project_review import prepared_checkpoint

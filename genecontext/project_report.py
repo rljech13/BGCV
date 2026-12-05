@@ -1,20 +1,21 @@
 """Offline project overview and manuscript score matrix; never starts jobs."""
 import csv
+import hashlib
 from html import escape
+import io
 from os import replace
 from pathlib import Path
 from shlex import join
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, mkdtemp
 from urllib.parse import quote
 
 from .project_run import status_rows
-from .sequence import write_tsv
 
 
-def conservation_matrix(project, statuses):
+def conservation_matrix(project, statuses, state):
     from .conservation import verify_scores
     import json
-    state=project.load();panels=[];all_rows=[]
+    panels=[];all_rows=[]
     with project.genomes.open() as stream:
         genomes=list(csv.DictReader(stream,delimiter='\t'))
     for tid,target in project.targets.items():
@@ -66,13 +67,50 @@ def conservation_matrix(project, statuses):
             cells.append('<td style="text-align:center;background:rgb('+','.join(map(str,rgb))+')"><a style="color:'+color+'" href="'+escape(url,quote=True)+'" title="'+escape(title,quote=True)+'">'+escape(p['label'])+'</a></td>')
         body.append('<tr><th>'+escape(name)+'</th>'+''.join(cells)+'</tr>')
     fields=list(dict.fromkeys(k for r in all_rows for k in r))or ['target','model_id','score_earned_100','score_assessed_max']
-    write_tsv(project.root/'project-conservation.tsv',all_rows,fields)
-    write_tsv(project.root/'project-conservation-cells.tsv',matrix_records,list(matrix_records[0]) if matrix_records else ['gene','genome_id','score_label'])
-    return heading+'<p><a href="project-conservation.tsv" download>Current primary model scores · TSV</a> · <a href="project-conservation-cells.tsv" download>All heatmap cells · TSV</a></p><div class="scroll"><table><thead>'+header+'</thead><tbody>'+''.join(body)+'</tbody></table></div>'
+    cell_fields = list(matrix_records[0]) if matrix_records else ['gene','genome_id','score_label']
+    return dict(html='<div class="scroll"><table><thead>'+header+'</thead><tbody>'+''.join(body)+'</tbody></table></div>',
+                heading=heading, tables={
+                    'project-conservation.tsv': tsv_bytes(all_rows, fields),
+                    'project-conservation-cells.tsv': tsv_bytes(matrix_records, cell_fields)})
+
+
+def tsv_bytes(rows, fields):
+    output = io.StringIO(newline='')
+    writer = csv.DictWriter(output, fieldnames=fields, delimiter='\t', extrasaction='ignore')
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue().encode('utf-8')
+
+
+def publish_tables(project, tables):
+    """Reuse identical outputs and publish changed tables beside existing files."""
+    parent = project.root/'project-exports'
+    if parent.is_symlink():
+        raise ValueError('Project export directory must be inside the project')
+    parent.mkdir(exist_ok=True)
+    digest = hashlib.sha256()
+    for name, contents in tables.items():
+        digest.update(name.encode())
+        digest.update(hashlib.sha256(contents).digest())
+    folder = parent/digest.hexdigest()[:20]
+    try:
+        folder.mkdir()
+    except FileExistsError:
+        # An edited table or a partial previous write stays intact.
+        if not folder.is_symlink() and all(
+                not (folder/name).is_symlink() and (folder/name).is_file()
+                and (folder/name).read_bytes() == contents for name, contents in tables.items()):
+            return {name: str(folder/name) for name in tables}
+        folder = Path(mkdtemp(prefix=folder.name+'-', dir=parent))
+    for name, contents in tables.items():
+        with (folder/name).open('xb') as handle:
+            handle.write(contents)
+    return {name: str(folder/name) for name in tables}
 
 
 def write_report(project):
-    rows=status_rows(project);body=[]
+    state = project.load()
+    rows=status_rows(project,state);body=[]
     for tid,target in project.targets.items():
         cells=[]
         target_rows = {row['stage']: row for row in rows if row['target'] == tid}
@@ -102,8 +140,14 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     path = project.root/'project-report.html'
     if path.exists() and not any(title in path.read_text() for title in ['<title>Gene Context study</title>', '<title>BGCV · study</title>']):
         raise ValueError('Refusing to replace an unrelated project-report.html')
+    matrix = conservation_matrix(project, rows, state)
+    exports = publish_tables(project, matrix['tables'])
+    primary = quote(Path(exports['project-conservation.tsv']).relative_to(project.root).as_posix())
+    cells = quote(Path(exports['project-conservation-cells.tsv']).relative_to(project.root).as_posix())
+    scores = (matrix['heading']+f'<p><a href="{primary}" download>Current primary model scores · TSV</a>'
+              f' · <a href="{cells}" download>All heatmap cells · TSV</a></p>'+matrix['html'])
     html = (html.replace('__NAME__', escape(project.data['name'])).replace('__ROWS__', ''.join(body))
-            .replace('__SCORES__', conservation_matrix(project, rows))
+            .replace('__SCORES__', scores)
             .replace('__REFRESH__', command(project, 'report')))
     with NamedTemporaryFile(mode='w', encoding='utf-8', dir=project.root, delete=False) as handle:
         temporary = Path(handle.name)
@@ -113,7 +157,7 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
             replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
-    return dict(report=str(path),calculations_started=False)
+    return dict(report=str(path), exports=exports, calculations_started=False)
 
 
 def report_link(project, value, label):

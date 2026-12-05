@@ -276,12 +276,33 @@ def verify_record(run, full=False):
     return info
 
 
+def verify_discovery_query(project, tid, source):
+    """Bind a sealed discovery to the project's exact query input files."""
+    target = project.target(tid)
+    data = json.loads((Path(source)/'evidence.json').read_text())
+    config = data.get('config', {})
+    provenance = data.get('query_provenance', {})
+    if config.get('gene') != target['gene']:
+        raise ValueError('Stage 1 search-group name differs from target gene')
+    if config.get('query_type') != target['query_type']:
+        raise ValueError('Stage 1 query type differs from the project target')
+    if not provenance.get('sha256'):
+        raise ValueError('Stage 1 checkpoint lacks the original query checksum. Run discovery for this target.')
+    if provenance['sha256'] != sha256(path_from(project.root, target['query'])):
+        raise ValueError('Stage 1 query FASTA differs from the project target. Run discovery with the configured query.')
+    metadata = target.get('query_metadata')
+    metadata_hash = sha256(path_from(project.root, metadata)) if metadata else None
+    if provenance.get('metadata_sha256') != metadata_hash:
+        raise ValueError('Stage 1 query metadata differs from the project target')
+
+
 def validate_decision(project, tid, run, path):
     stage = run['stage']; source = Path(run['output'])
     verify_record(run, full=True)
     if run['checkpoint']['status'] == 'completed_with_errors':
         raise ValueError('Resolve checkpoint errors before recording a handoff')
     if stage == 'stage1':
+        verify_discovery_query(project, tid, source)
         from .stage1 import verify, validate_decisions
         _, data = verify(source)
         if path.suffix.lower() == '.json':
@@ -319,15 +340,14 @@ def attach(project, tid, stage, source, new_attempt=False):
         if project.store.is_relative_to(Path(source).resolve()):
             raise ValueError('Keep project metadata outside the imported scientific checkpoint')
         info = checkpoint(stage, source)
+        if stage == 'stage1':
+            verify_discovery_query(project, tid, info['path'])
         current = project.current(state, tid, stage)
         same_checkpoint = current and current.get('checkpoint') == info
         if current and not new_attempt:
             if same_checkpoint:
                 return current
             raise ValueError('A current result already exists; --new-attempt retains it in history')
-        target = project.target(tid)
-        if stage == 'stage1' and info['gene'] != target['gene']:
-            raise ValueError('Stage 1 search-group name differs from target gene; describe the shared panel explicitly')
         parent = project.current(state, tid, STAGES[STAGES.index(stage)-1]) if stage != 'stage1' else None
         if parent:
             verify_record(parent, True)

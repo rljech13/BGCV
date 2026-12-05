@@ -9,7 +9,7 @@ import sys
 from uuid import uuid4
 
 from .project import (Project, STAGES, PATH_OPTIONS, atomic, attach, checkpoint, executable_from,
-                      init, now, path_from, record_decision, signature, verify_record)
+                      init, now, path_from, record_decision, signature, verify_record, verify_discovery_query)
 from .sequence import sha256
 from .naming import COMMAND_NAMES, STUDY_STEPS
 
@@ -137,6 +137,16 @@ def input_files(project, tid, args):
                         path = Path(row[key]); stat = path.stat()
                         fingerprints[str(path)] = [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns]
     result=dict(files={str(p): sha256(p) for p in sorted(paths)}, datasets=fingerprints)
+    if args.command == 'stage4' and getattr(args, 'structures', None):
+        catalogue = Path(args.structures)
+        structure_inputs = {}
+        for entry in json.loads(catalogue.read_text())['entries']:
+            for field in ('file', 'pae_file'):
+                if entry.get(field):
+                    path = (catalogue.parent/entry[field]).resolve()
+                    stat = path.stat()
+                    structure_inputs[str(path)] = [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns]
+        result['structures'] = structure_inputs
     if args.command=='stage4' and getattr(args,'synteny_mode','auto')!='none':
         from .synteny_auto import runtime_environment
         result['synteny_environment']=runtime_environment()
@@ -179,6 +189,12 @@ def status_rows(project, state=None):
                                 row['detail'] = 'Upstream result or selected decisions differ; this historical run is retained.'
                     except (OSError, ValueError, KeyError) as error:
                         row.update(status='integrity_error', detail=str(error))
+                    else:
+                        if stage == 'stage1':
+                            try:
+                                verify_discovery_query(project, tid, run['output'])
+                            except (OSError, ValueError) as error:
+                                row.update(status='stale', detail=str(error))
                 elif row['status'] == 'running':
                     row['status'] = 'running_or_interrupted'
                     row['detail'] = 'No verified completion yet. Use sync after completion; no automatic retry.'
