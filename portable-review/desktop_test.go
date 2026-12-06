@@ -9,6 +9,15 @@ import (
 	"testing"
 )
 
+func studyTestRoot(t *testing.T) string {
+	t.Helper()
+	work, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return work
+}
+
 func TestStudyBrowserRequiresLoopbackSession(t *testing.T) {
 	s := &studyBrowser{origin: "http://127.0.0.1:9876", token: strings.Repeat("a", 64)}
 	request := func(method, host, path, origin string, cookie *http.Cookie) *httptest.ResponseRecorder {
@@ -42,7 +51,7 @@ func TestStudyBrowserRequiresLoopbackSession(t *testing.T) {
 }
 
 func TestStudyBrowserAddsHandoffToSavedLocusReport(t *testing.T) {
-	work := t.TempDir()
+	work := studyTestRoot(t)
 	path := filepath.Join(work, "discovery")
 	if err := os.Mkdir(path, 0700); err != nil {
 		t.Fatal(err)
@@ -76,7 +85,7 @@ func TestStudyBrowserAddsHandoffToSavedLocusReport(t *testing.T) {
 }
 
 func TestStudyBrowserRestoresRegisteredChoicesAndDrafts(t *testing.T) {
-	work := t.TempDir()
+	work := studyTestRoot(t)
 	run := filepath.Join(work, ".gcf", "runs", "gene", "stage1", "test-run")
 	if err := os.MkdirAll(run, 0700); err != nil {
 		t.Fatal(err)
@@ -117,7 +126,7 @@ func TestStudyBrowserRestoresRegisteredChoicesAndDrafts(t *testing.T) {
 }
 
 func TestStudyBrowserRoutesReportsAndDraftsToSelectedGene(t *testing.T) {
-	work := t.TempDir()
+	work := studyTestRoot(t)
 	root := &studyBrowser{
 		work: work, project: "/work", target: "first", title: "Two genes",
 		origin: "http://127.0.0.1:9876", token: strings.Repeat("f", 64),
