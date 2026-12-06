@@ -43,7 +43,12 @@ function hydrateReport(payload){
 }
 const DATA=hydrateReport(__DATA__);
 const $=id=>document.getElementById(id), qmap=new Map(DATA.queries.map(q=>[q.id,q])), lmap=new Map(DATA.loci.map(l=>[l.locus_id,l]));
-if(DATA.candidate_limit){const c=DATA.candidate_limit;$('candidateLimit').hidden=false;$('candidateLimit').textContent=`Candidate pool: ${c.retained_loci} of ${c.discovered_loci} discovered loci; maximum ${c.maximum_per_assembly} for this gene in each assembly. Candidates are retained by weighted BLAST review rank within each assembly. Omitted loci remain in the original evidence and are not biological rejections.`}
+const candidateLimit=DATA.candidate_limit;
+if(candidateLimit&&candidateLimit.retained_loci<candidateLimit.discovered_loci){
+ const c=candidateLimit;
+ $('candidateLimit').hidden=false;
+ $('candidateLimit').textContent=`This review includes ${c.retained_loci} of ${c.discovered_loci} discovered loci (up to ${c.maximum_per_assembly} per assembly). The full search results retain the remaining candidates.`;
+}
 const reviewRank=l=>DATA.review_ranking.loci[l.locus_id];
 const groups=new Map(DATA.genomes.map(g=>[g.genome_id,DATA.loci.filter(l=>l.genome_id===g.genome_id).sort((a,b)=>reviewRank(a).rank-reviewRank(b).rank)]));
 const state=new Map(DATA.genomes.map(g=>[g.genome_id,{action:'',reason:'',notes:'',committed:false,selected:[],overrides:{}}]));
@@ -137,7 +142,16 @@ const origins=DATA.early_synteny?.source_resolution||[];
 const originMap=new Map(origins.map(r=>[r.query,r]));
 $('queryPanel').append(table(['Query variant','Species / source gene','Length','Source neighborhood'],DATA.queries.flatMap(q=>q.members.map(m=>{const r=originMap.get(m.query),refs=(DATA.early_synteny?.references||[]).filter(x=>(x.queries||[]).includes(m.query));return[m.query,[m.species,m.reference_label||m.gene_symbol,m.gene_id?'GeneID '+m.gene_id:''].filter(Boolean).join(' · '),q.sequence.length+' '+unit,refs.length?refs.map(x=>species(x.genome_id)+' · '+x.name).join('; ')+(r?.context_binding_only?' · Source identifier linked; sequence differs from this annotation release':''):((r?.status||'Unavailable')+(r?.metadata_lookup?.status?' · '+r.metadata_lookup.status.replaceAll('_',' '):''))]}))));
 const mismatches=origins.filter(r=>r.context_binding_only),missingOrigins=origins.filter(r=>!(r.sources||[]).length);
-if(mismatches.length||missingOrigins.length){$('sourceWarnings').hidden=false;$('sourceWarnings').append(document.createTextNode(`${origins.length-missingOrigins.length} / ${origins.length} query variants have source context. ${missingOrigins.length?missingOrigins.length+' unresolved; ':''}${mismatches.length?mismatches.length+' source bindings have sequence differences. ':''}`));const link=el('a','View every source');link.href='#sourceOrigins';link.addEventListener('click',()=>{$('sourceOrigins').open=true});$('sourceWarnings').append(link)}
+if(mismatches.length||missingOrigins.length){
+ const summary=$('sourceWarnings');
+ summary.hidden=false;
+ summary.className=mismatches.length?'notice':'muted';
+ summary.textContent=mismatches.length
+  ?`${mismatches.length} query-source mappings have sequence differences. `
+  :`Source neighborhoods unavailable for ${missingOrigins.length} of ${origins.length} query variants. `;
+ const link=el('a','View query origins');link.href='#sourceOrigins';
+ link.addEventListener('click',()=>$('sourceOrigins').open=true);summary.append(link);
+}
 if(mismatches.length)$('sourceResolution').append(el('p',`${mismatches.length} query source neighborhoods are linked by explicit source identifiers; the original query sequences differ from the supplied annotation release. See the query-source table above.`,'notice'));
 
 

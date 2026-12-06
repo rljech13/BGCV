@@ -7,7 +7,8 @@ const sequential=!!document.querySelector('meta[name="gcf-review-flow"][content=
 let canPersist=!window.GCFStorageUnavailable;
 const localStorage=window.GCFStorage||(()=>{try{const s=window.localStorage,k='gcf-storage-check-'+Math.random();s.setItem(k,'1');s.removeItem(k);return s}catch(e){canPersist=false;const memory=new Map();return {getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}}})();
 let token=new URLSearchParams(location.search).get('review_token')||'';
-const hosted=!token&&location.protocol!=='file:';let pool='',connectPromise=null,polling=false,activePhase='alignment';
+const fileReview=location.protocol==='file:';
+const hosted=!token&&!fileReview;let pool='',connectPromise=null,polling=false,activePhase='alignment';
 const workspaceKey='gcf-review-workspace-'+seed.stage+'-'+seed.review_id;
 let workspace=localStorage.getItem(workspaceKey);if(!workspace){workspace=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>n.toString(16).padStart(2,'0')).join('');localStorage.setItem(workspaceKey,workspace)}
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
@@ -28,17 +29,22 @@ for(const [id,label]of [['protein','Protein'],['cds','Codon-guided CDS']]){const
 const filter=node('input');filter.type='search';filter.placeholder='Find organism, accession or source';filter.setAttribute('aria-label','Find CDS candidate');
 const more=node('input');more.type='checkbox';more.setAttribute('aria-label','Show additional CDS models');
 const moreLabel=node('label');moreLabel.append(more,document.createTextNode(' Show alternative CDS models'));
-const calc=node('button','Recalculate alignment');calc.id='realignSelected';calc.type='button';
+const calc=node('button','Recalculate alignment');calc.id='realignSelected';calc.type='button';calc.disabled=true;
 const exportButton=node('button','Download current alignment + native sequences · ZIP');exportButton.type='button';exportButton.disabled=true;
 const stop=node('button','Finish and clean up');stop.type='button';stop.disabled=true;
-const launch=node('a','Download local recalculation app · ZIP');launch.href='review_app.zip';launch.download='';
+const runnerNotice=node('p');runnerNotice.id='reviewRunnerNotice';runnerNotice.className='muted';runnerNotice.setAttribute('role','status');
+const runnerMessage=node('span','Connecting to the calculation runner…');
+const launch=node('a','Download review app · ZIP');launch.href='review_app.zip';launch.download='';
 launch.hidden=seed.portable_available===false;
+const reconnect=node('button','Reconnect');reconnect.type='button';reconnect.hidden=true;
+runnerNotice.append(runnerMessage,document.createTextNode(' '),launch,document.createTextNode(' '),reconnect);
+(document.getElementById('pageTitle')||host).after(runnerNotice);
 const status=node('p');status.id='realignStatus';status.setAttribute('role','status');
 const list=node('div');list.className='interactive-models';
 const canvas=node('div');canvas.className='interactive-alignment';canvas.id='interactiveAlignment';
 const info=node('p');info.className='muted';
 tools.append(group,kind,filter,moreLabel,calc,exportButton,stop);
-const importLabel=node('label','Import Stage 2 decisions '),importFile=node('input');importFile.type='file';importFile.accept='.json';importFile.setAttribute('aria-label','Import alignment model choices');importLabel.append(importFile);tools.append(importLabel);host.append(title,help,launch,tools,status,list,info,canvas);
+const importLabel=node('label','Import Stage 2 decisions '),importFile=node('input');importFile.type='file';importFile.accept='.json';importFile.setAttribute('aria-label','Import alignment model choices');importLabel.append(importFile);tools.append(importLabel);host.append(title,help,tools,status,list,info,canvas);
 importFile.addEventListener('change',async()=>{
  const file=importFile.files[0];if(running||!file)return;
  try{
@@ -66,7 +72,16 @@ function alignmentMatchesModels(ids){const saved=savedAlignment();if(!saved)retu
 function treeKey(){return storage+'-tree-members-'+group.value+'-'+(savedAlignment()?.id||'')}
 function treeIDs(){const saved=savedAlignment();if(!saved)return [];let ids;try{ids=JSON.parse(localStorage.getItem(treeKey())||'null')}catch(e){}return saved.ids.filter(id=>!Array.isArray(ids)||ids.includes(id))}
 function showError(message,phase=activePhase){lastError={phase,message};status.textContent=message;notify()}
-function notify(){if(sequential)for(const c of canvas.querySelectorAll('[data-tree-member]'))c.disabled=running;if(sequential)host.dispatchEvent(new CustomEvent('gcf-review-state',{detail:{result,ids:currentModels().filter(s=>chosen.has(s.id)).map(s=>s.id),running}}))}
+function notify(){
+ calc.disabled=running||!connected;
+ stop.disabled=running||!connected;
+ if(sequential)for(const c of canvas.querySelectorAll('[data-tree-member]'))c.disabled=running;
+ if(sequential)host.dispatchEvent(new CustomEvent('gcf-review-state',{detail:{result,ids:currentModels().filter(s=>chosen.has(s.id)).map(s=>s.id),running}}));
+}
+function runnerUnavailable(message){
+ connected=false;runnerMessage.textContent=message;runnerNotice.hidden=false;
+ reconnect.hidden=fileReview;reconnect.disabled=false;exportButton.disabled=true;notify();
+}
 function save(){localStorage.setItem(storage,JSON.stringify([...chosen]));notify();}
 function inputChanged(){
  if(seed.stage===2&&typeof state!=='undefined'&&!imported){
@@ -181,7 +196,7 @@ function draw(){
  }canvas.append(fragment);
 }
 function setRunning(value){
- running=value;calc.disabled=value;calc.textContent=sequential?(value?'Building alignment…':'Save models and build alignment'):seed.workflow==='gcf_alignment_first_v1'?(value?'Rebuilding alignment + tree…':'Rebuild alignment + tree'):(value?'Recalculating…':'Recalculate alignment');stop.disabled=value||!connected;group.disabled=value;importFile.disabled=value;renderList();notify();
+ running=value;calc.textContent=sequential?(value?'Building alignment…':'Save models and build alignment'):seed.workflow==='gcf_alignment_first_v1'?(value?'Rebuilding alignment + tree…':'Rebuild alignment + tree'):(value?'Recalculating…':'Recalculate alignment');group.disabled=value;importFile.disabled=value;renderList();notify();
 }
 function validateResult(next,expected){
  if(!next||next.review_id!==seed.review_id||next.group!==group.value||!Array.isArray(next.ids)||new Set(next.ids).size!==next.ids.length||next.ids.length<2)throw Error('Invalid result checkpoint or model set');
@@ -224,7 +239,7 @@ async function accept(next,expected){
  }
  await window.GCFStorage?.flush?.();
  result=next;
- if(!(sequential&&result.phase==='tree'))draw();exportButton.disabled=!connected;status.textContent=(sequential?(result.phase==='tree'?'Tree verified and saved':'Model selection saved; alignment verified'):'New alignment verified and saved')+' · '+result.ids.length+' sequences. Reloading this HTML keeps the result.';notify();
+ if(!(sequential&&result.phase==='tree'))draw();exportButton.disabled=!connected;status.textContent=(sequential?(result.phase==='tree'?(result.phylogeny?.status==='computed'?'Tree saved':'Tree attempt saved'):'Model selection saved; alignment verified'):'New alignment verified and saved')+' · '+result.ids.length+' sequences. Reloading this HTML keeps the result.';notify();
 }
 function restoreResult(){
  try{
@@ -255,22 +270,28 @@ async function pollHosted(initial){
  finally{polling=false;setRunning(false)}
 }
 async function connect(){
- if(location.protocol==='file:'){status.textContent=seed.portable_available===false?'Saved comparisons are available offline. Open a portable review app to recalculate alignments.':'For a standalone ZIP, start Start_review once. The same Recalculate button then runs MAFFT and saves the result.';return false}
+ if(fileReview){
+  runnerUnavailable('Saved evidence is available here. To calculate, open the local review with Start_review or use review-browser in Docker.');
+  return false;
+ }
+ reconnect.disabled=true;
  try{
   if(hosted&&!pool){const rows=seed.sequences.map(s=>[s.id,s.protein,s.cds||'',s.group]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);pool=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)))),v=>v.toString(16).padStart(2,'0')).join('')}
   const state=await(await api('status')).json();if(state.review_id!==seed.review_id)throw Error('Different report session');
-  if(hosted)token=state.token;window.GCFLocalTrimAl=!hosted&&!!state.trimal_supported;connected=true;notify();launch.hidden=true;stop.hidden=hosted;stop.disabled=false;exportButton.disabled=!result;
+  if(hosted)token=state.token;window.GCFLocalTrimAl=!hosted&&!!state.trimal_supported;connected=true;runnerNotice.hidden=true;notify();stop.hidden=hosted;exportButton.disabled=!result;
   if(!hosted&&state.scaled_tree_views&&result?.phase==='tree'&&result.phylogeny?.status==='computed'&&!result.phylogeny?.unrooted_phylogram_svg?.includes('tree-distance-scale')){
    const old=result;
    const next=await(await api('checkpoint?id='+encodeURIComponent(old.id))).json();
    if(result===old)await accept(next,old.ids);
   }
   if(state.job){if(state.job.status==='done')await accept(state.job.result,state.job.ids);else if(['queued','running'].includes(state.job.status))pollHosted(state.job);else status.textContent='Previous attempt: '+state.job.step+'. Change the selection or inspect the error before retrying.'}
-  else status.textContent=result?'Saved alignment restored. Select models and recalculate when needed.':'Ready. Select the models and press Recalculate alignment.';
+  else status.textContent=result?'Saved alignment restored.':sequential?'':'Ready. Select the sequences and press Recalculate alignment.';
   return true;
  }catch(e){
-  connected=false;
-  status.textContent=e.name==='QuotaExceededError'?'Browser storage is full. The calculation finished, but the browser could not save its alignment. Open the standalone report or free browser storage and reload.':hosted?'Recalculation service is unavailable. Reload to reconnect, or use the standalone app.':'Local runner disconnected. Start Start_review again; saved results remain available.';
+  runnerUnavailable(e.name==='QuotaExceededError'
+   ?'Browser storage is full. Free space before saving further results.'
+   :token?'The calculation runner disconnected. Start it again, then reconnect.'
+    :'This HTML page can display saved evidence. To build an alignment or tree, open the review with Start_review or use review-browser in Docker.');
   return false;
  }
 }
@@ -326,13 +347,14 @@ async function restoreUndoState(previous){
  draw();window.GCFUndoUI?.restore(previous.ui);notify();status.textContent='Previous alignment/tree state restored. Model decisions and comments are unchanged.';
  exportButton.disabled=!result||!connected;
 }
-if(sequential)window.GCFAlignmentWorkflow={captureUndoState,restoreUndoState,buildTree:()=>calculate('tree'),rebuildAlignment:()=>calculate('alignment',treeIDs()),alignmentMatchesModels,clearError:()=>{lastError=null;notify()},current:()=>({result,ids:currentModels().filter(s=>chosen.has(s.id)).map(s=>s.id),running,error:lastError}),savedAlignment,treeIDs};
+if(sequential)window.GCFAlignmentWorkflow={captureUndoState,restoreUndoState,buildTree:()=>calculate('tree'),rebuildAlignment:()=>calculate('alignment',treeIDs()),alignmentMatchesModels,clearError:()=>{lastError=null;notify()},current:()=>({result,ids:currentModels().filter(s=>chosen.has(s.id)).map(s=>s.id),running,connected,error:lastError}),savedAlignment,treeIDs};
 exportButton.addEventListener('click',async()=>{try{const response=await api('export',{ID:result.id,group:group.value});const url=URL.createObjectURL(await response.blob()),a=node('a');a.href=url;a.download='alignment_'+result.id+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){status.textContent=e.message}});
-stop.addEventListener('click',async()=>{try{await window.GCFPortableSession?.flush();await api('shutdown',{});connected=false;stop.disabled=true;status.textContent='Local runner closed. Results and decisions are retained; temporary calculation tools are removed when no other live report uses them.'}catch(e){status.textContent=e.message}});
+stop.addEventListener('click',async()=>{try{await window.GCFPortableSession?.flush();await api('shutdown',{});runnerUnavailable('Review closed. Start the runner again to continue calculating.');status.textContent=''}catch(e){status.textContent=e.message}});
 group.addEventListener('change',()=>{localStorage.setItem(storage+'-group',group.value);renderList();result=null;canvas.replaceChildren();restoreResult();if(connected)connectPromise=connect()});
 kind.addEventListener('change',()=>{undoKind=kind.value;draw()});filter.addEventListener('input',renderList);more.addEventListener('change',renderList);
 if(seed.stage===2)document.addEventListener('change',e=>{if(!host.contains(e.target))inputChanged()});
 window.GCFReview={show(){inputChanged();host.scrollIntoView({behavior:'smooth',block:'start'})}};
-renderList();restoreResult();status.textContent='Connecting to the alignment runner…';connectPromise=connect();
-setInterval(()=>{if(connected&&!running)api('status').catch(()=>{connected=false;if(!lastError)status.textContent='Runner disconnected. Saved results and decisions remain available.'})},20000);
+reconnect.addEventListener('click',()=>{connectPromise=connect()});
+renderList();restoreResult();connectPromise=connect();
+setInterval(()=>{if(connected&&!running)api('status').catch(()=>runnerUnavailable('The calculation runner disconnected. Start it again, then reconnect.'))},20000);
 })();

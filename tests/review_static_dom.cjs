@@ -6,7 +6,8 @@ async function check(portable){
  const dom=new JSDOM('<section id="interactiveReview"></section><script type="application/json" id="interactiveReviewData">'+JSON.stringify(seed)+'</script>',{url:'file:///software-control/report.html',runScripts:'outside-only',beforeParse(w){Object.defineProperty(w,'crypto',{value:webcrypto});w.fetch=()=>{throw Error('Static viewing must not request an API or download')}}});
  dom.window.eval(code);await new Promise(resolve=>setTimeout(resolve,10));
  const document=dom.window.document;assert.equal(document.querySelector('a[href="review_app.zip"]').hidden,!portable);
- assert.match(document.getElementById('realignStatus').textContent,portable?/Start_review/:/Saved comparisons are available offline/);
+ assert.match(document.getElementById('reviewRunnerNotice').textContent,/Start_review.*review-browser in Docker/);
+ assert.equal(document.getElementById('realignSelected').disabled,true);
  assert.match(document.body.textContent,/Export new choices and results before closing/);
  dom.window.close();
 }

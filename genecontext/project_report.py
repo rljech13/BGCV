@@ -15,13 +15,14 @@ from .project_run import status_rows
 def conservation_matrix(project, statuses, state):
     from .conservation import verify_scores
     import json
-    panels=[];all_rows=[]
+    panels=[];all_rows=[];has_completed_report=False
     with project.genomes.open() as stream:
         genomes=list(csv.DictReader(stream,delimiter='\t'))
     for tid,target in project.targets.items():
         status=next(r for r in statuses if r['target']==tid and r['stage']=='stage4')
         current=project.current(state,tid,'stage4');groups={};reason=status['status'].replace('_',' ')
         if current and status['status']=='completed':
+            has_completed_report = True
             root=Path(current['output'])
             from .project import path_from
             options=project.options(tid,'stage4')
@@ -62,7 +63,8 @@ def conservation_matrix(project, statuses, state):
             t=p['earned']/100;rgb=[round(a+(b-a)*t)for a,b in zip([250,246,250],[89,31,79])]
             color='white'if p['earned']>60 else '#3d2038'
             url=report_url(project, report)+'#model_'+quote(r['model_id'])
-            title=f"{r['original_model']}. BGCV {p['earned']:.2f} / 100. Assessed maximum {p.get('assessed_max', 100)}"
+            title=(f"{r['original_model']}. BGCV {p['earned']:.2f} points on the 0–100 scale. "
+                   f"Assessed maximum {p.get('assessed_max', 100)}")
             if p.get('standard'):
                 title += f". Standard {p['standard']} {p['version']}"
             cells.append('<td style="text-align:center;background:rgb('+','.join(map(str,rgb))+')"><a style="color:'+color+'" href="'+escape(url,quote=True)+'" title="'+escape(title,quote=True)+'">'+escape(p['label'])+'</a></td>')
@@ -70,7 +72,7 @@ def conservation_matrix(project, statuses, state):
     fields=list(dict.fromkeys(k for r in all_rows for k in r))or ['target','model_id','score_earned_100','score_assessed_max']
     cell_fields = list(matrix_records[0]) if matrix_records else ['gene','genome_id','score_label']
     return dict(html='<div class="scroll"><table><thead>'+header+'</thead><tbody>'+''.join(body)+'</tbody></table></div>',
-                heading=heading, tables={
+                heading=heading, has_completed_report=has_completed_report, tables={
                     'project-conservation.tsv': tsv_bytes(all_rows, fields),
                     'project-conservation-cells.tsv': tsv_bytes(matrix_records, cell_fields)})
 
@@ -120,8 +122,12 @@ def write_report(project):
             label, action = next_action(project, row)
             parts = ['<strong>'+escape(label)+'</strong>']
             if row['status'] not in {'stale', 'integrity_error'}:
-                parts.append(report_link(project, row.get('report'),
-                    'Inspect preparation report' if row['status'] == 'completed_with_errors' else 'Open report or review'))
+                report_labels = {
+                    'stage1': 'Open locus review',
+                    'stage2': 'Open model review' if row['status'] in {'awaiting_model_review', 'reviewed'} else 'Open preparation report',
+                    'stage4': 'Open evidence and scores',
+                }
+                parts.append(report_link(project, row.get('report'), report_labels[stage]))
                 if stage == 'stage2' and row['status'] in {'awaiting_model_review', 'reviewed'}:
                     parts.append(report_link(project, target_rows['stage3'].get('report'), 'Open synteny and final model choices'))
             if row.get('log') and row['status'] in {'failed', 'completed_with_errors', 'running_or_interrupted'}:
@@ -135,7 +141,7 @@ def write_report(project):
     html='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
 <p>BGCV</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
-<p>Use this page to open the current review and find the next action for each target.</p>
+<p>Open the current review from each row. For terminal commands in a Docker study, follow the <a href="https://github.com/rljech13/BGCV#start-a-study">Docker walkthrough</a>.</p>
 <div class="scroll"><table><thead><tr><th>Gene / group</th><th>Stage 1 · candidate loci</th><th>Stage 2 · model and context review</th><th>Stage 3 · evidence and scoring</th></tr></thead><tbody>__ROWS__</tbody></table></div>
 __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     path = project.root/'project-report.html'
@@ -145,8 +151,14 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     exports = publish_tables(project, matrix['tables'])
     primary = quote(Path(exports['project-conservation.tsv']).relative_to(project.root).as_posix())
     cells = quote(Path(exports['project-conservation-cells.tsv']).relative_to(project.root).as_posix())
-    scores = (matrix['heading']+f'<p><a href="{primary}" download>Current primary model scores · TSV</a>'
-              f' · <a href="{cells}" download>All heatmap cells · TSV</a></p>'+matrix['html'])
+    if matrix['has_completed_report']:
+        scores = (matrix['heading']+f'<p><a href="{primary}" download>Current primary model scores · TSV</a>'
+                  f' · <a href="{cells}" download>All heatmap cells · TSV</a></p>'+matrix['html'])
+    else:
+        scores = ('<h2>Conservation overview</h2><p>Scores appear here after Stage 3.</p>'
+                  '<details><summary>Score table templates</summary>'
+                  f'<p><a href="{primary}" download>Primary scores template · TSV</a>'
+                  f' · <a href="{cells}" download>Heatmap template · TSV</a></p></details>')
     html = (html.replace('__NAME__', escape(project.data['name'])).replace('__ROWS__', ''.join(body))
             .replace('__SCORES__', scores)
             .replace('__REFRESH__', command(project, 'report')))
@@ -187,7 +199,7 @@ def next_action(project, row):
     if stage == 'stage2':
         step = [*target, '--stage', 'prepare-models']
         if status == 'blocked':
-            return 'Waiting for selected loci', 'Import the Stage 1 decisions first.'
+            return 'Waiting for Stage 1 choices', ''
         if status == 'plan_only':
             return 'Preparation needs setup', 'Configure <code>execution.prepare-models.mode</code> and the protein database in <code>project.json</code>.'
         if status == 'ready':
@@ -204,7 +216,7 @@ def next_action(project, row):
         if status == 'awaiting_review':
             return 'Models prepared', command(project, 'review', *target)
         if status == 'awaiting_model_review':
-            export = command(project, 'handoff', *target, '--file', 'Stage4-input.json')
+            export = command(project, 'handoff', *target, '--file', 'review.json')
             app = command(project, 'review', *target, '--app-out', row['target']+'-review-app')
             return ('Manual review ready', 'To calculate alignment and tree locally, package the workspace with '+app+
                     ' and run Start_review in that folder. Review the models and synteny, then register the downloaded final JSON with '+export+'.')
@@ -215,10 +227,10 @@ def next_action(project, row):
     elif stage == 'stage4' and status == 'stale' and row.get('ready_for_report'):
         return 'Report needs updating', command(project, 'run', *target, '--stage', 'report', '--new-attempt')
     elif stage == 'stage4' and status in {'blocked', 'stale'}:
-        return 'Waiting for final model choices', 'Complete Stage 2 and register its final export.'
+        return 'Waiting for Stage 2 choices', ''
     elif stage == 'stage1' and status == 'ready':
         return 'Ready to find loci', command(project, 'run', *target, '--stage', 'discover')
     elif stage == 'stage1' and status in {'awaiting_review', 'review_incomplete'}:
-        return 'Locus review needed', 'Export the locus decisions and register them with '+command(
-            project, 'decisions', *target, '--stage', 'discover', '--file', 'loci.review.draft.json')+'.'
+        return 'Locus review needed', 'Save a decision for each assembly, then download and register the decisions TSV with '+command(
+            project, 'decisions', *target, '--stage', 'discover', '--file', 'loci.decisions.tsv')+'.'
     return status.replace('_', ' ').capitalize(), ''

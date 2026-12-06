@@ -11,13 +11,14 @@ const [file,sourceFile,draftFile,output]=process.argv.slice(2);
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
 const started=Date.now();
 const dom=new JSDOM(fs.readFileSync(file,'utf8'),{runScripts:'dangerously',url:'http://localhost:8780/',virtualConsole:vc});
-const w=dom.window,d=w.document,run=s=>w.eval(s),plain=x=>JSON.parse(JSON.stringify(x));
+const w=dom.window,d=w.document,run=s=>w.eval(s),plain=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const loadMs=Date.now()-started;
 assert.equal(errors.length,0,errors.join('\n'));
 assert.ok(d.querySelectorAll('.candidate').length<=10);
 assert.equal(run('draft().pairs.reduce((n,p)=>n+Object.keys(p.overrides).length,0)'),0);
 assert.ok(!d.querySelector('#overview').textContent.includes('Most proposed'));
 const data=run('DATA');
+assert.equal(d.getElementById('candidateLimit').hidden,!(data.candidate_limit?.retained_loci<data.candidate_limit?.discovered_loci));
 const before=JSON.stringify(data.loci);
 if(sourceFile){
  const original=JSON.parse(fs.readFileSync(sourceFile,'utf8'));

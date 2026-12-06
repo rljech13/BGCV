@@ -47,7 +47,7 @@ also runs Tiberius and scores the models.
 
 `project-report.html` is the overview for the bundled example. The search for
 **FACTOR_A** has already run. In its **Stage 1 · candidate loci** cell, click
-**Open report or review**. Try selecting and saving a locus for each assembly
+**Open locus review**. Try selecting and saving a locus for each assembly
 using the [Stage 1 instructions](#stage-1-search-and-locus-review). Setup stops at
 this review. To analyse your own genomes, start a study in the terminal below.
 
@@ -99,7 +99,7 @@ bash scripts/bgcv-docker work project run --project /work/my-study --target my_g
 
 The first command creates the study. The second searches for `my_gene`, the
 `id` from `targets.tsv`. Open **`work/my-study/project-report.html`** and click
-**Open report or review** under **Stage 1 · candidate loci** for that target.
+**Open locus review** under **Stage 1 · candidate loci** for that target.
 
 1. Choose an assembly in **Genome**. Check the loci you want to carry forward.
    The candidate cards show query coverage and sequence identity. Expand

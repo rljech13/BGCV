@@ -7,7 +7,10 @@ function model(id,label,partial){
   score_profile:{label:partial?'35.0*':'100.0',earned:partial?35:100,assessed_max:partial?50:100,status:partial?'partial':'complete',reference:{id:'fixed'},components:{blast:component(partial?10:25),alignment:component(25),synteny:{...component(partial?null:25),lower:partial?5:25,upper:partial?10:25},structure:component(partial?null:25)}}};
 }
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
-const data={rows:[model('a','Species one',true),model('b','Species two',false)],trees:[{group:'generic',gene:'Arbitrary gene',status:'not_computed',reason:'No inference in UI fixture',leaves:[]}],counts:{},preview:false};
+const partial=model('a','Species one',true),complete=model('b','Species two',false);
+partial.synteny_score={S:null,status:'disabled',reason:'Automatic synteny explicitly disabled'};
+complete.score_profile.components.structure.measurements.source='reference_sequence_identity';
+const data={rows:[partial,complete],trees:[{group:'generic',gene:'Arbitrary gene',status:'not_computed',reason:'No inference in UI fixture',leaves:[]}],counts:{},preview:false};
 const dom=new JSDOM(template.replace('__DATA__',JSON.stringify(data)),{runScripts:'dangerously',pretendToBeVisual:true,url:'http://127.0.0.1/report.html',virtualConsole:vc});
 const doc=dom.window.document;
 assert.equal(doc.querySelectorAll('#scoreHeatmap td a').length,2);
@@ -21,7 +24,10 @@ assert(doc.title.startsWith('BGCV · Stage 3'));
 assert.equal(doc.querySelector('meta[name="application-name"]').content, 'BGCV');
 assert.equal(doc.querySelectorAll('#primary th').length,8);
 assert.equal(doc.querySelector('#primary tbody tr').cells.length,8);
-assert.equal(doc.querySelector('[data-column="tree-review"]').textContent,'Not reviewedQualitative evidence; no conservation points');
+assert.equal(doc.querySelector('[data-column="tree-review"]').textContent,'Tree not computed');
+assert.equal(doc.querySelector('.basis > details').open,false);
+assert.match(doc.querySelector('.basis > details').textContent,/Automatic synteny explicitly disabled/);
+assert.match(doc.querySelector('#primary tbody tr:last-child').cells[6].textContent,/D from sequence identity/);
 assert(doc.querySelector('a[href="conservation_scores.tsv"]'));
 assert.deepEqual(errors,[]);dom.window.close();
 console.log(JSON.stringify({status:'passed',score_cells:true,fixed_scale:true,assessed_max:true,no_tree_points:true,three_stage_labels:true}));
@@ -29,6 +35,7 @@ console.log(JSON.stringify({status:'passed',score_cells:true,fixed_scale:true,as
 const standardized = model('a', 'Species one', true);
 standardized.score_profile.standard = 'Study scoring standard';
 standardized.score_profile.version = '2';
+standardized.score_structure_source = 'reference_sequence_identity';
 standardized.score_profile.components.alignment = {points:18.5};
 const standardizedData = {...data, rows:[standardized], conservation:{standard_fingerprint:'example'}};
 const standardizedDom = new JSDOM(template.replace('__DATA__', JSON.stringify(standardizedData)),
@@ -37,5 +44,6 @@ const standardizedDocument = standardizedDom.window.document;
 assert(standardizedDocument.querySelector('#score-method').textContent.includes('original query genomes'));
 assert(standardizedDocument.querySelector('#primary tbody tr').textContent.includes('18.50'));
 assert(standardizedDocument.querySelector('#primary tbody tr').textContent.includes('Study scoring standard 2'));
+assert.match(standardizedDocument.querySelector('#primary tbody tr').cells[6].textContent,/D from sequence identity/);
 assert.deepEqual(errors,[]);
 standardizedDom.window.close();

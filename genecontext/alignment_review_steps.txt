@@ -97,7 +97,7 @@ function update(){
  const current=api.current(),saved=api.savedAlignment(),same=!!saved&&api.alignmentMatchesModels(current.ids);
  button.textContent=current.running?'Building…':'Save models and build alignment';
  const included=api.treeIDs();
- if(typeof rebuildRows!=='undefined'){rebuildRows.disabled=current.running||!same||included.length<2;rebuildRows.textContent=current.running?'Calculation in progress…':'Rebuild alignment from checked rows';rebuildRows.title=included.length<2?'Select at least two rows':included.length+' checked rows will be aligned with MAFFT';}
+ if(typeof rebuildRows!=='undefined'){rebuildRows.disabled=!current.connected||current.running||!same||included.length<2;rebuildRows.textContent=current.running?'Calculation in progress…':'Rebuild alignment from checked rows';rebuildRows.title=included.length<2?'Select at least two rows':included.length+' checked rows will be aligned with MAFFT';}
  if(typeof finalSummary!=='undefined'){
   const checked=same?included:current.ids,chosen=seed.sequences.filter(s=>checked.includes(s.id)&&!s.reference);
   finalSummary.replaceChildren(make('summary',(same?'Checked for review: ':'Awaiting alignment: ')+chosen.length+' models · '+(checked.length-chosen.length)+' query references'));
@@ -111,7 +111,7 @@ function update(){
  if(typeof alignmentDownload!=='undefined')alignmentDownload.disabled=!saved;
  if(typeof treeDownload!=='undefined'){treeInputDownload.hidden=!current.result?.phylogeny?.tree_input_fasta;treeDownload.disabled=!current.result?.phylogeny?.[mode.value+'_newick'];imageDownload.disabled=!current.result?.phylogeny?.[mode.value+'_phylogram_svg']}
  if((saved?.id||'')!==previousSavedID){previousSavedID=saved?.id||'';advanced.open=!saved}else if(!same)advanced.open=true;
- const canBuild=same&&included.length>=2&&!current.running;rootTools.hidden=!same;build.disabled=!canBuild;
+ const canBuild=same&&included.length>=2&&!current.running;rootTools.hidden=!same;build.disabled=!current.connected||!canBuild;
  gate.textContent=current.running?'Calculation in progress; the saved selection is retained.':!saved?'First save the selected models and build their alignment.':!same?'The model selection has changed. Save and rebuild its alignment before building a tree.':'Saved alignment: '+saved.ids.length+' rows · '+included.length+' selected for the tree. An outgroup may use another row from this alignment.';
  const next=group.value+'-'+(saved?.id||'')+'-'+[...included].sort().join(',');if(next!==optionsKey){optionsKey=next;let old={};try{old=JSON.parse(localStorage.getItem(rootKey())||'{}')}catch(e){}
   const options=seed.sequences.filter(s=>s.group===group.value&&saved?.ids.includes(s.id));
@@ -137,7 +137,7 @@ function update(){
  rooted.disabled=!(valid&&r.phylogeny?.rooted_phylogram_svg);
  if(rooted.disabled&&mode.value==='rooted'){mode.value='unrooted';lastView.mode=mode.value}
  fine.hidden=!valid;tree.hidden=!valid;
- if(saved&&!current.running&&!current.error){status.textContent='Models saved; alignment verified · '+saved.ids.length+' sequences. Reloading keeps both steps.';progress.textContent=valid?'Tree verified and saved · '+r.id:same&&r?.phase==='tree'?'Tree settings changed. Build the tree again to use the current settings.':'';}
+ if(saved&&!current.running&&!current.error){status.textContent='Models saved; alignment verified · '+saved.ids.length+' sequences. Reloading keeps both steps.';progress.textContent=valid?(r.phylogeny?.status==='computed'?'Tree saved.':'Tree not computed. You can continue to synteny with the saved alignment.'):same&&r?.phase==='tree'?'Tree settings changed. Build the tree again to use the current settings.':'';}
  if(current.error?.phase==='tree')progress.textContent=current.error.message;
  basis.setAttribute('aria-invalid',String(!!(canBuild&&missingBasis)));
  const svg=valid?r.phylogeny?.[mode.value+'_phylogram_svg']:undefined;
