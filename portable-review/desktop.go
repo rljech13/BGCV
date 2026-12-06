@@ -44,6 +44,7 @@ type studyRow struct {
 	Stage     string `json:"stage"`
 	Status    string `json:"status"`
 	Report    string `json:"report"`
+	Decision  string `json:"decision_sha256"`
 	Resumable bool   `json:"resumable"`
 }
 
@@ -232,6 +233,8 @@ func (s *studyBrowser) serve(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		writeJSON(w, map[string]any{"rows": s.rows, "job": s.job, "error": s.problem})
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && r.URL.Path == "/draft/loci":
+		s.locusDraft(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.HasPrefix(r.URL.Path, "/reports/"):
 		s.serveReport(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/review":

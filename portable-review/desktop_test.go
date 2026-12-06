@@ -74,3 +74,44 @@ func TestStudyBrowserAddsHandoffToSavedLocusReport(t *testing.T) {
 		}
 	}
 }
+
+func TestStudyBrowserRestoresRegisteredChoicesAndDrafts(t *testing.T) {
+	work := t.TempDir()
+	run := filepath.Join(work, ".gcf", "runs", "gene", "stage1", "test-run")
+	if err := os.MkdirAll(run, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(run, "manifest.json"), []byte(`{"review_id":"test-review"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	choices := []byte("review_id\tdecision\ntest-review\tinspect\n")
+	hash := digest(choices)
+	folder := filepath.Join(work, ".gcf", "decisions", hash[:2])
+	if err := os.MkdirAll(folder, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, hash+".tsv"), choices, 0600); err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]studyRow{"stage1": {Status: "reviewed", Decision: hash, Report: "/work/.gcf/runs/gene/stage1/test-run/report.html"}}
+	request := func(s *studyBrowser, method, content string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		s.locusDraft(w, httptest.NewRequest(method, "/draft/loci", strings.NewReader(content)))
+		return w
+	}
+	s := &studyBrowser{work: work, project: "/work", rows: rows}
+	if result := request(s, http.MethodGet, ""); result.Code != http.StatusOK || result.Body.String() != string(choices) {
+		t.Fatal("registered TSV was not restored")
+	}
+	if result := request(s, http.MethodPost, `{"schema":"stage1_pair_draft_v1","review_id":"different-review"}`); result.Code != http.StatusBadRequest {
+		t.Fatal("a draft from a different search was accepted")
+	}
+	draft := `{"schema":"stage1_pair_draft_v1","review_id":"test-review","pairs":[]}`
+	if result := request(s, http.MethodPost, draft); result.Code != http.StatusNoContent {
+		t.Fatalf("draft was not accepted: %s", result.Body.String())
+	}
+	reopened := &studyBrowser{work: work, project: "/work", rows: rows}
+	if result := request(reopened, http.MethodGet, ""); result.Code != http.StatusOK || result.Body.String() != draft {
+		t.Fatal("draft was not restored in the new session")
+	}
+}

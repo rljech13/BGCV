@@ -203,7 +203,8 @@ bash scripts/bgcv-docker work project-browser /work/my-study my_gene
 Keep this terminal open. In the browser, click **Find loci** if the study
 has no search result yet. Save one decision per assembly and click
 **Use saved loci and prepare models**. BGCV registers those decisions and
-opens the model review when preparation finishes.
+opens the model review when preparation finishes. Reopening the project
+restores saved locus decisions for the same search.
 
 Review the coding models, alignment, tree and synteny as usual. After
 assigning the final roles, click **Calculate conservation score**. BGCV

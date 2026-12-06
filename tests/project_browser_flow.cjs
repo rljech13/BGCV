@@ -11,18 +11,22 @@ async function main(logPath) {
   assert.ok(address, 'Wait for project-browser to start');
   const browser = await chromium.launch({headless: true});
   try {
-    const page = await browser.newPage();
     const stages = [];
     const downloads = [];
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('download', file => downloads.push(file.suggestedFilename()));
-    page.on('request', req => {
-      const pathname = new URL(req.url()).pathname;
-      if (req.method() === 'POST' && pathname.startsWith('/run/')) stages.push(pathname.slice(5));
-    });
-    await page.goto(address);
-    const iframe = page.frameLocator('#stage');
+    async function open() {
+      const page = await browser.newPage();
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('download', file => downloads.push(file.suggestedFilename()));
+      page.on('request', req => {
+        const pathname = new URL(req.url()).pathname;
+        if (req.method() === 'POST' && pathname.startsWith('/run/')) stages.push(pathname.slice(5));
+      });
+      await page.goto(address);
+      return page;
+    }
+    let page = await open();
+    let iframe = page.frameLocator('#stage');
     await page.getByRole('button', {name: 'Find loci', exact: true}).click();
     await iframe.getByRole('button', {name: 'Use saved loci and prepare models', exact: true}).waitFor({timeout: 120000});
     await iframe.getByRole('button', {name: 'Use saved loci and prepare models', exact: true}).click();
@@ -35,7 +39,15 @@ async function main(logPath) {
       await iframe.getByRole('combobox', {name: 'Action', exact: true}).selectOption('inspect');
       await iframe.getByRole('combobox', {name: 'Short reason', exact: true}).selectOption('sequence_support');
       await iframe.getByRole('button', {name: 'Save pair decision', exact: true}).click();
-      if (i === 0) await iframe.getByRole('button', {name: 'Next pair', exact: true}).click();
+      await iframe.locator('#saveStatusTop').filter({hasText: 'Decision saved in this project.'}).waitFor();
+      if (i === 0) {
+        await page.close();
+        page = await open();
+        iframe = page.frameLocator('#stage');
+        await iframe.getByText(/Saved pairs: 1 \/ 2/).waitFor();
+        await iframe.getByRole('button', {name: 'Decision / reason', exact: true}).click();
+        await iframe.getByRole('button', {name: 'Next pair', exact: true}).click();
+      }
     }
     await iframe.getByRole('button', {name: 'Use saved loci and prepare models', exact: true}).click();
     const buildAlignment = iframe.getByRole('button', {name: 'Save models and build alignment', exact: true});
@@ -69,7 +81,7 @@ async function main(logPath) {
     assert.deepEqual(stages, ['discover', 'models', 'report']);
     assert.deepEqual(downloads, [], 'The browser must not download the intermediate decisions');
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({status: 'passed', stages, downloads, finalRows: 2}));
+    console.log(JSON.stringify({status: 'passed', stages, downloads, restoredLocusDraft: true, finalRows: 2}));
   } finally {
     await browser.close();
   }
