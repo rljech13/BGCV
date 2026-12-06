@@ -2,6 +2,14 @@
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+if [[ "${1:-}" == article-demo ]]; then
+    if [[ $# -ne 2 || ! -f "$2" ]]; then
+        printf 'Usage: %s article-demo /path/to/saved-project.json\n' "$0" >&2
+        exit 2
+    fi
+    manifest_dir=$(cd -- "$(dirname -- "$2")" && pwd -P)
+    set -- "$manifest_dir" project-browser --saved "$manifest_dir/$(basename -- "$2")"
+fi
 revision=$(git -C "$root" rev-parse --verify HEAD)
 repository=${BGCV_IMAGE_REPOSITORY:-ghcr.io/rljech13/bgcv}
 if [[ "${BGCV_BUILD_FROM_SOURCE:-0}" == 1 ]]; then
@@ -126,7 +134,7 @@ if [[ "${1:-}" == demo && $# -eq 1 ]]; then
 fi
 
 if [[ $# -lt 2 || "${1:-}" == setup || "${1:-}" == demo ]]; then
-    printf 'Usage: %s setup [--with-tiberius] | demo | WORKDIR project-browser PROJECT TARGET | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
+    printf 'Usage: %s setup [--with-tiberius] | demo | article-demo MANIFEST | WORKDIR project-browser PROJECT [TARGET] | WORKDIR project-browser --saved MANIFEST | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
     exit 2
 fi
 
@@ -136,8 +144,8 @@ prepare_cache
 docker_args+=(--mount "type=bind,src=$work,dst=/work")
 
 if [[ "$1" == project-browser ]]; then
-    if [[ $# -ne 3 ]]; then
-        printf 'Usage: %s WORKDIR project-browser /work/STUDY TARGET\n' "$0" >&2
+    if [[ $# -lt 2 || $# -gt 3 || ( "$2" == --saved && $# -ne 3 ) ]]; then
+        printf 'Usage: %s WORKDIR project-browser /work/STUDY [TARGET] | WORKDIR project-browser --saved MANIFEST\n' "$0" >&2
         exit 2
     fi
     ensure_image "$image" bgcv-light
@@ -156,7 +164,12 @@ if [[ "$1" == project-browser ]]; then
     if [[ "${BGCV_OPEN_REPORT:-1}" == 0 ]]; then
         browser_args=(-no-browser)
     fi
-    "$helper_dir/project-browser" -desktop-workspace "$work" -desktop-project "$2"         -desktop-target "$3" -desktop-launcher "$root/scripts/bgcv-docker" "${browser_args[@]}"
+    if [[ "$2" == --saved ]]; then
+        "$helper_dir/project-browser" -desktop-saved-project "$3" "${browser_args[@]}"
+    else
+        "$helper_dir/project-browser" -desktop-workspace "$work" -desktop-project "$2" \
+            -desktop-target "${3:-}" -desktop-launcher "$root/scripts/bgcv-docker" "${browser_args[@]}"
+    fi
     exit
 fi
 

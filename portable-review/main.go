@@ -854,7 +854,7 @@ func main() {
 	stage4Python := flag.String("report-python", "", "Installed Python for in-session Stage 3 reports")
 	stage4Structures := flag.String("report-structures", "", "Optional local exact structure catalogue")
 	flag.Parse()
-	if *desktopRoot != "" {
+	if *desktopRoot != "" || *desktopSavedProject != "" {
 		if err := startDesktop(*noBrowser); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

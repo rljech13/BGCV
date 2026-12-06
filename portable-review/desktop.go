@@ -35,7 +35,7 @@ var desktopLoci string
 
 var desktopRoot = flag.String("desktop-workspace", "", "Host folder mounted as /work in Docker")
 var desktopProject = flag.String("desktop-project", "", "Study path inside /work")
-var desktopTarget = flag.String("desktop-target", "", "Target ID in the study")
+var desktopTarget = flag.String("desktop-target", "", "Target to open first (defaults to the first project target)")
 var desktopLauncher = flag.String("desktop-launcher", "", "Path to the BGCV Docker launcher")
 
 type studyRow struct {
@@ -48,6 +48,11 @@ type studyRow struct {
 	Resumable bool   `json:"resumable"`
 }
 
+type studyTarget struct {
+	ID   string `json:"id"`
+	Gene string `json:"gene"`
+}
+
 type studyBrowser struct {
 	work, project, target, launcher, origin, token string
 	mu                                             sync.Mutex
@@ -58,11 +63,24 @@ type studyBrowser struct {
 	workers                                        sync.WaitGroup
 	reviewMu                                       sync.Mutex
 	review                                         *studyReview
+	saved                                          *savedProject
+	title                                          string
+	targets                                        []studyTarget
+	sessions                                       map[string]*studyBrowser
+	loadMu                                         sync.Mutex
+	stageGate                                      *sync.Mutex
 }
 
 func startDesktop(noBrowser bool) error {
-	if *desktopLauncher == "" || *desktopTarget == "" {
-		return errors.New("a BGCV Docker launcher and target are required")
+	if *desktopSavedProject != "" {
+		project, err := readSavedProject(*desktopSavedProject)
+		if err != nil {
+			return err
+		}
+		return (&studyBrowser{saved: project}).listen(noBrowser)
+	}
+	if *desktopLauncher == "" {
+		return errors.New("a BGCV Docker launcher is required")
 	}
 	work, err := filepath.EvalSymlinks(*desktopRoot)
 	if err != nil {
@@ -83,10 +101,56 @@ func startDesktop(noBrowser bool) error {
 	if !info.IsDir() {
 		s.project = filepath.ToSlash(filepath.Dir(s.project))
 	}
-	s.rows, err = s.status()
+	if err := s.loadTargets(); err != nil {
+		return err
+	}
+	if err := s.ensureStatus(); err != nil {
+		return err
+	}
+	return s.listen(noBrowser)
+}
+
+func (s *studyBrowser) loadTargets() error {
+	filename, err := s.hostPath(s.project + "/project.json")
 	if err != nil {
 		return err
 	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+	var config struct {
+		Name    string        `json:"name"`
+		Targets []studyTarget `json:"targets"`
+	}
+	if err := json.Unmarshal(raw, &config); err != nil {
+		return err
+	}
+	if len(config.Targets) == 0 {
+		return errors.New("select a BGCV project with at least one target")
+	}
+	s.title, s.targets = config.Name, config.Targets
+	if s.target == "" {
+		s.target = config.Targets[0].ID
+	}
+	s.stageGate = &sync.Mutex{}
+	s.sessions = make(map[string]*studyBrowser)
+	for _, target := range config.Targets {
+		if target.ID == s.target {
+			s.sessions[target.ID] = s
+		} else {
+			s.sessions[target.ID] = &studyBrowser{
+				work: s.work, project: s.project, launcher: s.launcher, target: target.ID, stageGate: s.stageGate,
+			}
+		}
+	}
+	if s.sessions[s.target] == nil {
+		return fmt.Errorf("target %q is not in this project", s.target)
+	}
+	return nil
+}
+
+func (s *studyBrowser) listen(noBrowser bool) error {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -98,6 +162,14 @@ func startDesktop(noBrowser bool) error {
 	}
 	s.origin = "http://" + listener.Addr().String()
 	s.token = hex.EncodeToString(token[:])
+	sessions := []*studyBrowser{s}
+	if len(s.sessions) != 0 {
+		sessions = sessions[:0]
+		for _, session := range s.sessions {
+			session.origin = s.origin
+			sessions = append(sessions, session)
+		}
+	}
 	address := s.origin + "/?study_token=" + s.token
 	fmt.Println("Open BGCV project:", address)
 	fmt.Println("Keep this terminal open while using the study in your browser.")
@@ -113,16 +185,20 @@ func startDesktop(noBrowser bool) error {
 	go func() {
 		select {
 		case <-signals:
-			s.mu.Lock()
-			s.closing = true
-			s.mu.Unlock()
+			for _, session := range sessions {
+				session.mu.Lock()
+				session.closing = true
+				session.mu.Unlock()
+			}
 			_ = server.Close()
 		case <-done:
 		}
 	}()
 	err = server.Serve(listener)
-	s.workers.Wait()
-	s.closeReview()
+	for _, session := range sessions {
+		session.workers.Wait()
+		session.closeReview()
+	}
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}
@@ -185,7 +261,7 @@ func (s *studyBrowser) targetCommand(action string, args ...string) ([]byte, err
 }
 
 func (s *studyBrowser) status() (map[string]studyRow, error) {
-	result, err := s.projectCommand("status", "--json")
+	result, err := s.targetCommand("status", "--json")
 	if err != nil {
 		return nil, err
 	}
@@ -203,6 +279,25 @@ func (s *studyBrowser) status() (map[string]studyRow, error) {
 		return nil, fmt.Errorf("target %q is not in this project", s.target)
 	}
 	return scoped, nil
+}
+
+func (s *studyBrowser) ensureStatus() error {
+	s.loadMu.Lock()
+	defer s.loadMu.Unlock()
+	s.mu.Lock()
+	loaded := s.rows != nil
+	s.mu.Unlock()
+	if loaded {
+		return nil
+	}
+	rows, err := s.status()
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.rows = rows
+	s.mu.Unlock()
+	return nil
 }
 
 func (s *studyBrowser) serve(w http.ResponseWriter, r *http.Request) {
@@ -225,14 +320,46 @@ func (s *studyBrowser) serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Open BGCV using the link from its launcher", http.StatusForbidden)
 		return
 	}
-	switch {
-	case r.Method == http.MethodGet && r.URL.Path == "/":
+	if r.Method == http.MethodGet && r.URL.Path == "/" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(desktopPage)
+		return
+	}
+	if s.saved != nil {
+		s.saved.serve(w, r)
+		return
+	}
+	session := s
+	if resource, scoped := strings.CutPrefix(r.URL.Path, "/targets/"); scoped {
+		id, rest, found := strings.Cut(resource, "/")
+		session = s.sessions[id]
+		if !found || session == nil {
+			http.NotFound(w, r)
+			return
+		}
+		r = r.Clone(r.Context())
+		r.URL.Path = "/" + rest
+		r.URL.RawPath = ""
+	} else if r.URL.Path == "/state" && r.URL.Query().Get("target") != "" {
+		session = s.sessions[r.URL.Query().Get("target")]
+		if session == nil {
+			http.NotFound(w, r)
+			return
+		}
+	}
+	if err := session.ensureStatus(); err != nil {
+		fail(w, err)
+		return
+	}
+	session.serveTarget(w, r, s.title, s.targets)
+}
+
+func (s *studyBrowser) serveTarget(w http.ResponseWriter, r *http.Request, title string, targets []studyTarget) {
+	switch {
 	case r.Method == http.MethodGet && r.URL.Path == "/state":
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		writeJSON(w, map[string]any{"rows": s.rows, "job": s.job, "error": s.problem})
+		writeJSON(w, map[string]any{"rows": s.rows, "job": s.job, "error": s.problem, "name": title, "target": s.target, "targets": targets})
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && r.URL.Path == "/draft/loci":
 		s.locusDraft(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.HasPrefix(r.URL.Path, "/reports/"):
@@ -371,11 +498,19 @@ func (s *studyBrowser) submit(w http.ResponseWriter, r *http.Request, operation 
 			return
 		}
 	}
+	if s.stageGate != nil && !s.stageGate.TryLock() {
+		s.mu.Unlock()
+		http.Error(w, "A calculation is already running for another gene in this project.", http.StatusConflict)
+		return
+	}
 	s.job, s.problem = operation, ""
 	s.workers.Add(1)
 	s.mu.Unlock()
 	go func() {
 		defer s.workers.Done()
+		if s.stageGate != nil {
+			defer s.stageGate.Unlock()
+		}
 		err := s.run(operation, body, rows)
 		refreshed, statusErr := s.status()
 		s.mu.Lock()

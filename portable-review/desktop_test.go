@@ -115,3 +115,62 @@ func TestStudyBrowserRestoresRegisteredChoicesAndDrafts(t *testing.T) {
 		t.Fatal("draft was not restored in the new session")
 	}
 }
+
+func TestStudyBrowserRoutesReportsAndDraftsToSelectedGene(t *testing.T) {
+	work := t.TempDir()
+	root := &studyBrowser{
+		work: work, project: "/work", target: "first", title: "Two genes",
+		origin: "http://127.0.0.1:9876", token: strings.Repeat("f", 64),
+		targets: []studyTarget{{ID: "first", Gene: "FIRST"}, {ID: "second", Gene: "SECOND"}},
+	}
+	root.sessions = map[string]*studyBrowser{"first": root, "second": {work: work, project: "/work", target: "second"}}
+	for id, session := range root.sessions {
+		folder := filepath.Join(work, id, "discovery")
+		if err := os.MkdirAll(folder, 0700); err != nil {
+			t.Fatal(err)
+		}
+		for name, content := range map[string]string{
+			"manifest.json": `{"review_id":"` + id + `"}`,
+			"report.html":   "<body>" + id + " candidate loci</body>",
+		} {
+			if err := os.WriteFile(filepath.Join(folder, name), []byte(content), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		session.rows = map[string]studyRow{
+			"stage1": {Target: id, Status: "awaiting_review", Report: "/work/" + id + "/discovery/report.html"},
+		}
+	}
+	request := func(method, path, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, root.origin+path, strings.NewReader(body))
+		r.AddCookie(&http.Cookie{Name: "bgcv_study_9876", Value: root.token})
+		r.Header.Set("Origin", root.origin)
+		w := httptest.NewRecorder()
+		root.serve(w, r)
+		return w
+	}
+	for _, id := range []string{"first", "second"} {
+		if state := request(http.MethodGet, "/state?target="+id, ""); state.Code != http.StatusOK ||
+			!strings.Contains(state.Body.String(), `"target":"`+id+`"`) {
+			t.Fatalf("wrong selected gene state: %s", state.Body.String())
+		}
+		prefix := "/targets/" + id
+		report := request(http.MethodGet, prefix+"/reports/stage1/report.html", "")
+		if report.Code != http.StatusOK || !strings.Contains(report.Body.String(), id+" candidate loci") {
+			t.Fatalf("wrong report for %s: %d", id, report.Code)
+		}
+		draft := `{"schema":"stage1_pair_draft_v1","review_id":"` + id + `","pairs":[]}`
+		if saved := request(http.MethodPost, prefix+"/draft/loci", draft); saved.Code != http.StatusNoContent {
+			t.Fatalf("could not save %s: %s", id, saved.Body.String())
+		}
+	}
+	for _, id := range []string{"first", "second"} {
+		result := request(http.MethodGet, "/targets/"+id+"/draft/loci", "")
+		if result.Code != http.StatusOK || !strings.Contains(result.Body.String(), `"review_id":"`+id+`"`) {
+			t.Fatalf("another gene overwrote the %s draft: %s", id, result.Body.String())
+		}
+	}
+	if result := request(http.MethodGet, "/state?target=unknown", ""); result.Code != http.StatusNotFound {
+		t.Fatalf("unexpected status for a gene outside the project: %d", result.Code)
+	}
+}

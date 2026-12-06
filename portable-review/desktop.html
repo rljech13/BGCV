@@ -15,6 +15,8 @@ nav{margin-top:12px}
 button{font:inherit;border:1px solid var(--line);border-radius:6px;color:var(--accent);background:#fff;padding:6px 12px;cursor:pointer}
 button[aria-current="step"],#find{background:var(--accent);color:white}
 button:disabled{opacity:.5;cursor:default}
+select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
+#continue{margin-left:auto}
 #activity{margin:8px 0 0;color:#435b60}
 #problem{white-space:pre-wrap;color:#8b3531;margin:8px 0 0}
 iframe{width:100%;height:calc(100dvh - 155px);min-height:360px;border:0;display:block}
@@ -24,11 +26,13 @@ iframe[hidden]{display:none}
 </head>
 <body>
 <header>
-<div class="header-row"><span class="brand">BGCV</span><h1 id="title">Project review</h1></div>
+<div class="header-row"><span class="brand">BGCV</span><h1 id="title">Project review</h1>
+<label id="target-picker" hidden>Gene <select id="target"></select></label></div>
 <nav aria-label="Study stages">
 <button id="loci" type="button" disabled>1. Candidate loci</button>
 <button id="models" type="button" disabled>2. Model review</button>
 <button id="score" type="button" disabled>3. Evidence and score</button>
+<button id="continue" type="button" hidden></button>
 </nav>
 <p id="activity" role="status" hidden></p>
 <p id="problem" role="alert" hidden></p>
@@ -39,9 +43,17 @@ iframe[hidden]{display:none}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const frame=$('stage'), stages=['loci','models','score'];
+let frame=$('stage');
+const stages=['loci','models','score'];
+const savedActions={loci:['models','Continue to saved model review'],models:['score','Open saved conservation score']};
 const labels={discover:'Searching for candidate loci…',models:'Preparing coding models for the selected loci…',report:'Calculating conservation scores…'};
-let state,view='',frameOrigin='',waiting=false,initialized=false,generation=0;
+let state,view='',frameOrigin='',waiting=false,switching=false,generation=0;
+function targetPath(path){
+ return '/targets/'+encodeURIComponent(state.target)+path;
+}
+function statePath(target){
+ return target?'/state?target='+encodeURIComponent(target):'/state';
+}
 async function request(path,options){
  const response=await fetch(path,options);
  if(!response.ok)throw Error(await response.text());
@@ -56,11 +68,19 @@ function canReviewLoci(rows){return !!rows.stage1?.report&&['awaiting_review','r
 function canReview(rows){return ['awaiting_review','awaiting_model_review','reviewed'].includes(rows.stage2?.status)}
 function controls(){
  if(!state)return;
- const rows=state.rows, busy=waiting||!!state.job;
- $('loci').disabled=busy||!canReviewLoci(rows);
- $('models').disabled=busy||!canReview(rows);
- $('score').disabled=busy||rows.stage4?.status!=='completed';
- $('find').disabled=busy;
+ if(state.saved){
+  for(const step of stages)$(step).disabled=!state.pages[step];
+  const next=savedActions[view];
+  $('continue').hidden=!next||!state.pages[next[0]];
+  if(next)$('continue').textContent=next[1];
+ }else{
+  const rows=state.rows, busy=waiting||switching||!!state.job;
+  $('loci').disabled=busy||!canReviewLoci(rows);
+  $('models').disabled=busy||!canReview(rows);
+  $('score').disabled=busy||rows.stage4?.status!=='completed';
+  $('find').disabled=busy;
+ }
+ $('target').disabled=waiting||switching;
  for(const step of stages){
   if(view===step)$(step).setAttribute('aria-current','step');
   else $(step).removeAttribute('aria-current');
@@ -77,13 +97,17 @@ function show(step,address){
  controls();
 }
 async function select(step){
+ if(state?.saved){
+  if(state.pages[step])show(step,state.pages[step]);
+  return;
+ }
  if(step==='models'){
   waiting=true;controls();
   message('activity','Opening the model review…');
-  try{show(step,(await request('/review',{method:'POST'})).url)}
+  try{show(step,(await request(targetPath('/review'),{method:'POST'})).url)}
   finally{waiting=false;message('activity','');controls()}
- }else if(step==='loci')show(step,'/reports/stage1/report.html');
- else if(step==='score')show(step,'/reports/stage4/report.html');
+ }else if(step==='loci')show(step,targetPath('/reports/stage1/report.html'));
+ else if(step==='score')show(step,targetPath('/reports/stage4/report.html'));
  else show('find');
 }
 async function navigate(step){
@@ -97,37 +121,90 @@ function entry(rows){
  return 'find';
 }
 async function refresh(){
- if(waiting)return;
+ if(waiting||switching)return;
  const epoch=generation;
- const updated=await request('/state');
- if(waiting||epoch!==generation)return;
- const previous=state?.job;
+ const updated=await request(statePath(new URLSearchParams(location.search).get('target')));
+ if(waiting||switching||epoch!==generation)return;
+ await applyState(updated);
+}
+async function applyState(updated){
+ const previous=state;
  state=updated;
- $('title').textContent=state.rows.stage1.gene||'Project review';
- if(!waiting)message('activity',labels[state.job]||'');
+ const picker=$('target');
+ const targets=state.targets||[];
+ $('target-picker').hidden=!state.saved&&targets.length<2;
+ if(!picker.options.length)for(const target of targets){
+  const {id,gene}=typeof target==='string'?{id:target,gene:target}:target;
+  const duplicate=targets.some(other=>other.id!==id&&other.gene===gene);
+  picker.add(new Option(duplicate?gene+' ('+id+')':gene,id));
+ }
+ picker.value=state.target;
+ if(state.saved){
+  $('title').textContent=state.name;
+  message('activity','Saved project · opening these stages uses existing results.');
+  await navigate(state.pages[view] ? view : stages.find(step=>state.pages[step]));
+  return;
+ }
+ $('title').textContent=(targets.length>1?state.name:state.rows.stage1.gene)||'Project review';
+ message('activity',labels[state.job]||'');
  controls();
- if(!initialized){
-  initialized=true;
+ if(previous?.target!==state.target){
   await navigate(entry(state.rows));
- }else if(previous&&!state.job&&!state.error){
-  await navigate({discover:'loci',models:'models',report:'score'}[previous]);
+ }else if(previous?.job&&!state.job&&!state.error){
+  await navigate({discover:'loci',models:'models',report:'score'}[previous.job]);
  }
  if(state.error)message('problem',state.error);
 }
 async function submit(operation,body){
- if(waiting||state?.job)return;
+ if(waiting||switching||state?.job)return;
  generation++;waiting=true;controls();message('problem','');
  try{
-  await request('/run/'+operation,{method:'POST',body});
+  await request(targetPath('/run/'+operation),{method:'POST',body});
   state.job=operation;
   message('activity',labels[operation]);
  }catch(error){message('problem',error.message)}
  finally{waiting=false;controls()}
 }
 for(const step of stages)$(step).addEventListener('click',()=>navigate(step));
+$('continue').addEventListener('click',()=>navigate(savedActions[view][0]));
+function flushReview(){
+ if(state.saved||state.job||!['loci','models'].includes(view))return;
+ const source=frame.contentWindow, origin=frameOrigin, id=crypto.randomUUID();
+ return new Promise((resolve,reject)=>{
+  const finish=event=>{
+   if(event.source!==source||event.origin!==origin||event.data?.type!=='bgcv-review-flushed'||event.data.id!==id)return;
+   clearTimeout(timeout);
+   window.removeEventListener('message',finish);
+   if(event.data.ok)resolve();
+   else reject(Error(event.data.error||'Save the current review before switching genes.'));
+  };
+  const timeout=setTimeout(()=>{
+   window.removeEventListener('message',finish);
+   reject(Error('The current review is still opening or saving. Try switching again in a moment.'));
+  },8000);
+  window.addEventListener('message',finish);
+  source.postMessage({type:'bgcv-flush-review',id},origin);
+ });
+}
+$('target').addEventListener('change',async()=>{
+ const picker=$('target');
+ const target=picker.value;
+ switching=true;generation++;controls();
+ try{
+  await flushReview();
+  const updated=await request(statePath(target));
+  const address=new URL(location.href);address.searchParams.set('target',target);
+  history.replaceState(null,'',address);
+  const next=frame.cloneNode(false);
+  next.removeAttribute('src');next.hidden=true;
+  frame.replaceWith(next);frame=next;frameOrigin='';
+  await applyState(updated);
+ }catch(error){picker.value=state.target;message('problem',error.message)}
+ finally{switching=false;controls()}
+});
 $('find').addEventListener('click',()=>submit('discover'));
 window.addEventListener('message',event=>{
- if(event.source!==frame.contentWindow||event.origin!==frameOrigin)return;
+ if(state?.saved||event.source!==frame.contentWindow||event.origin!==frameOrigin)return;
  const data=event.data;
  if(view==='loci'&&data?.type==='bgcv-selected-loci'&&typeof data.tsv==='string')submit('models',data.tsv);
  if(view==='models'&&data?.type==='bgcv-final-models'&&typeof data.envelope?.payload==='string')submit('report',JSON.stringify(data.envelope));
@@ -135,7 +212,7 @@ window.addEventListener('message',event=>{
 async function poll(){
  try{await refresh()}
  catch(error){message('problem',error.message)}
- setTimeout(poll,1000);
+ if(!state?.saved)setTimeout(poll,1000);
 }
 poll();
 </script>

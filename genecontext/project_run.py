@@ -153,9 +153,11 @@ def input_files(project, tid, args):
     return result
 
 
-def status_rows(project, state=None):
+def status_rows(project, state=None, *, target=None):
     state = state or project.load(); rows = []
-    for tid in project.targets:
+    if target is not None:
+        project.target(target)
+    for tid in project.targets if target is None else (target,):
         previous_ok = True
         for stage in STAGES:
             run = project.current(state, tid, stage)
@@ -441,6 +443,7 @@ def register_cli(commands):
             p.add_argument('--file', required=True)
         if name == 'status':
             p.add_argument('--json', action='store_true')
+            p.add_argument('--target', help='Show only this target ID')
         if name in {'review','handoff'}:
             p.add_argument('--target',required=True)
         if name == 'review':
@@ -456,7 +459,7 @@ def main(args):
     else:
         project = Project(args.project); action = args.project_action
         if action == 'status':
-            rows = status_rows(project)
+            rows = status_rows(project, target=args.target)
             if not args.json:
                 for row in rows:
                     print(f"{row['target']}\t{row['stage']}\t{row['status']}\t{row.get('detail', '')}")

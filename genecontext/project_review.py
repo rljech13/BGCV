@@ -192,8 +192,10 @@ def plan_final(project,tid,new_attempt=False,state=None):
 
 
 def status(project,state,rows):
-    for tid in project.targets:
-        selected={r['stage']:r for r in rows if r['target']==tid}
+    by_target = {}
+    for row in rows:
+        by_target.setdefault(row['target'], {})[row['stage']] = row
+    for tid, selected in by_target.items():
         run = project.current(state, tid, 'stage4')
         try:
             review=current_review(project,state,tid)

@@ -39,6 +39,16 @@ window.GCFPortableReady=(async()=>{
   Storage.prototype.removeItem=function(k){remove.call(this,k);if(this===store)changed(k)};
  }
  window.GCFPortableSession={flush,config};
+ window.addEventListener('message',async event=>{
+  if(event.source!==window.parent||event.origin!==window.BGCVDesktopOrigin||event.data?.type!=='bgcv-flush-review')return;
+  const response={type:'bgcv-review-flushed',id:event.data.id,ok:false};
+  try{
+   if(window.GCFAlignmentWorkflow?.current().running)throw Error('Wait for the current alignment or tree to finish before switching genes.');
+   await flush();
+   response.ok=true;
+  }catch(error){response.error=error.message}
+  window.parent.postMessage(response,event.origin);
+ });
  function showBanner(){if(document.getElementById('portableSaveStatus'))return;const el=document.createElement('p');el.id='portableSaveStatus';el.style='padding:8px 12px;background:#edf5f1;color:#234b42';document.querySelector('main')?.prepend(el);banner()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showBanner,{once:true});else showBanner();
  window.addEventListener('beforeunload',event=>{if(dirty||saving){event.preventDefault();event.returnValue='Wait until changes are saved to the package folder.'}});

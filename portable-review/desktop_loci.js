@@ -10,8 +10,14 @@
  save.after(advance);
 
  let pending=Promise.resolve(true);
+ const draftURL=location.pathname.split('/reports/')[0]+'/draft/loci';
+ window.addEventListener('message',async event=>{
+  if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='bgcv-flush-review')return;
+  const ok=await pending;
+  window.parent.postMessage({type:'bgcv-review-flushed',id:event.data.id,ok},event.origin);
+ });
  const initial=JSON.stringify(draft());
- fetch('/draft/loci').then(async response=>{
+ fetch(draftURL).then(async response=>{
   if(response.status===204)return;
   if(!response.ok)throw Error(await response.text());
   const isDraft=response.headers.get('Content-Type')?.startsWith('application/json');
@@ -38,7 +44,7 @@
   if(!currentState().committed)return;
   const body=JSON.stringify(draft());
   pending=pending.then(async()=>{
-   const response=await fetch('/draft/loci',{method:'POST',body});
+   const response=await fetch(draftURL,{method:'POST',body});
    if(!response.ok)throw Error(await response.text());
    document.getElementById('pairFeedback').textContent='Decision saved in this project.';
    status.textContent='Decision saved in this project.';

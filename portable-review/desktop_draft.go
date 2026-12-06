@@ -30,9 +30,17 @@ func (s *studyBrowser) locusDraft(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	draft := filepath.Join(project, ".gcf", "browser-drafts", filepath.Base(folder)+".json")
+	name := filepath.Base(folder) + ".json"
+	browserDrafts := filepath.Join(project, ".gcf", "browser-drafts")
+	draft := filepath.Join(browserDrafts, s.target, name)
 	if r.Method == http.MethodGet {
 		data, err := os.ReadFile(draft)
+		if errors.Is(err, os.ErrNotExist) && s.target != "" {
+			// A saved draft from an older browser can only follow its original review.
+			if old, oldErr := os.ReadFile(filepath.Join(browserDrafts, name)); oldErr == nil && matchingLocusDraft(folder, old) {
+				data, err = old, nil
+			}
+		}
 		switch {
 		case err == nil:
 			w.Header().Set("Content-Type", "application/json")
@@ -44,19 +52,8 @@ func (s *studyBrowser) locusDraft(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	manifest, err := os.ReadFile(filepath.Join(folder, "manifest.json"))
-	if err != nil {
-		fail(w, err)
-		return
-	}
-	var source, submitted struct {
-		ID     string `json:"review_id"`
-		Schema string `json:"schema"`
-	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, stage4BodyLimit))
-	if err != nil || json.Unmarshal(body, &submitted) != nil || json.Unmarshal(manifest, &source) != nil ||
-		source.ID == "" || submitted.ID != source.ID ||
-		(submitted.Schema != "stage1_pair_draft_v1" && submitted.Schema != "stage1_pair_draft_v2") {
+	if err != nil || !matchingLocusDraft(folder, body) {
 		http.Error(w, "The draft does not belong to the current locus report", http.StatusBadRequest)
 		return
 	}
@@ -65,6 +62,20 @@ func (s *studyBrowser) locusDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func matchingLocusDraft(folder string, body []byte) bool {
+	manifest, err := os.ReadFile(filepath.Join(folder, "manifest.json"))
+	if err != nil {
+		return false
+	}
+	var source, submitted struct {
+		ID     string `json:"review_id"`
+		Schema string `json:"schema"`
+	}
+	return json.Unmarshal(body, &submitted) == nil && json.Unmarshal(manifest, &source) == nil &&
+		source.ID != "" && submitted.ID == source.ID &&
+		(submitted.Schema == "stage1_pair_draft_v1" || submitted.Schema == "stage1_pair_draft_v2")
 }
 
 func (s *studyBrowser) savedLocusChoices(w http.ResponseWriter, project, fingerprint string) {

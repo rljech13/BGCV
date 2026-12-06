@@ -1,6 +1,6 @@
 # Stage 2: prepare coding models (`bgcv prepare-models`)
 
-For a managed study, follow [the project walkthrough](../README.md#stage-2-model-preparation-and-review).
+For a managed study, follow [the project walkthrough](../README.md#2-review-models-alignment-tree-and-synteny).
 The project's `project-report.html` provides the preparation status, diagnostics
 and a link to the current review workspace.
 
