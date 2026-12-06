@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,7 +12,7 @@ import tempfile
 from .review_storage import SCRIPT
 
 
-def editor_page(source):
+def editor_page(source, desktop_origin=None):
     root = Path(__file__).parent
     replaced = False
 
@@ -32,6 +33,10 @@ def editor_page(source):
     if "// gcf-stage4-navigation-v1" not in html:
         navigation = (root / "stage4_navigation.txt").read_text(encoding="utf-8")
         html = html.replace(loader, '<script type="application/x-gcf-review-script">' + navigation + '</script>' + loader, 1)
+    if desktop_origin:
+        if not re.fullmatch(r"http://127\.0\.0\.1:[1-9][0-9]{0,4}", desktop_origin):
+            raise ValueError("Expected a local BGCV desktop origin")
+        html = html.replace(loader, '<script>window.BGCVDesktopOrigin=' + json.dumps(desktop_origin) + ';</script>' + loader, 1)
     return html
 
 
@@ -56,7 +61,7 @@ def serve(args):
     dataset = json.loads((app / "review_data.json").read_text(encoding="utf-8"))
     if dataset.get("workflow") != "gcf_alignment_first_v1":
         raise ValueError("Expected an alignment-first Stage 2–3 app")
-    page = editor_page((app / "report.html").read_text(encoding="utf-8"))
+    page = editor_page((app / "report.html").read_text(encoding="utf-8"), getattr(args, "desktop_origin", None))
     helper = helper_path(app)
     capabilities = subprocess.run([str(helper), "-help"], capture_output=True, text=True, timeout=10)
     if "-report-python" not in capabilities.stderr + capabilities.stdout:

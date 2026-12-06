@@ -3,7 +3,7 @@
 Find candidate loci for a gene across genome assemblies, choose coding
 models in the browser, and export the evidence and conservation scores.
 
-[Quick start](#quick-start) · [After setup](#what-opens-after-setup) · [Use your own genomes](#start-a-study) ·
+[Quick start](#quick-start) · [After setup](#what-opens-after-setup) · [Use your own genomes](#start-a-study) · [Stage buttons](#use-the-stage-buttons) ·
 [Install offline](#install-on-a-machine-without-internet) ·
 [How scoring works](docs/CONSERVATION_SCORE.md)
 
@@ -190,6 +190,25 @@ marks a score with unavailable components. **Assessed maximum** shows how
 many points were available from the measured components.
 
 ![Stage 3 dossier with conservation scores, the component breakdown and Scores TSV](docs/images/bgcv-stage-3.jpg)
+
+## Use the stage buttons
+
+For a local Docker study, create the project and configure `protein_db` as above.
+Then open the project once from the repository folder.
+
+```sh
+bash scripts/bgcv-docker work project-browser /work/my-study my_gene
+```
+
+Keep this terminal open. In the browser, click **Find loci** if the study
+has no search result yet. Save one decision per assembly and click
+**Use saved loci and prepare models**. BGCV registers those decisions and
+opens the model review when preparation finishes.
+
+Review the coding models, alignment, tree and synteny as usual. After
+assigning the final roles, click **Calculate conservation score**. BGCV
+registers the final choices and opens the result. The study keeps the
+submitted decisions as part of its existing project history.
 
 ## Install on a machine without internet
 

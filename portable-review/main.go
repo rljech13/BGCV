@@ -854,6 +854,13 @@ func main() {
 	stage4Python := flag.String("report-python", "", "Installed Python for in-session Stage 3 reports")
 	stage4Structures := flag.String("report-structures", "", "Optional local exact structure catalogue")
 	flag.Parse()
+	if *desktopRoot != "" {
+		if err := startDesktop(*noBrowser); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *containerPort < 0 || *containerPort > 65535 {
 		fmt.Fprintln(os.Stderr, "Container port must be between 1 and 65535")
 		os.Exit(2)
@@ -904,16 +911,7 @@ func main() {
 	server := &http.Server{Handler: http.HandlerFunc(a.handle), ReadHeaderTimeout: 10 * time.Second}
 	go server.Serve(ln)
 	if !*noBrowser && *containerPort == 0 {
-		var c *exec.Cmd
-		switch runtime.GOOS {
-		case "darwin":
-			c = exec.Command("open", address)
-		case "windows":
-			c = exec.Command("rundll32", "url.dll,FileProtocolHandler", address)
-		default:
-			c = exec.Command("xdg-open", address)
-		}
-		c.Start()
+		openReviewBrowser(address)
 	}
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.Signal(1))
@@ -954,4 +952,20 @@ func main() {
 	server.Shutdown(ctx)
 	a.cleanup()
 	fmt.Println("Closed. Results and decisions are retained; temporary MAFFT package released.")
+}
+
+func openReviewBrowser(address string) {
+	var command *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		command = exec.Command("open", address)
+	case "windows":
+		command = exec.Command("rundll32", "url.dll,FileProtocolHandler", address)
+	default:
+		command = exec.Command("xdg-open", address)
+		if os.Getenv("WSL_DISTRO_NAME") != "" {
+			command = exec.Command("explorer.exe", address)
+		}
+	}
+	_ = command.Start()
 }

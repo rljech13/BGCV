@@ -19,7 +19,7 @@ PLATFORMS=('darwin-arm64','darwin-amd64','linux-arm64','linux-amd64','windows-ar
 def source_hashes(source):
     return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted(source.iterdir())
-            if path.suffix in {'.go', '.json', '.js', '.mod'} and not path.name.endswith('_test.go')}
+            if path.suffix in {'.go', '.json', '.js', '.html', '.mod'} and not path.name.endswith('_test.go')}
 
 
 def source_identity(files):

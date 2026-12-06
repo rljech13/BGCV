@@ -126,7 +126,7 @@ if [[ "${1:-}" == demo && $# -eq 1 ]]; then
 fi
 
 if [[ $# -lt 2 || "${1:-}" == setup || "${1:-}" == demo ]]; then
-    printf 'Usage: %s setup [--with-tiberius] | demo | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
+    printf 'Usage: %s setup [--with-tiberius] | demo | WORKDIR project-browser PROJECT TARGET | WORKDIR COMMAND [ARG ...]\n' "$0" >&2
     exit 2
 fi
 
@@ -134,6 +134,31 @@ work=$(cd -- "$1" && pwd -P)
 shift
 prepare_cache
 docker_args+=(--mount "type=bind,src=$work,dst=/work")
+
+if [[ "$1" == project-browser ]]; then
+    if [[ $# -ne 3 ]]; then
+        printf 'Usage: %s WORKDIR project-browser /work/STUDY TARGET\n' "$0" >&2
+        exit 2
+    fi
+    ensure_image "$image" bgcv-light
+    case "$(uname -sm)" in
+        'Darwin arm64') host=darwin-arm64 ;;
+        'Darwin x86_64') host=darwin-amd64 ;;
+        'Linux aarch64'|'Linux arm64') host=linux-arm64 ;;
+        'Linux x86_64'|'Linux amd64') host=linux-amd64 ;;
+        *) printf 'The project browser requires macOS, Linux or WSL on ARM64 or AMD64.\n' >&2; exit 1 ;;
+    esac
+    helper_dir=$(mktemp -d)
+    trap 'rm -rf -- "$helper_dir"' EXIT
+    docker "${docker_args[@]}" --network none --entrypoint cat "$image" "/opt/bgcv-review/review-$host" > "$helper_dir/project-browser"
+    chmod +x "$helper_dir/project-browser"
+    browser_args=()
+    if [[ "${BGCV_OPEN_REPORT:-1}" == 0 ]]; then
+        browser_args=(-no-browser)
+    fi
+    "$helper_dir/project-browser" -desktop-workspace "$work" -desktop-project "$2"         -desktop-target "$3" -desktop-launcher "$root/scripts/bgcv-docker" "${browser_args[@]}"
+    exit
+fi
 
 if needs_tiberius "$@"; then
     image=$tiberius_image
@@ -151,8 +176,15 @@ if [[ "$1" == review-browser ]]; then
         exit 2
     fi
     port=${BGCV_REVIEW_PORT:-8765}
+    browser_args=()
+    if [[ -n "${BGCV_DESKTOP_ORIGIN:-}" ]]; then
+        browser_args=(--desktop-origin "$BGCV_DESKTOP_ORIGIN")
+    fi
+    if [[ -n "${BGCV_REVIEW_CONTAINER:-}" ]]; then
+        docker_args+=(--name "$BGCV_REVIEW_CONTAINER")
+    fi
     exec docker "${docker_args[@]}" --publish "127.0.0.1:$port:$port" "$image" \
-        review-workflow --app "$2" --container-port "$port"
+        review-workflow --app "$2" --container-port "$port" "${browser_args[@]}"
 fi
 
 if [[ "${BGCV_OFFLINE:-0}" == 1 ]]; then

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BGCV · Project review</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#233a3e;background:#f4f7f6;--accent:#216c69;--line:#d8e4e1}
+body{margin:0}
+header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.header-row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.header-row h1{font-size:19px;margin:0}
+.brand{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+nav{margin-top:12px}
+button{font:inherit;border:1px solid var(--line);border-radius:6px;color:var(--accent);background:#fff;padding:6px 12px;cursor:pointer}
+button[aria-current="step"],#find{background:var(--accent);color:white}
+button:disabled{opacity:.5;cursor:default}
+#activity{margin:8px 0 0;color:#435b60}
+#problem{white-space:pre-wrap;color:#8b3531;margin:8px 0 0}
+iframe{width:100%;height:calc(100dvh - 155px);min-height:360px;border:0;display:block}
+iframe[hidden]{display:none}
+#welcome{padding:30px 24px}
+</style>
+</head>
+<body>
+<header>
+<div class="header-row"><span class="brand">BGCV</span><h1 id="title">Project review</h1></div>
+<nav aria-label="Study stages">
+<button id="loci" type="button" disabled>1. Candidate loci</button>
+<button id="models" type="button" disabled>2. Model review</button>
+<button id="score" type="button" disabled>3. Evidence and score</button>
+</nav>
+<p id="activity" role="status" hidden></p>
+<p id="problem" role="alert" hidden></p>
+</header>
+<main>
+<section id="welcome" hidden><p>Search this study’s assemblies for the selected target, then review the candidate loci.</p><button id="find" type="button">Find loci</button></section>
+<iframe id="stage" title="BGCV stage" hidden></iframe>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const frame=$('stage'), stages=['loci','models','score'];
+const labels={discover:'Searching for candidate loci…',models:'Preparing coding models for the selected loci…',report:'Calculating conservation scores…'};
+let state,view='',frameOrigin='',waiting=false,initialized=false,generation=0;
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error(await response.text());
+ return response.status===202?null:response.json();
+}
+function message(id,text){
+ const box=$(id);
+ box.hidden=!text;
+ box.textContent=text||'';
+}
+function canReviewLoci(rows){return !!rows.stage1?.report&&['awaiting_review','reviewed','review_incomplete','closed_no_selection'].includes(rows.stage1.status)}
+function canReview(rows){return ['awaiting_review','awaiting_model_review','reviewed'].includes(rows.stage2?.status)}
+function controls(){
+ if(!state)return;
+ const rows=state.rows, busy=waiting||!!state.job;
+ $('loci').disabled=busy||!canReviewLoci(rows);
+ $('models').disabled=busy||!canReview(rows);
+ $('score').disabled=busy||rows.stage4?.status!=='completed';
+ $('find').disabled=busy;
+ for(const step of stages){
+  if(view===step)$(step).setAttribute('aria-current','step');
+  else $(step).removeAttribute('aria-current');
+ }
+}
+function show(step,address){
+ view=step;
+ $('welcome').hidden=step!=='find';
+ frame.hidden=step==='find';
+ if(address){
+  frameOrigin=new URL(address,location.href).origin;
+  frame.src=address;
+ }
+ controls();
+}
+async function select(step){
+ if(step==='models'){
+  waiting=true;controls();
+  message('activity','Opening the model review…');
+  try{show(step,(await request('/review',{method:'POST'})).url)}
+  finally{waiting=false;message('activity','');controls()}
+ }else if(step==='loci')show(step,'/reports/stage1/report.html');
+ else if(step==='score')show(step,'/reports/stage4/report.html');
+ else show('find');
+}
+async function navigate(step){
+ try{message('problem','');await select(step)}
+ catch(error){message('problem',error.message)}
+}
+function entry(rows){
+ if(rows.stage4?.status==='completed')return 'score';
+ if(canReview(rows))return 'models';
+ if(canReviewLoci(rows))return 'loci';
+ return 'find';
+}
+async function refresh(){
+ if(waiting)return;
+ const epoch=generation;
+ const updated=await request('/state');
+ if(waiting||epoch!==generation)return;
+ const previous=state?.job;
+ state=updated;
+ $('title').textContent=state.rows.stage1.gene||'Project review';
+ if(!waiting)message('activity',labels[state.job]||'');
+ controls();
+ if(!initialized){
+  initialized=true;
+  await navigate(entry(state.rows));
+ }else if(previous&&!state.job&&!state.error){
+  await navigate({discover:'loci',models:'models',report:'score'}[previous]);
+ }
+ if(state.error)message('problem',state.error);
+}
+async function submit(operation,body){
+ if(waiting||state?.job)return;
+ generation++;waiting=true;controls();message('problem','');
+ try{
+  await request('/run/'+operation,{method:'POST',body});
+  state.job=operation;
+  message('activity',labels[operation]);
+ }catch(error){message('problem',error.message)}
+ finally{waiting=false;controls()}
+}
+for(const step of stages)$(step).addEventListener('click',()=>navigate(step));
+$('find').addEventListener('click',()=>submit('discover'));
+window.addEventListener('message',event=>{
+ if(event.source!==frame.contentWindow||event.origin!==frameOrigin)return;
+ const data=event.data;
+ if(view==='loci'&&data?.type==='bgcv-selected-loci'&&typeof data.tsv==='string')submit('models',data.tsv);
+ if(view==='models'&&data?.type==='bgcv-final-models'&&typeof data.envelope?.payload==='string')submit('report',JSON.stringify(data.envelope));
+});
+async function poll(){
+ try{await refresh()}
+ catch(error){message('problem',error.message)}
+ setTimeout(poll,1000);
+}
+poll();
+</script>
+</body>
+</html>

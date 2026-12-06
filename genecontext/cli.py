@@ -251,6 +251,7 @@ def parser():
     workflow.add_argument('--app', required=True, help='Folder containing the portable review app and its saved state')
     workflow.add_argument('--structures', help='Optional saved exact structure catalogue for Stage 3')
     workflow.add_argument('--no-browser', action='store_true')
+    workflow.add_argument('--desktop-origin', help=argparse.SUPPRESS)
     workflow.add_argument('--container-port', type=positive,
                           help='Bind inside Docker; publish the same port on host loopback only')
     placement = add_command('tree-assess', help='Automatically assess every model on a gene tree against one independent species scaffold; no leaf/branch choice')

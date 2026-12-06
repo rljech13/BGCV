@@ -278,7 +278,7 @@ async function connect(){
  try{
   if(hosted&&!pool){const rows=seed.sequences.map(s=>[s.id,s.protein,s.cds||'',s.group]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);pool=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)))),v=>v.toString(16).padStart(2,'0')).join('')}
   const state=await(await api('status')).json();if(state.review_id!==seed.review_id)throw Error('Different report session');
-  if(hosted)token=state.token;window.GCFLocalTrimAl=!hosted&&!!state.trimal_supported;connected=true;runnerNotice.hidden=true;notify();stop.hidden=hosted;exportButton.disabled=!result;
+  if(hosted)token=state.token;window.GCFLocalTrimAl=!hosted&&!!state.trimal_supported;connected=true;runnerNotice.hidden=true;notify();stop.hidden=hosted||Boolean(window.parent!==window&&window.BGCVDesktopOrigin);exportButton.disabled=!result;
   if(!hosted&&state.scaled_tree_views&&result?.phase==='tree'&&result.phylogeny?.status==='computed'&&!result.phylogeny?.unrooted_phylogram_svg?.includes('tree-distance-scale')){
    const old=result;
    const next=await(await api('checkpoint?id='+encodeURIComponent(old.id))).json();
