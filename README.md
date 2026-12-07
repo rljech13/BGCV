@@ -82,6 +82,12 @@ loci you want to investigate. Open **Decision / reason**, set **Action** and
 a saved decision, click **Use saved loci and prepare models**. BGCV starts
 Tiberius and opens **Model review** when the candidates are ready.
 
+The default preparation needs a matching full GFF3 and at least five coding
+neighbors on each side of the locus. If the window check stops preparation,
+review the reported bounds. To use an explicitly chosen window policy, set
+`window_policy` in `options.prepare-models` in `project.json`.
+[Window settings](docs/STAGE2.md#reannotation-bounds-from-preliminary-synteny)
+
 #### 2. Review models, alignment, tree and synteny
 
 1. In **Choose gene models**, review the proposed CDS or choose another
@@ -89,7 +95,8 @@ Tiberius and opens **Model review** when the candidates are ready.
    **Unresolved** or **Exclude**, then click **Save**.
 2. Click **Save models and build alignment**. Inspect the alignment and the
    included sequences, then click **Build tree from this alignment**. Leave
-   the outgroup empty for an unrooted tree.
+   the outgroup empty for an unrooted tree. If BGCV reports insufficient
+   evidence for a tree, continue with the saved alignment.
 3. Click **Confirm current choices and review synteny**. Inspect the displayed
    neighbours and assign a role to each model in **Final models for Stage 3**.
    **Main model** designates the primary model for that genome and group.
