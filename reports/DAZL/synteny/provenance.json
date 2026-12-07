@@ -1,0 +1,15 @@
+{
+  "schema": "bgcv_saved_stage2_synteny_v1",
+  "panel": "DAZL",
+  "source_schema": "stage2_review_v1",
+  "source_evidence_sha256": "aef6d9628f1a0292f3d91089929c8a3333b4fce1c5ae4d15bbe9162343555c4e",
+  "source_entry": "checkpoint/saved_Stage3_review/source.evidence.json",
+  "saved_selection_entry": "checkpoint/saved_Stage3_review/decisions.snapshot.json",
+  "decisions_snapshot_sha256": "3e9e515910bb4fec1f7168ca72d615c1b16272c3ba46f55485b7bc6cacb7e267",
+  "models": 2397,
+  "neighbor_pairs": 4058,
+  "native_model_geometry_and_CDS_verified": true,
+  "saved_pair_metrics_verified": true,
+  "native_annotation_geometry_verified": true,
+  "annotation_supplement_sha256": null
+}

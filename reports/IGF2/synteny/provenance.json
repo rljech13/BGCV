@@ -1,0 +1,15 @@
+{
+  "schema": "bgcv_saved_stage2_synteny_v1",
+  "panel": "IGF2",
+  "source_schema": "stage2_review_v1",
+  "source_evidence_sha256": "e00be3ccf994b1a7ad16d65a87625509543d19f6bca6e15a8be3805de7eb20ba",
+  "source_entry": "checkpoint/saved_Stage3_review/source.evidence.json",
+  "saved_selection_entry": "checkpoint/saved_Stage3_review/decisions.snapshot.json",
+  "decisions_snapshot_sha256": "6dc711fdf3c7a9513b7b087466f7b37e8198279e070c1b2ba276cf5664d86724",
+  "models": 1877,
+  "neighbor_pairs": 3324,
+  "native_model_geometry_and_CDS_verified": true,
+  "saved_pair_metrics_verified": true,
+  "native_annotation_geometry_verified": true,
+  "annotation_supplement_sha256": null
+}

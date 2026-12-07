@@ -1,0 +1,15 @@
+{
+  "schema": "bgcv_saved_stage2_synteny_v1",
+  "panel": "SOX3",
+  "source_schema": "stage2_review_v1",
+  "source_evidence_sha256": "90e44bdeded9da6f926f596b2f77ca6e7d7246f418543926f2f29fff850f1168",
+  "source_entry": "checkpoint/saved_Stage3_review/evidence.json",
+  "saved_selection_entry": "checkpoint/saved_Stage3_review/review_data.json",
+  "decisions_snapshot_sha256": "a6d927eafa69d17487091e860c83d1aa6c6e17e030d2c098edc8bec52ba1d183",
+  "models": 1979,
+  "neighbor_pairs": 1656,
+  "native_model_geometry_and_CDS_verified": true,
+  "saved_pair_metrics_verified": true,
+  "native_annotation_geometry_verified": true,
+  "annotation_supplement_sha256": null
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "bgcv_saved_stage2_synteny_v1",
+  "panel": "MAP2K7",
+  "source_schema": "stage2_review_v1",
+  "source_evidence_sha256": "8803d1045a40e71ed52dc5b422d3c188d70a7090ed708a50815d11e2b31371d6",
+  "source_entry": "checkpoint/saved_Stage3_review/evidence.json",
+  "saved_selection_entry": "checkpoint/saved_Stage3_review/review_data.json",
+  "decisions_snapshot_sha256": "b7ea8a3efa97425e9bb1f4378540feb0f4d3e3481812c5d4cc1b8be0c5353cd3",
+  "models": 1283,
+  "neighbor_pairs": 655,
+  "native_model_geometry_and_CDS_verified": true,
+  "saved_pair_metrics_verified": true,
+  "native_annotation_geometry_verified": true,
+  "annotation_supplement_sha256": null
+}

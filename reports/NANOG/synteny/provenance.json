@@ -1,0 +1,15 @@
+{
+  "schema": "bgcv_saved_stage2_synteny_v1",
+  "panel": "NANOG",
+  "source_schema": "stage2_review_v1",
+  "source_evidence_sha256": "86cc7e8a8f92e3e2d0a6f0e25b73f0db0854b2b58f5eaa6959bfc1d517f9cc45",
+  "source_entry": "checkpoint/saved_Stage3_review/source.evidence.json",
+  "saved_selection_entry": "checkpoint/saved_Stage3_review/decisions.snapshot.json",
+  "decisions_snapshot_sha256": "ee7a94f23f4f1aa8a0285371fc4c72191ed9dba70166ac1e2e5b55a2499b260e",
+  "models": 121,
+  "neighbor_pairs": 132,
+  "native_model_geometry_and_CDS_verified": true,
+  "saved_pair_metrics_verified": true,
+  "native_annotation_geometry_verified": true,
+  "annotation_supplement_sha256": "4210ce9f6c11ec45d8dc53771ac0104eb9c2e7d4b550b35be1b0c9d0d7360435"
+}
