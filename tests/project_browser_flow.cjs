@@ -11,22 +11,21 @@ async function main(logPath) {
   assert.ok(address, 'Wait for project-browser to start');
   const browser = await chromium.launch({headless: true});
   try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
     const stages = [];
     const downloads = [];
     const errors = [];
-    async function open() {
-      const page = await browser.newPage();
-      page.on('pageerror', error => errors.push(error.message));
-      page.on('download', file => downloads.push(file.suggestedFilename()));
-      page.on('request', req => {
-        const pathname = new URL(req.url()).pathname;
-        if (req.method() === 'POST' && pathname.startsWith('/run/')) stages.push(pathname.slice(5));
-      });
-      await page.goto(address);
-      return page;
-    }
-    let page = await open();
-    let iframe = page.frameLocator('#stage');
+    const extraTabs = [];
+    context.on('page', tab => extraTabs.push(tab));
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('download', file => downloads.push(file.suggestedFilename()));
+    page.on('request', req => {
+      const stage = new URL(req.url()).pathname.match(/^\/(?:targets\/[^/]+\/)?run\/([^/]+)$/)?.[1];
+      if (req.method() === 'POST' && stage) stages.push(stage);
+    });
+    await page.goto(address);
+    const iframe = page.frameLocator('#stage');
     await page.getByRole('button', {name: 'Find loci', exact: true}).click();
     await iframe.getByRole('button', {name: 'Use saved loci and prepare models', exact: true}).waitFor({timeout: 120000});
     await iframe.getByRole('button', {name: 'Use saved loci and prepare models', exact: true}).click();
@@ -41,9 +40,7 @@ async function main(logPath) {
       await iframe.getByRole('button', {name: 'Save pair decision', exact: true}).click();
       await iframe.locator('#saveStatusTop').filter({hasText: 'Decision saved in this project.'}).waitFor();
       if (i === 0) {
-        await page.close();
-        page = await open();
-        iframe = page.frameLocator('#stage');
+        await page.reload();
         await iframe.getByText(/Saved pairs: 1 \/ 2/).waitFor();
         await iframe.getByRole('button', {name: 'Decision / reason', exact: true}).click();
         await iframe.getByRole('button', {name: 'Next pair', exact: true}).click();
@@ -80,14 +77,16 @@ async function main(logPath) {
     assert.equal(await iframe.locator('#primary tbody tr').count(), 2);
     assert.deepEqual(stages, ['discover', 'models', 'report']);
     assert.deepEqual(downloads, [], 'The browser must not download the intermediate decisions');
+    assert.equal(extraTabs.length, 0, 'The workflow must stay in the original tab');
+    assert.deepEqual(context.pages(), [page]);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({status: 'passed', stages, downloads, restoredLocusDraft: true, finalRows: 2}));
+    console.log(JSON.stringify({status: 'passed', stages, tabs: 1, downloads, restoredLocusDraft: true, finalRows: 2}));
   } finally {
     await browser.close();
   }
 }
 
 main(process.argv[2]).catch(error => {
-  console.error(error);
+  console.error(String(error.stack || error).replace(/((?:study|review)_token=)[0-9a-f]+/gi, '$1[redacted]'));
   process.exitCode = 1;
 });

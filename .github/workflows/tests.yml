@@ -53,6 +53,72 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+  project-browser-flow:
+    name: PTGS2 project browser workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BGCV_IMAGE: bgcv:ci-ptgs2-light
+      BGCV_TIBERIUS_IMAGE: bgcv:ci-ptgs2-tiberius
+      BGCV_OPEN_REPORT: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the checked-out BGCV images
+        run: |
+          docker buildx build --target bgcv-light --load --tag "$BGCV_IMAGE" .
+          docker buildx build --target bgcv-tiberius --load --tag "$BGCV_TIBERIUS_IMAGE" .
+      - name: Prepare a fresh PTGS2 study and the Mammalia weights
+        run: |
+          PTGS2_WORK="$RUNNER_TEMP/bgcv-ptgs2"
+          export BGCV_DOCKER_CACHE="$RUNNER_TEMP/bgcv-ptgs2-cache"
+          printf 'PTGS2_WORK=%s\nBGCV_DOCKER_CACHE=%s\n' "$PTGS2_WORK" "$BGCV_DOCKER_CACHE" >> "$GITHUB_ENV"
+          mkdir -p "$PTGS2_WORK"
+          bash scripts/bgcv-docker "$PTGS2_WORK" setup-predictor --models-only --models mammalia
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PTGS2_WORK,dst=/work" --entrypoint python "$BGCV_IMAGE" \
+            /opt/bgcv-control/tests/release_workflow_smoke.py --model mammalia --inputs-only \
+            --out /work/study --predictor-cache /cache/tiberius
+      - name: Run discovery, manual review and scoring in one Chromium tab
+        shell: bash
+        env:
+          BGCV_OFFLINE: '1'
+        run: |
+          setsid bash scripts/bgcv-docker "$PTGS2_WORK" project-browser /work/study > "$PTGS2_WORK/browser.log" 2>&1 &
+          launcher=$!
+          cleanup() {
+            kill -- "-$launcher" 2>/dev/null || true
+            wait "$launcher" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in {1..60}; do
+            if grep -q '^Open BGCV project: ' "$PTGS2_WORK/browser.log"; then
+              break
+            fi
+            if ! kill -0 "$launcher" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -q '^Open BGCV project: ' "$PTGS2_WORK/browser.log"; then
+            sed -E 's/((study|review)_token=)[[:xdigit:]]+/\1[redacted]/g' "$PTGS2_WORK/browser.log"
+            exit 1
+          fi
+          node tests/project_browser_flow.cjs "$PTGS2_WORK/browser.log" | tee "$PTGS2_WORK/verification.json"
+      - name: Retain browser workflow verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: ptgs2-browser-verification
+          path: ${{ env.PTGS2_WORK }}/verification.json
+          if-no-files-found: error
   portable-viewer:
     runs-on: ubuntu-latest
     steps:

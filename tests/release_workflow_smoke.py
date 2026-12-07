@@ -19,10 +19,13 @@ def main():
     p.add_argument('--resume', action='store_true')
     p.add_argument('--model', choices=('vertebrates', 'mammalia'), default='vertebrates')
     stop = p.add_mutually_exclusive_group()
+    stop.add_argument('--inputs-only', action='store_true', help='Prepare fresh inputs and a project for the browser control')
     stop.add_argument('--discover-only', action='store_true', help='Save the reviewed Stage 1 fixture before invoking Stage 2 separately')
     stop.add_argument('--prepare-only', action='store_true', help='Leave a portable app for browser review')
     stop.add_argument('--review-export', type=Path, help='Finish from the real browser export of a prepared app')
     args = p.parse_args()
+    if args.inputs_only and args.resume:
+        p.error('--inputs-only requires a fresh project')
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=args.resume)
     import genecontext
@@ -77,6 +80,8 @@ def main():
             raise ValueError('Use a new control directory or --resume with matching inputs')
         if not (root/'db').exists():
             cli('prepare-protein-database', '--fasta', root/'references.faa', '--out', root/'db', json_output=False)
+        if args.inputs_only:
+            return
         discovery = managed('run', '--stage', 'discover')[0]
         assert discovery['action']=='reuse' or discovery['status']=='awaiting_review', discovery
         prepared = dict(discovery=discovery['output'])
