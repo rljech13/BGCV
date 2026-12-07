@@ -54,6 +54,13 @@ function targetPath(path){
 function statePath(target){
  return target?'/state?target='+encodeURIComponent(target):'/state';
 }
+function loadState(target){
+ const demo=window.BGCV_SAVED_DEMO;
+ if(!demo)return request(statePath(target));
+ const targets=Object.keys(demo.targets).sort();
+ if(!Object.hasOwn(demo.targets,target))target=targets[0];
+ return {saved:true,name:demo.name,targets,target,pages:demo.targets[target]};
+}
 async function request(path,options){
  const response=await fetch(path,options);
  if(!response.ok)throw Error(await response.text());
@@ -123,7 +130,7 @@ function entry(rows){
 async function refresh(){
  if(waiting||switching)return;
  const epoch=generation;
- const updated=await request(statePath(new URLSearchParams(location.search).get('target')));
+ const updated=await loadState(new URLSearchParams(location.search).get('target'));
  if(waiting||switching||epoch!==generation)return;
  await applyState(updated);
 }
@@ -192,7 +199,7 @@ $('target').addEventListener('change',async()=>{
  switching=true;generation++;controls();
  try{
   await flushReview();
-  const updated=await request(statePath(target));
+  const updated=await loadState(target);
   const address=new URL(location.href);address.searchParams.set('target',target);
   history.replaceState(null,'',address);
   const next=frame.cloneNode(false);

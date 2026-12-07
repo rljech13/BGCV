@@ -55,15 +55,10 @@ this review. To analyse your own genomes, start a study in the terminal below.
 
 ## Open the manuscript test project
 
-With Docker running, use the manuscript project's `saved-project.json` and
-its referenced reports. From the BGCV clone, run:
-
-```sh
-bash scripts/bgcv-docker article-demo /path/to/manuscript/saved-project.json
-```
-
-Keep the launcher terminal open. In the browser, choose a gene from **Gene**
-and follow the buttons in the same tab:
+[Open the BGCV manuscript demo](https://rljech13.github.io/BGCV/) to explore
+the saved results for 30 genes across 17 assemblies. It runs in your browser
+without an installation. Choose a gene from **Gene** and follow the buttons
+in the same tab:
 
 1. **Candidate loci** shows the saved search. Click **Continue to saved model
    review**.
@@ -72,9 +67,18 @@ and follow the buttons in the same tab:
 3. Choose a genome assembly in **Evidence and score**, or open **Heatmap** to see
    the full matrix of 30 genes × 17 assemblies.
 
-The demo reuses saved results, including any missing measurements. The test
-manifest and its research reports are supplied separately from the clone. If a
-manifest references reports on a local server, keep that server running too.
+The demo shows saved results, including any missing measurements. It does not
+start new analyses.
+
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo.zip),
+extract it and run `python3 open-demo.py` from the extracted folder.
+
+If you already have a saved project manifest and its referenced reports, you
+can also open that project from the BGCV clone with Docker running:
+
+```sh
+bash scripts/bgcv-docker article-demo /path/to/saved-project.json
+```
 
 ## Start a study
 
