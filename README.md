@@ -164,13 +164,16 @@ one tab.
    **Gene** at the top to choose another target. In **Candidate loci**, use
    **Genome** to browse the hits and their neighborhoods. Click **Continue to
    saved model review**.
-2. In **Model review**, inspect the saved coding models, alignment and synteny.
+2. In **Model review**, inspect the saved coding models and alignment.
+   **Calculated synteny** opens the score reference and the neighbor pairs
+   actually used in S. **Preliminary neighborhood** is a separate saved view.
    For the historical DND1 trees, use **View preserved trees from the completed
    study**. Click **Open saved conservation score** to continue.
 3. In **Evidence and score**, select **Gallus gallus** under **Assembly** and
    **XM_040647049.2 · Primary target** under **Model**. The card shows
    **46.9 / 100**. Choose **Heatmap** for the study-wide overview or
-   **Download TSV** for the results table.
+   **Download TSV** for the results table. **View calculated synteny** opens
+   the selected model's scored pairs, contributions and provenance.
 
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
