@@ -4,6 +4,8 @@ Use the [README](../README.md#quick-start) to install Docker and run
 `bash scripts/bgcv-docker setup` or open **Install BGCV.command** on macOS.
 Setup pulls the lightweight image for the Git commit and runs the discovery
 example. Preparing coding models pulls the matching image with Tiberius.
+In WSL, change to the folder containing the printed `project-report.html`
+and run `explorer.exe .` to open it from Windows Explorer.
 Docker shares the base layers between the two images. To prepare both images
 and the Mammalia weights in one command, run
 `bash scripts/bgcv-docker setup --with-tiberius`.
@@ -44,11 +46,29 @@ a compatible local model directory. [Genome input format](SETUP_AND_DOWNLOAD.md#
 
 ## Keep a study offline
 
-Transfer the Docker images as described in the
-[offline installation](../README.md#install-on-a-machine-without-internet).
-The Tiberius image includes the prediction runtime. The default host cache
-`~/.cache/bgcv-docker` contains the installed model files under
-`tiberius/models/`. Copy that cache separately.
+### Install on a machine without internet
+
+Download the images and required weights on a connected computer. Use the
+destination platform, either `linux/amd64` or `linux/arm64`.
+
+```sh
+DOCKER_DEFAULT_PLATFORM=linux/amd64 bash scripts/bgcv-docker setup --with-tiberius
+image=ghcr.io/rljech13/bgcv:sha-$(git rev-parse HEAD)
+docker image save -o bgcv.tar "$image" "$image-tiberius"
+```
+
+Transfer `bgcv.tar`, the BGCV checkout, the prepared weight cache and your
+input files to the computer with Docker. Load the image there.
+
+```sh
+docker image load -i bgcv.tar
+BGCV_OFFLINE=1 bash scripts/bgcv-docker demo
+```
+
+For a full offline study, place the prepared weight cache in
+`~/.cache/bgcv-docker` or set `BGCV_DOCKER_CACHE` to its location. Use
+`BGCV_OFFLINE=1` for batch commands and supply local references and structures
+for the components you want to measure.
 
 Use the same mount locations throughout a study or when resuming a run.
 The launcher maps the first argument to `/work` and the cache to `/cache`.
