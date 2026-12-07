@@ -75,12 +75,18 @@ async function main(logPath) {
     await iframe.getByRole('heading', {name: /PTGS2 · Candidate dossier/}).waitFor({timeout: 120000});
     assert.equal(await iframe.getByRole('link', {name: 'Scores TSV ↓', exact: true}).count(), 1);
     assert.equal(await iframe.locator('#primary tbody tr').count(), 2);
+    const scoreLabels = await iframe.locator('#primary tbody tr td:nth-child(3) .metric').allTextContents();
+    assert.equal(scoreLabels.length, 2);
+    for (const label of scoreLabels) {
+      const score = Number.parseFloat(label);
+      assert.ok(score >= 0 && score <= 100, `Expected a displayed BGCV score, got ${label}`);
+    }
     assert.deepEqual(stages, ['discover', 'models', 'report']);
     assert.deepEqual(downloads, [], 'The browser must not download the intermediate decisions');
     assert.equal(extraTabs.length, 0, 'The workflow must stay in the original tab');
     assert.deepEqual(context.pages(), [page]);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({status: 'passed', stages, tabs: 1, downloads, restoredLocusDraft: true, finalRows: 2}));
+    console.log(JSON.stringify({status: 'passed', stages, tabs: 1, downloads, restoredLocusDraft: true, finalRows: 2, scoreLabels}));
   } finally {
     await browser.close();
   }
