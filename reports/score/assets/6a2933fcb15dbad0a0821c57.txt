@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: fb0613689537e66ce2336da7bb3b2b476a069542aa1b0c55d5d1d16d35c268d8.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: 1d9f6aae133e27366c0fd3071a84e98212d591f296b5287291379823e7e26c3b.pdb:A
+Length of Structure_1: 285 residues
+Length of Structure_2: 273 residues
+
+Aligned length= 221, RMSD=   4.62, Seq_ID=n_identical/n_aligned= 0.389
+TM-score= 0.58657 (normalized by length of Structure_1: L=285, d0=6.21)
+TM-score= 0.60835 (normalized by length of Structure_2: L=273, d0=6.09)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MKKAQTWIITCFCLQLLLLNPLVKAQSSCGN--PVTDDVNDIAKLVGNLPNDYMITLKYVPKMDSLPNHCWLHLMVPEFSRSLHSLLQKF-SDISDMSDVLSNYSIINNLTRIINDLMACLAFDKNKDFIKENGHLYEEHRFFPEQFFEVFNSTIEVYKEFADTLDKNDCILPSTVET---PE-N-DSRVAVTKTILFPPVAASSLRNDSTGSNTSSNKEALG-----------------------FISSSSL-QGISIALTSLLSLLIGFILGAIYWKKTHPKSR--PES--DE-TT-ECHGCQEENEIRMLQQKEKEHLQV--------------
+. .: ..:...:..::::::::::::.:.::  :::::::::::::::::::::::::::::...::::::::::::::::::::::::: :.:: :   .:::::::::::::::::::::........ ...::::::::::::::::::::::::::::::. .. ..::....    .  . ...:...                                                     ...:.:: ::.::::::::::::::::::::::::::.::  ..   .. .. ..                                    
+M-KK-TQTWILTCIYLQLLLFNPLVKTEGICRNRVTNNVKDVTKLVANLPKDYMITLKYVPGMDVLPSHCWISEMVVQLSDSLTDLLDKFSNISE-G---LSNYSIIDKLVNIVDDLVECVKENSSKDLK-KSFKSPEPRLFTPEEFFRIFNRSIDAFKDFVVAS-ET-SDCVVSST-LSPE-KDSRVSVTKP------------------------------FMLPPVAASSLRNDSSSSNRKAKNPPGDSSLHWAAMALPALFSLIIGFAFGALYWKKRQPSLTRAVE-NIQINEEDNE----------------------ISMLQEKEREFQEV
+
+#Total CPU time is  0.18 seconds

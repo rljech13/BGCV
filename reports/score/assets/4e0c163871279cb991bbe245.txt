@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: [local study locator] (to be superimposed onto Structure_2)
+Name of Structure_2: [local study locator]
+Length of Structure_1: 285 residues
+Length of Structure_2: 273 residues
+
+Aligned length= 217, RMSD=   4.44, Seq_ID=n_identical/n_aligned= 0.392
+TM-score= 0.59834 (normalized by length of Structure_1: L=285, d0=6.21)
+TM-score= 0.62126 (normalized by length of Structure_2: L=273, d0=6.09)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MKK---AQT-WIITCFCLQLLLLNPLVKAQSS-CGNPVTDDVNDIAKLVGNLPNDYMITLKYVPKMDSLPNHCWLHLMVPEFSRSLHNLLQKFS-DISDMSDVLSNYSIINNLTRIINDLMACLAFDKNKDFIKENGHLYKEGRFIPEDFFSHFNSTIEVYKEFADTLDQNDCILPSTVETPENDSR----VAVTKTFLFPPVAASSLRNDSIGSNTSSNKEALG-------------------------------FIGSSSLQGISIALASLLSLLIGFILGAICWKKTHPKSRAE-SDET---TQCNDCREENEISMLQQKEKDHLQV-----------
+      ..  ............:..::: ::: ::::::::::::::::::::::::::::::::...:::::::::::::::::::::::::: .:: :   .:::::::::::::::::::::..:...:. ::.::::::::::::::::::::::::::::::  :....:...             ....                                                             ..:::::::::::::::::::::::::::::::::::::.. .      ....:::....                         
+---MKKTQ-TWILTCIYLQLLLFNPLVK-TEGICRNRVTNNVKDVTKLVANLPKDYMITLKYVPGMDVLPSHCWISEMVVQLSDSLTDLLDKFSNISE-G---LSNYSIIDKLVNIVDDLVECVKENSSKDLK-KSFKSPEPRLFTPEEFFRIFNRSIDAFKDFVVA--SETSDCVVS---------STLSPEKD------------------------------SRVSVTKPFMLPPVAASSLRNDSSSSNRKAKNPPGDSSLHWAAMALPALFSLIIGFAFGALYWKKRQPSLTRAV---ENIQINEEDNEISM--------------LQEKEREFQEV
+
+#Total CPU time is  0.12 seconds

@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: 9031b4d5c79da91a40f9af8ab10bd4db0bb262a850b959a447caf31d452dc94d.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: 98ed5e5f7c4fc9e0acd126b62a1fac341002445bb7a1a258151475199216e0ec.pdb:A
+Length of Structure_1: 811 residues
+Length of Structure_2: 853 residues
+
+Aligned length= 454, RMSD=   6.88, Seq_ID=n_identical/n_aligned= 0.401
+TM-score= 0.41003 (normalized by length of Structure_1: L=811, d0=9.69)
+TM-score= 0.39311 (normalized by length of Structure_2: L=853, d0=9.89)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MSMVKSLERLEQRLAVMVAAQETSQAWSSLGEEGPATMKKENLSRDEADCRAGLIRLNGDCTDPAKDTPALLEANGKPSAPDAGSLGLPSLKNKRVSKELSKEDLSWPLTLSEAQETRPRGSAGWESSLRQKPPVR--------------LIFQAGQTRHEMKIKEAN--------SE-ENLRDLPTPLRSSRRRSAMPVLTTIDLTED----------------------------------------------------------------------------------------------------------------------------DSRDSSQSSSTISGSSSQEGQNGSAELAAEEPESRE------AGIALEYQDGKEFGIGELVWGKIKGFSWWPAIVVSYRATSKRQAV-SGMRWVQWFGDGKFSEVSADKLVGLMAFRQHFNSATFNKLVSYRRAIFHALEVAR-SR--S-GKTFAATPGES----------LEEQ---LKP--MIDW--ALTGFKPLGLKGLRPPKTSENGALRNGTEEVLCLEQCPPTKRLKAALCNSNKE----------------------------------------------------QRVEEDQTREQMVSEVTNNSGSLEDSCLSCGRRNPATFHPLFEGGLCQTCRDRFLELFYMYDEDGYQSYCTVCCEGKELLLCSNASCCRCFCVECLEVLVGRGTSAKAKEQEPWNCYMCQPQRSYGVLQRRQDWNTRLQDFFTSDKGQEYDAPKIYPAVPPAKRKPIR----------------VLSLFDGIATGYLVLKDLGIQ--------------VEKYIASEICEDPIA---V-GTVRHEGNI-----------------TYVHD-VRNITKRNIE--EW-GP-FD--L------------------VIGG----------------------SPC--ND------------------LSLVSPSRKALYGP------PAPTPPLQPPLRGRGRSP-----------------------PSTPASPR--AEGTGRLFFEFYHLLNYARPKAGEERPFFW-----------------------MFENVVAMRVNDKRDISRFLECNPVMIDAIKISATHRARYFWGNLPGMNRIFGFPLHYTDVSNISRGARQKLLGRSWSIPVIQHLFTPLKDYFACE
+                                 ..... .....:::... ..:.....:::::::::...                                                                               ..::. .                   .  .....::...                                                                                                                                                .:..                                      .........::::.....:.::: .:..:::::............ ...:::::....:::::::::::...........  ....::............  ..  . .                    .      .    .     .   . .. .....:.:.........                                                                               ..:...::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::.   :::::...                            .....:.:...                        . ........:::..   . ..:::..:.                 ..... ....:.::::  :: :. ::  :                  .::.                      ...  .:                  ..:::::::.....      ..:..                                    ...::::.  .......                                              .......:               ....:.:: :::.                                                            
+---------------------------------MKGDT-RHLNGEEDAGG-REDSILVNGACSDQSSDSPP-----------------------------------------------------------------ILEAIRTPEIRGRRSSSRL-S-----------KREVSSLLS-YTQDLTGDGDG--------------------EDGDGSDTPVMPKLFRETRTRSESPAVRTRNNNSVSSRERHRPSPRSTRGRQGRNHVDESPVEFPATRSLRRRATASAGTPWPSPPSSYLTIDLTDDTEDTHGTPQSSSTPYARLAQDSQQGGMESPQ--------------------------------VEADSGDGDSSEYQDGKEFGIGDLVWGKI-KGFSWWPAMVVSWKATSKRQAMSGMRWVQWFGDGKFSEVSADKLVALGLFSQHFNL--ATFNKLVSYRKAMYHALE-KARVRAGK----------TFPSSPGDSLE---DQLK--PML---EWA---H-GG-FKPTGIEGLKPNNTQPV---------------------------VNKSKVRRAGSRKLESRKYENKTRRRTADDSATSDYCPAPKRLKTNCYNNGKDRGDEDQSREQMASDVANNKSSLEDGCLSCGRKNPVSFHPLFEGGLCQTCRDRFLELFYMYDDDGYQSYCTVCCEGRELLLCSNTSCCRCFCVECLEVLVGTGTAAEAKLQEPWSCYMCLPQRCHGVLRRRKDWNVRLQAFFTSD---TGLEYEAP------------KLYPAIPAARRRPIRVLSLFDGIATGY----------LVLKELGIKVGKYVA-SEVCEESIAVGTVKHEGNIKYVNDVRNITKKNIEEWGPFDLVIGGSPCNDLSNVNPARKGLYEGTGRLFFEFYHLLNYSRPKEGDDRPFFWMFENVVAMKVGDKRDISRFLECNPVMIDAIKVSAAHRARYFWGNLPGMNRPVIASKNDKLELQDCLEYNRIAKLKK-------------VQTITTKSNSIKQGKNQLFPVVMNGKEDVLWCTELERIFG-----------------------FPVHYTDVSNMGRGARQKLLGRSWSVPVIRH---------------LFAPLKDY-FACE------------------------------------------------------------
+
+#Total CPU time is  2.81 seconds

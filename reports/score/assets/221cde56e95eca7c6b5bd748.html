@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening saved BGCV report</title><p role="status">Opening saved report…</p>
+<script>
+(async () => {
+  try {
+    const response = await fetch("221cde56e95eca7c6b5bd748.bgcv");
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    const html = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (error) {
+    document.querySelector('[role=status]').textContent = 'Unable to open this saved report. ' + error.message;
+  }
+})();
+</script></html>

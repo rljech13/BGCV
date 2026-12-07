@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: [local study locator] (to be superimposed onto Structure_2)
+Name of Structure_2: [local study locator]
+Length of Structure_1: 277 residues
+Length of Structure_2: 273 residues
+
+Aligned length= 215, RMSD=   5.15, Seq_ID=n_identical/n_aligned= 0.316
+TM-score= 0.52606 (normalized by length of Structure_1: L=277, d0=6.13)
+TM-score= 0.53201 (normalized by length of Structure_2: L=273, d0=6.09)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MKRTQTWIITC-----------FYL--QLLL--LSPLVRAHSPCGN--PVTDDVNDITILVGNLPNDYRITLKY-VEKMESLPNHCWLYLMVPEFSKSLNNLLHKF-SQISDVLSNHSIINNLTRIIYDLMECLA--LD-KNKNFKQESDHLYKEGKFIPEEFFRHFNNIIEAYKTFSETSDYDDCVLPSTE-TPVHD--S-K-VTETKPFSLPPVAASSLKNNNDSSVQDTLGYTSSSS--------------------------LQGISIALPSLFSLLIGLA-LG--AVCWKKTHPKSKP-ESEETERGSDCREENEISMLQQKEKELLQV-
+                      .    ..    .. .:..:: .::  .:.::::::::::::::::::::::: ::::: ::::::::::::::::::::::::: ::::: .:::::::::::::::::::::  .  :...:. ::: .:.:::: ::::::::::::::::::::::... .:::.:: .....  . . ..                                                            .....:...:...:..:.. .:  .:..:::::.... ....:::::::::::.......... .    
+-----------MKKTQTWILTCI--YLQL--LLFN-PLVKTE-GICRNRVTNNVKDVTKLVANLPKDYMITLKYVPGMDV-LPSHCWISEMVVQLSDSLTDLLDKFSNISEG-LSNYSIIDKLVNIVDDLVECVKENS-SKDLKKS-FKS-PEPRLFT-PEEFFRIFNRSIDAFKDFVVASETS-DCVVSSTLSPEKDSRVSVTKP----------------------------------FMLPPVAASSLRNDSSSSNRKAKNPPGDSSLHWAAMALPALFSLIIGFAFGALYWKKRQPSLTRAVENIQINEEDNEISMLQEKEREFQ-E---V
+
+#Total CPU time is  0.09 seconds

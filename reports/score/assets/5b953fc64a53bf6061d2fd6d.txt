@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: stage4_review/structures/GCF_IGF2_Ambystoma_mexicanum_d823bc87c1bb.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: hosted_reports/dist/genes/IGF2/structures/reference_q0002.pdb:A
+Length of Structure_1: 223 residues
+Length of Structure_2: 180 residues
+
+Aligned length= 131, RMSD=   4.96, Seq_ID=n_identical/n_aligned= 0.450
+TM-score= 0.38756 (normalized by length of Structure_1: L=223, d0=5.55)
+TM-score= 0.45364 (normalized by length of Structure_2: L=180, d0=5.00)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MHAMGAAPCQEVSCRPAQHTAPSCRHRQAAAAAPKVPKM-TVASRLLLLLLSFLVYTLDC-VSA-QPPETLCGGELVDTLQFVCGDRGFYFSRPTGRLHRRFTRGIVEECCFRSCDLA-LLETYCAKPLKNERDLSSSSFTALPPLSKDIFRKPSHAK------YSKYDVWQRKTTQRLRRGVPAILRARHY-RWQA--DTLE--SFK--EGRL--SRPLVTVPTQSTLLVRALPETSDRRK------------------------------
+                                        ..:::::::::::::::.:: :.. ...::::::::::::::::::::::::::. :::.:..:::::::: :::::: ::::::::::::::..:: .:::..                    ....: .:..:..:. .....::..:.  ..    ..    .    ..    .                                                       
+---------------------------------------MGIPMGKSMLVLLTFLAFASCCIAAYRPSETLCGGELVDTLQFVCGDRGFYFSRPA-SRVSRRSRGIVEECC-FRSCDLALLETYCATPAKSERDVST-PPTVLP--------------DNFPRYPVGKF-FQYDTWKQS-TQRLRRGLPAL-LRA--RRGH--VLA--KELE--AFR-------------------------EAKRHRPLIALPTQDPAHGGAPPEMASNRK
+
+#Total CPU time is  0.04 seconds

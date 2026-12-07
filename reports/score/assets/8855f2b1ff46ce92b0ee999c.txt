@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: stage4_review/structures/GCF_DDX4_Protopterus_annectens_4a88130e1259.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: stage4_review/structure_scores/NP_077726.1_07a1bee9d6e5.pdb:A
+Length of Structure_1: 720 residues
+Length of Structure_2: 724 residues
+
+Aligned length= 547, RMSD=   4.15, Seq_ID=n_identical/n_aligned= 0.633
+TM-score= 0.69399 (normalized by length of Structure_1: L=720, d0=9.24)
+TM-score= 0.69029 (normalized by length of Structure_2: L=724, d0=9.26)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MGDENWEEELESTNTTSFVPNFKNL--------------------------------------------------------------------------------------------DLKDEEFGSDEVMSSQGNVPDRDQSGSRRGFSAF---------GRPEEFGSDGNRRGRDGAGARRGNTR----------------------GGFGERLRGFNEHLEYNGERRGNSAPRRGVPRGGFGLRVGGFGDSHDEEVSRGNSGPRR--------------------------GNTRGGFARKEGAFMKIGPLDCSSGFDKENNSGSHNREGTTGSRGGPRGGFN---------QVRGGGYKGKDEEMMSGFNTEKAPWK-SGK-EKDEDPEVRRSTYIPPPPPEEEDAIFAHYQTGINFDKYDEILVNVTGQGVPAAILTFEEAGFNDVLNKNIAKTGYAKPTPVQKHAIPIVLSGRDLMACAQTGSGKTAAFLLPILAQMMVSGVSASKFQELQEPEAIIIAPTRELICQIYLEARKFAYGTCVRSVVVYGGTNTGYSIRQISQGCNILCATPGRLHDIIGKGRIGLTKVRYLVLDEADRMLEMGFIPDVKKLVTSPGMPAKEARQTLMFSATFPEEIQRIHGEFRKSDQLFVSYKMVGATCRNVKGSILRAGELAYEVKECVVQVFRHIGSERTMVFVATKKQADFIATYLCQVNLPTTSIHGDREQREREEALRDFRSGKCPILVATSVAARGLDIENVQHVINFDLPEGIDEYVHRIGRTGRCGNVGKAISFFDPTKAQDVSIAQSLVKVLADAHQDVPSWLEEIAFGTHGATYS-NPRGNVFSSVDSRKEFGGSKHFNTIADRTPVTNEEDESWE----------------
+                                                                                                                     ...........                                .......                                         ..                                                                                   .:.................... .....                                 ... ::::::::: : .::....... ... .::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::..:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::...::::::::::::: . .:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::  ::::::::::::::::::::::::::::::.:::.: .::::::::::::::::::....                                 
+-------------------------MGDEDWEAEINPHMSSYVPIFEKDRYSGENGDNFNRTPASSSEMDDGPSRRDHFMKSGFASGRNFGNRDAGECNKRDNTSTMGGFGVGKSFGNRGFSNSRFED-----------------------GDSSGFWRESSNDCED-------------------NPTRNRGFSKRGGYRDGNNSEASG---------------------------------------------------------PYRRGGRGSFRGCRGGFGLGSPNNDLDPDECMQRTGGLFGSRRPVLSG-TGNGD------------------------TSQSRSGSGSER-GGYKGLNEE-V-ITGSGKNSWKSEAEGGESSDTQGPKVTYIPPPPPEDEDSIFAHYQTGINFDKYDTILVEVSGHDAPPAILTFEEANLCQTLNNNIAKAGYTKLTPVQKYSIPIILAGRDLMACAQTGSGKTAAFLLPILAHMMHDGITASRFKELQEPECIIVAPTRELVNQIYLEARKFSFGTCVRAVVIYGGTQLGHSIRQIVQGCNILCATPGRLMDIIGKEKIGLKQIKYLVLDEADRMLDMGFGPEMKKLISCPGMPSKEQRQTLMFSATFPEEIQRLAAEFLKSNYLFVAVGQVGGACRDVQQTVLQVG-Q-FSKREKLVEILRNIGDERTMVFVETKKKADFIATFLCQEKISTTSIHGDREQREREQALGDFRFGKCPVLVATSVAARGLDIENVQHVINFDLPSTIDEYVHRIGRTGRCGNTGRAISFFDLES--DNHLAQPLVKVLTDAQQDVPAWLEEIAFSTYIPGFSGSTRGNVFASVDTRKGKSTLNTAG-----------------FSSSQAPNPVDDESWD
+
+#Total CPU time is  1.28 seconds

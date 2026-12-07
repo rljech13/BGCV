@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: 803d15b04cb75f84727e9c614671764e31f3459eec79ff6a032f3d633e0845b0.pdb:A (to be superimposed onto Structure_2)
+Name of Structure_2: b8ef0cb2f625d75ea6484742993375e432b414aa6688de02221825a622088196.pdb:A
+Length of Structure_1: 153 residues
+Length of Structure_2: 153 residues
+
+Aligned length= 90, RMSD=   3.36, Seq_ID=n_identical/n_aligned= 0.656
+TM-score= 0.45881 (normalized by length of Structure_1: L=153, d0=4.61)
+TM-score= 0.45881 (normalized by length of Structure_2: L=153, d0=4.61)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MEKINSLSTQLVKCCFCDFLKVKMH----------------------------TVS--YIHF--FYL-AL-CLLTLTSSAAAGPETLCGAELVDALQFVCGDRGFYFSKPTGYGSSSRRLHHKGIVDECCFQSCDLRRLEMYCAPIKPPK--SAR-SVRAQRHTDMPKAQKELHLKNTSRGNTGNRNYRM--------------------------
+                                                     .    ..    ..  .: ..:::::::  ::  ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::  ::. .....                                                       
+-------------------------MGKISSLPTQLFKCCFCDFLKVKMHTMSS--SHLF--YLAL-CLLTFTSSATAGP--ET--LCGAELVDALQFVCGDRGFYFNKPTGYGSSSRRAPQTGIVDECCFRSCDLRRLEMYCAPLKPAKSARSVRAQRHT-----------------------------DMPKTQKEVHLKNASRGSAGNKNYRM
+
+#Total CPU time is  0.03 seconds

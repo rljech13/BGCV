@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: stage4_review/structures/GCF_DND1_Scyliorhinus_canicula_f53b3efba556.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: hosted_reports/dist/genes/DND1/structures/reference_q0002.pdb:A
+Length of Structure_1: 421 residues
+Length of Structure_2: 353 residues
+
+Aligned length= 239, RMSD=   4.40, Seq_ID=n_identical/n_aligned= 0.372
+TM-score= 0.44027 (normalized by length of Structure_1: L=421, d0=7.38)
+TM-score= 0.50881 (normalized by length of Structure_2: L=353, d0=6.84)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MLDFDPPVAFISGNSIFKKCSSGLKASESQE-------IMATILLNMANKLAFEAWVEATGISLVQING-QRKFGGPPPGWIGPPPLTGSEVFIGKLP-QDLYEDQLIPLFQSAGKLYEFRLMMTFSGENRGFAYAKYANRWYAQCAIAMFNGYQIR-EGFPMVVCKSTEKNELCVKGIPWGKQRLEVLDVLKELTEG-V-MDLSLHLNTERRKKMTMFAVVKYENHRAAAMAKKRLVEGCIELWGHAIDVDWVKPEGKQQRLLSKAQPILPTAPWPALTCGLPLPPLRGSIKYSRPEFDITSSGCGR---------------------------------------SVGP-----------AGPGSRLTQHLFPKEGRGAQSTGFDDVQLLNAY-CTKKQLGTPIYSIQSLSSDERRFLFKVFLPGPAVYFSGTVTLTSGDLTTGKDVTKREAAHQVLVYLGHSMDFNGFNLPNASTLENPFE---------------------------------------------------
+                                      ...:::.::::::::::::: :::::::.:: ::::::.:. ...:..:::.:::::::: :::::::::::::::::::::::::::::::::::::::::::::::::::::..... :...:::::.: :::::::::. :::::..:..::..::: : :::::::::  . ....::::::....::::::::::::::::...::::::::::::::::.:: ::.:.                                                                           ..::           ....                              .  .:::                     :: ::.                                                                                                         
+-------------------------------MQSKRDCELWCERVNPENKAALEAWVR-ETGIRLVQVNGQRKYGGPPP-GWVGSPPPAGSEVFIGRLPQDVYEHQLIPLFQRVGRLYEFRLMMTFSGLNRGFAYARYSSRRGAQAAIATLHNHPLRPSCPLLVCRSTE-KCELSVDGLP-PNLTRSALLLALQPLGPGLQEARLLPSPG--P-APGQIALLKFSSHRAAAMAKKALVEGQSHLCGEQVAVEWLKPDLKQRLRQQL-VGPFL------------------------------------RSPQPEGSQLALARDKLGFQGARATLQLLCQRMKLGSPVFLTKCLGIGPAGWHRFWYQ-----------------------------VV--IPGH---------------------PV-PFS------------------------------------------------------GLIWVVLTLDGRDGHEVAKDAVSVRLLQALSESGANLLWSAGAEAGTMVKQ
+
+#Total CPU time is  0.12 seconds

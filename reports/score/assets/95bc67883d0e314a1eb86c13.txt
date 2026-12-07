@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: 094bb83692cb170dbef3fae723982a1ab7d1c273b7fad56feb44cb982daeb5c7.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: a45a76a001aa818c970bb0e6c58f5eca443449e062fd33d8271a833be042dfcb.pdb:A
+Length of Structure_1: 202 residues
+Length of Structure_2: 209 residues
+
+Aligned length= 105, RMSD=   2.43, Seq_ID=n_identical/n_aligned= 0.876
+TM-score= 0.47440 (normalized by length of Structure_1: L=202, d0=5.29)
+TM-score= 0.45910 (normalized by length of Structure_2: L=209, d0=5.38)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MGSVSNQQFAGAKTGEE--------------------PVGE-S--PKAEDEPQLLHGSGICKWFNVRMGFGFLSMTAKGGAALDSPVDVFVHQSKLHMEGFRSLKEGEAVEFTFKKSSKGLESIRVTGPGGVFCIGSERRPKGKSLQKRRSKGDRCYNCGGLDHHAKECKLPPQPKKCHFCQSIAHMVANCPAKAQQSPGSQGKAACCREEEEMHSPGLLPESRE---------------------------------------------------------------------------------
+                                     .... .  ...::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::...                                                                                                                                                                 
+-----------------MGSVSNQQFAGGCAKAAEEAPEEAPEDAARAADEPQLLHGAGICKWFNVRMGFGFLSMTARAGVALDPPVDVFVHQSKLHMEGFRSLKEGEAVEFTFKKSAKGLESIRVTGPGGVFCIGSERRPKGKS--------------------------------------------------------------------------------MQKRRSKGDRCYNCGGLDHHAKECKLPPQPKKCHFCQSISHMVASCPLKAQQGPSAQGKPTYFREEEEEIHSPTLLPEAQN
+
+#Total CPU time is  0.03 seconds

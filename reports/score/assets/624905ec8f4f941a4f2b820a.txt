@@ -1,0 +1,26 @@
+
+ ********************************************************************
+ * US-align (Version 20261019)                                      *
+ * Universal Structure Alignment of Proteins and Nucleic Acids      *
+ * Reference: C Zhang, L Freddolino, Y Zhang. (2026) Nat Protoc     *
+ *            C Zhang, M Shine, AM Pyle, Y Zhang. (2022) Nat Methods*
+ *            C Zhang, AM Pyle (2022) iScience.                     *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org *
+ ********************************************************************
+
+Name of Structure_1: c2d73e3d5741f6b1aecc5a4e77267d8b2b6c90108b19fb42f77a2c3b5f04f324.cif:A (to be superimposed onto Structure_2)
+Name of Structure_2: f207ede2979646b787ad65abdf66c177980b10d145a1a44e4743d76185069d68.pdb:A
+Length of Structure_1: 224 residues
+Length of Structure_2: 180 residues
+
+Aligned length= 112, RMSD=   3.84, Seq_ID=n_identical/n_aligned= 0.509
+TM-score= 0.38930 (normalized by length of Structure_1: L=224, d0=5.56)
+TM-score= 0.46791 (normalized by length of Structure_2: L=180, d0=5.00)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d < 5.0 Angstrom, "." denotes other aligned residues)
+MASAGAHTDERCRQPAFLPGPPPTEVESGSGSAKVQRMCAARQMLLLLLAFLAYALDSAAAYG---------------------T-AETLCGGELVDTLQFVCGDRGFYFSRPVGRNNRRINRGIVEECCFRSCDLALLETYCAKSVKSER-D-LSATSLVGLPALNKESFQKPSHAKYSKYNVWQKKSSQRLQR-EVPGILRARRYRWQAEGLQAAEEARAMHRPLISLPSQRPPASQASPEATGPQE-------------------------------------------
+...::                                                                               . .:::::::::::::::::::::::::::: :::::::::::::::::::::::::::::::::.. . .........:::::::::::::::::::::::::::. :.  ..                                                                                              
+MGIPM----------------------------------------------------------GKSMLVLLTFLAFASCCIAAYRPSETLCGGELVDTLQFVCGDRGFYFSRPAS-RVSRRSRGIVEECCFRSCDLALLETYCATPAKSERDVSTPPTVLPDNFPRYPVGKFFQYDTWKQSTQRLRRGLPA-LL-RAR---------------------------------------------------RGHVLAKELEAFREAKRHRPLIALPTQDPAHGGAPPEMASNRK
+
+#Total CPU time is  0.04 seconds
