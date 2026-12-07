@@ -2,6 +2,7 @@
 """Export an existing manuscript review as a portable static BGCV website."""
 
 import argparse
+import base64
 import csv
 import gzip
 import hashlib
@@ -161,6 +162,111 @@ def model_report(manifest, page, directory, gene):
     write_html(directory / "report.html", write_snapshot(text, MODEL_CSS))
 
 
+def stage2_synteny_reports(data, manifest, genes, reports):
+    """Export native models and matches verified against the Stage 2 checkpoint."""
+    total_models = total_pairs = 0
+    for gene, stages in genes.items():
+        context = json.loads(gzip.decompress(base64.b64decode(data['review_contexts'][gene])))
+        entry = PurePosixPath(stages['models']['entry']).parent
+        with ZipFile(file_for(manifest, stages['models']['file'])) as archive:
+            source_entry = next((p.as_posix() for p in [entry/'source.evidence.json', entry/'evidence.json', entry.parent/'evidence.json']
+                if p.as_posix() in archive.namelist() and json.loads(archive.read(p.as_posix())).get('schema')=='stage2_review_v1'), None)
+            if source_entry is None:
+                raise ValueError('No prepared Stage 2 source in the saved checkpoint')
+            raw = archive.read(source_entry); source = json.loads(raw)
+            decision_entry = (entry/'decisions.snapshot.json').as_posix()
+            if decision_entry not in archive.namelist():
+                decision_entry = (entry/'review_data.json').as_posix()
+            decisions = archive.read(decision_entry)
+            supplement_entry = next((p.as_posix() for p in [entry/'annotation_context.json',entry.parent/'annotation_context.json']
+                                     if p.as_posix() in archive.namelist()), None)
+            supplement_raw = archive.read(supplement_entry) if supplement_entry else None
+        if source.get('schema') != 'stage2_review_v1':
+            raise ValueError('Synteny view must come from a prepared Stage 2 checkpoint')
+        originals = {m['model_id']: m for m in source['models']}
+        fields = ['contig','start','end','strand','region_id','source','original_model','cds_blocks','stop_blocks']
+        for model in context['models']:
+            original = originals[model['model_id']]
+            if any(model.get(k) != original.get(k) for k in fields):
+                raise ValueError('Stage 2 model geometry or CDS changed: '+model['model_id'])
+        feature_fields = ['genome_id','original_gene','contig','start','end','strand','kind','biotype']
+        # Context display IDs may be regenerated when the selected model gets
+        # its own region. The native gene identity and geometry must be exact.
+        annotation_features = source.get('annotation_features', [])
+        if supplement_raw:
+            supplement = json.loads(supplement_raw)
+            if supplement.get('schema') != 'stage2_annotation_context_v1' or supplement.get('source_evidence_sha256') != hashlib.sha256(raw).hexdigest():
+                raise ValueError('Stage 2 annotation supplement belongs to another checkpoint')
+            annotation_features = supplement['features']
+        features = {tuple(f.get(k) for k in feature_fields) for f in annotation_features}
+        for feature in context.get('annotation_features', []):
+            if tuple(feature.get(k) for k in feature_fields) not in features:
+                raise ValueError('Stage 2 annotation geometry changed')
+        original_pairs = {(p['model_a'], p['model_b']): p for p in source['neighbor_pairs']}
+        for pair in context['neighbor_pairs']:
+            original = original_pairs[(pair['model_a'], pair['model_b'])]
+            if any(pair.get(k) != original.get(k) for k in
+                   ['gene_a','gene_b','bitscore','identity','coverage_query','coverage_subject','kind','status']):
+                raise ValueError('Stage 2 neighbor comparison changed')
+        regions = {r['region_id'] for r in context['regions']}
+        model_ids = {m['model_id'] for m in context['models']}
+        for row in data['rows']:
+            if row['panel'] == gene and row.get('model_id'):
+                if row['model_id'] not in regions or row['model_id'] not in model_ids:
+                    raise ValueError('Retained model is missing from the saved Stage 2 view')
+        provenance = dict(schema='bgcv_saved_stage2_synteny_v1', panel=gene,
+            source_schema=source['schema'], source_evidence_sha256=hashlib.sha256(raw).hexdigest(),
+            source_entry=source_entry, saved_selection_entry=decision_entry,
+            decisions_snapshot_sha256=hashlib.sha256(decisions).hexdigest(),
+            models=len(context['models']), neighbor_pairs=len(context['neighbor_pairs']),
+            native_model_geometry_and_CDS_verified=True, saved_pair_metrics_verified=True)
+        provenance['native_annotation_geometry_verified'] = True
+        provenance['annotation_supplement_sha256'] = hashlib.sha256(supplement_raw).hexdigest() if supplement_raw else None
+        payload = javascript_json(dict(panel=context, selected=context['regions'][0]['region_id']))
+        expression = '''(() => {
+const payload=PAYLOAD, params=new URLSearchParams(location.search);
+let selected=params.get('model');
+if(!selected && params.has('region')) selected=payload.panel.regions.find(r=>
+  r.source_region_id===params.get('region'))?.region_id || '__unavailable__';
+if(selected && !payload.panel.regions.some(r=>r.region_id===selected)) {
+  document.body.replaceChildren(Object.assign(document.createElement('p'),{
+    textContent:'This model is not present in the saved Stage 2 study.'}));
+  throw Error('Saved Stage 2 model unavailable');
+}
+payload.selected=selected || payload.selected;
+document.documentElement.dataset.evidenceKind='stage2-synteny';
+document.documentElement.dataset.modelId=payload.selected;
+return payload;
+})()'''.replace('PAYLOAD', payload, 1)
+        text = data['review_context_viewer'].replace('/* STAGE4_CONTEXT_INPUT */', expression, 1)
+        text = text.replace('<title>Stage 2–3 neighborhood comparison</title>',
+                            '<title>Stage 2 · Synteny · '+gene+'</title>', 1)
+        header = ('<header style="max-width:1440px;margin:24px auto;padding:0 24px">'
+                  '<h1>Stage 2 · Synteny · '+gene+'</h1>'
+                  '<p>Saved coding models, native genomic coordinates, and the neighbor comparisons from Stage 2.</p>'
+                  '<nav><a href="../models/report.html">Model review</a> · '
+                  '<a id="syntenyScoreDetails" href="../../score/report.html">S score details</a> · '
+                  '<a href="provenance.json">Stage 2 source fingerprints</a></nav></header>')
+        text = text.replace('</style>', '#comparisonPanels,#modelInfo{max-width:1440px;margin:20px auto;padding:0 24px}</style>'+header, 1)
+        tail = '''<script>
+const updateScoreLink=()=>{
+  const selected=document.querySelector('[data-control="region"]').value;
+  document.documentElement.dataset.modelId=selected;
+  document.getElementById('syntenyScoreDetails').href='../../score/report.html#synteny-score/'+
+    encodeURIComponent(PANEL)+'/'+encodeURIComponent(selected);
+};
+document.querySelector('[data-control="region"]').addEventListener('change',updateScoreLink);
+updateScoreLink();
+</script>'''.replace('PANEL', javascript_json(gene), 1)
+        text = text.replace('</html>', tail+'</html>', 1)
+        directory = reports/gene/'synteny'
+        write_html(directory/'report.html', text)
+        write(directory/'provenance.json', json.dumps(provenance, indent=2)+'\n')
+        total_models += len(context['models']); total_pairs += len(context['neighbor_pairs'])
+    return dict(stage2_synteny_views=len(genes), verified_stage2_models=total_models,
+                verified_stage2_neighbor_comparisons=total_pairs)
+
+
 def calculated_synteny_report(text):
     """Keep the calculated diagram and make it directly addressable per model.
 
@@ -172,6 +278,12 @@ def calculated_synteny_report(text):
         raise ValueError("Saved score report lacks the supported route handler")
     text = text.replace(route, route + '''
   if (view === "synteny") {
+    const url = new URL('../'+encodeURIComponent(panel)+'/synteny/report.html',location.href);
+    if(id) url.searchParams.set('model',id);
+    location.replace(url.href);
+    return;
+  }
+  if (view === "synteny-score") {
     const row = models.find(r => r.panel === panel && r.model_id === id) ||
       (!id && models.find(r => r.panel === panel && r.decision === "primary_target"));
     if (!row) {
@@ -187,10 +299,11 @@ def calculated_synteny_report(text):
   }''', 1)
     start = text.index('        const blocks = button(part, "View synteny blocks",')
     end = text.index('        blocks.className = "action";', start)
-    text = text[:start] + '''        const blocks = button(part, "View calculated synteny", () => {
-          const next = ["synteny", row.panel, row.model_id].map(encodeURIComponent).join("/");
+    text = text[:start] + '''        button(part, "Open Stage 2 synteny", () => { location.href = row.synteny_link; });
+        const blocks = button(part, "S score details", () => {
+          const next = ["synteny-score", row.panel, row.model_id].map(encodeURIComponent).join("/");
           if (location.hash.slice(1) === next) showRoute();
-          else route("synteny", row.panel, row.model_id);
+          else route("synteny-score", row.panel, row.model_id);
         });
 ''' + text[end:]
     start = text.index('  const original = add(dialog, "details", null, "context");')
@@ -216,7 +329,7 @@ def calculated_synteny_report(text):
     line.append(create("title", {}, `${first.name} ↔ ${second.name}`));''', 1)
     text = text.replace('"Saved anchor audit · JSON"', '"Earlier anchor audit · JSON (not the S calculation)"', 1)
     text = text.replace('  link(links, "Open source neighborhood", row.synteny_link);', '''  link(links, "Calculated S and provenance · JSON", row.synteny_score_link);
-  link(links, "Preliminary neighborhood · saved Stage 2", row.preliminary_synteny_link);''', 1)
+  link(links, "Open Stage 2 synteny", row.synteny_link);''', 1)
     return text
 
 
@@ -326,14 +439,14 @@ def score_report(manifest, stage, genes, directory, scope):
     if {r["panel"] for r in data["rows"]} != set(genes):
         raise ValueError("Gene panel in the final scores differs from the project manifest")
     verified_synteny = verify_calculated_synteny(data, path, scope)
+    stage2_receipt = stage2_synteny_reports(data, manifest, genes, directory.parent)
 
     assets = ScoreAssets(scope, directory / "assets")
     for row in data["rows"]:
         if row.get("model_id"):
             model_page = f'../{row["panel"]}/models/report.html'
             row["source_card"] = model_page
-            row["preliminary_synteny_link"] = model_page + "?view=preliminary-synteny"
-            row["synteny_link"] = 'report.html#synteny/' + row['panel'] + '/' + row['model_id']
+            row["synteny_link"] = '../'+row['panel']+'/synteny/report.html?model='+row['model_id']
         for key in SCORE_ASSETS:
             row[key] = assets.address(path.parent, row.get(key))
     for gene, source in data["synteny_audit_links"].items():
@@ -359,6 +472,8 @@ def score_report(manifest, stage, genes, directory, scope):
     table_hash = hashlib.sha256(table_bytes).hexdigest()
     data["table_sha256"] = table_hash
     data["table_name"] = "scores.tsv"
+    data.pop('review_contexts', None)
+    data.pop('review_context_viewer', None)
     write(directory / "scores.tsv", table_bytes)
     text = text[:match.start(2)] + javascript_json(data) + text[match.end(2):]
     write_html(directory / "report.html", calculated_synteny_report(
@@ -369,6 +484,7 @@ def score_report(manifest, stage, genes, directory, scope):
         "score_table_sha256": table_hash,
         "input_score_table_sha256": input_table_hash,
         "verified_calculated_synteny_models": verified_synteny,
+        **stage2_receipt,
         "score_assets": len(assets.copied),
         "unavailable_score_references": len(assets.unavailable),
     }
@@ -465,7 +581,7 @@ are expanded on demand by a browser with DecompressionStream support.
 The reports show saved results from the study. No computation is started.
 """)
     report_bytes = sum(f.stat().st_size for f in site.rglob("*") if f.is_file())
-    receipt.update(genes=len(targets), report_pages=len(targets) * 3, site_bytes=report_bytes)
+    receipt.update(genes=len(targets), report_pages=len(targets) * 4, site_bytes=report_bytes)
     write(args.output / "export.json", json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt))
 

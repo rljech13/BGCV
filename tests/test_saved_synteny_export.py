@@ -1,10 +1,13 @@
 """An exported score must show its own model, reference and assignment."""
 import copy
+import base64
+import gzip
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 spec = importlib.util.spec_from_file_location('saved_demo_export',
     Path(__file__).resolve().parents[1]/'scripts/export_saved_demo.py')
@@ -13,6 +16,60 @@ spec.loader.exec_module(exporter)
 
 
 class SavedSyntenyExport(unittest.TestCase):
+    def stage2_fixture(self, root, legacy=False):
+        model = dict(model_id='chosen', region_id='native-region', contig='chr',
+                     start=10, end=40, strand='-', source='tiberius', original_model='prediction',
+                     cds_blocks=[[10,40,0]], stop_blocks=[])
+        pair = dict(model_a='chosen', model_b='chosen', gene_a='g', gene_b='g',
+                    bitscore=10, identity=1, coverage_query=1, coverage_subject=1,
+                    kind='neighbor_proposal', status='proposal')
+        feature = dict(feature_id='source-feature',region_id='native-region',genome_id='species',
+                       original_gene='native-gene',contig='chr',start=5,end=45,strand='-',kind='gene',biotype='protein_coding')
+        context = dict(regions=[dict(region_id='chosen',source_region_id='native-region')],
+                       models=[model], neighbor_pairs=[pair],
+                       annotation_features=[dict(feature,feature_id='display-feature',region_id='chosen')])
+        original = dict(schema='stage2_review_v1', models=[model], neighbor_pairs=[pair],annotation_features=[feature])
+        with ZipFile(root/'checkpoint.zip', 'w') as z:
+            folder='checkpoint/review/'
+            z.writestr(folder+('evidence.json' if legacy else 'source.evidence.json'), json.dumps(original))
+            z.writestr(folder+('review_data.json' if legacy else 'decisions.snapshot.json'), '{}')
+        data = dict(rows=[dict(panel='AnyGene',model_id='chosen')],
+                    review_contexts={'AnyGene':base64.b64encode(gzip.compress(json.dumps(context).encode())).decode()},
+                    review_context_viewer='<html><title>Stage 2–3 neighborhood comparison</title><style></style><script>const input=/* STAGE4_CONTEXT_INPUT */;</script></html>')
+        genes={'AnyGene':dict(models=dict(file='checkpoint.zip',entry='checkpoint/review/report.html'))}
+        return data, genes
+
+    def test_native_stage2_snapshot_accepts_both_checkpoint_layouts(self):
+        for legacy in [False, True]:
+            with self.subTest(legacy=legacy), tempfile.TemporaryDirectory() as folder:
+                root=Path(folder); data,genes=self.stage2_fixture(root,legacy)
+                result=exporter.stage2_synteny_reports(data,root/'manifest.json',genes,root/'out')
+                self.assertEqual(result['verified_stage2_models'],1)
+                p=json.loads((root/'out/AnyGene/synteny/provenance.json').read_text())
+                self.assertEqual(p['source_schema'],'stage2_review_v1')
+                self.assertTrue(p['native_model_geometry_and_CDS_verified'])
+
+    def test_changed_stage2_cds_or_pair_is_rejected(self):
+        for field in ['cds','match','annotation']:
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder);data,genes=self.stage2_fixture(root)
+                context=json.loads(gzip.decompress(base64.b64decode(data['review_contexts']['AnyGene'])))
+                if field=='cds':context['models'][0]['cds_blocks'][0][1]+=3
+                elif field=='match':context['neighbor_pairs'][0]['bitscore']=100
+                else:context['annotation_features'][0]['end']+=3
+                data['review_contexts']['AnyGene']=base64.b64encode(gzip.compress(json.dumps(context).encode())).decode()
+                with self.assertRaisesRegex(ValueError,'Stage 2 .* changed'):
+                    exporter.stage2_synteny_reports(data,root/'manifest.json',genes,root/'out')
+
+    def test_annotation_supplement_must_bind_to_the_same_stage2_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);data,genes=self.stage2_fixture(root)
+            with ZipFile(root/'checkpoint.zip','a') as z:
+                z.writestr('checkpoint/annotation_context.json',json.dumps(dict(
+                    schema='stage2_annotation_context_v1',source_evidence_sha256='wrong-source',features=[])))
+            with self.assertRaisesRegex(ValueError,'another checkpoint'):
+                exporter.stage2_synteny_reports(data,root/'manifest.json',genes,root/'out')
+
     def test_unavailable_file_link_keeps_the_controller_dom_id(self):
         result = exporter.prune_links('<a id="contextFile" href="missing.json">Context</a>', lambda link: False)
         self.assertIn('id="contextFile"', result)
