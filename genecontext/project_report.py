@@ -139,7 +139,7 @@ def write_report(project):
             cells.append('<td>'+''.join(parts)+'</td>')
         body.append('<tr><th>'+escape(target['gene'])+'<small>'+escape(tid)+'</small></th>'+''.join(cells)+'</tr>')
     html='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#233a3e;background:#f4f7f6;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #d9e3e0;vertical-align:top}small{display:block;color:#52656a;margin-top:5px}a{color:#125d64}code{background:#e4edeb;padding:2px 5px}.scroll{overflow:auto}</style>
+<title>BGCV · study</title><style>body{font:15px/1.5 system-ui;color:#253742;background:#F3F5F5;max-width:1200px;margin:40px auto;padding:20px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:14px;border-bottom:1px solid #D2DCDD;vertical-align:top}small{display:block;color:#66767B;margin-top:5px}a{color:#7C5B85}code{background:#DDE7E3;padding:2px 5px}.scroll{overflow:auto}</style>
 <p>BGCV</p><h1>__NAME__</h1><p>Stage 1: discover loci → Stage 2: review coding models, alignments, trees and synteny → Stage 3: evidence report and conservation scores.</p>
 <p>Open the current review from each row. For terminal commands in a Docker study, follow the <a href="https://github.com/rljech13/BGCV#start-a-study">Docker walkthrough</a>.</p>
 <div class="scroll"><table><thead><tr><th>Gene / group</th><th>Stage 1 · candidate loci</th><th>Stage 2 · model and context review</th><th>Stage 3 · evidence and scoring</th></tr></thead><tbody>__ROWS__</tbody></table></div>

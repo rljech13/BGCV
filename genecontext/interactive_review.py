@@ -88,8 +88,9 @@ def stage3_dataset(root, data, source=None, source_display=None):
             note='Original choices and reviewed flags are unchanged; interactive membership is not biological approval.'))
 
 def attach(html,data):
+    from .article_palette import recolor_html
     from .synteny_reference import attach as attach_reference
-    if MARKER in html:return attach_reference(html)
+    if MARKER in html:return recolor_html(attach_reference(html))
     text=json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<',chr(92)+'u003c').replace('&',chr(92)+'u0026')
     section='<section id="interactiveReview"></section><script id="interactiveReviewData" type="application/json">'+text+'</script>'
     if '<details id="alignmentPanel"' in html:
@@ -99,7 +100,7 @@ def attach(html,data):
     script=Path(__file__).with_name('review_realign.txt').read_text()
     script+='\n'+Path(__file__).with_name('review_undo.txt').read_text()
     from .review_storage import finalize
-    return finalize(attach_reference(MARKER+'\n'+html.replace('</body>','<script>'+script+'</script></body>',1)))
+    return finalize(recolor_html(attach_reference(MARKER+'\n'+html.replace('</body>','<script>'+script+'</script></body>',1))))
 
 def write_dataset(root, data):
     path=Path(root)/'review_data.json'

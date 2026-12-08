@@ -125,8 +125,9 @@ def render(payload, pool, migration, title):
     page = page.replace('</body>', ''.join('<script>'+s+'</script>' for s in scripts)+'</body>', 1)
     css = assets['link_contrast.css']
     page = page.replace('</head>', '<style id="gcf-synteny-link-contrast">'+css+'</style></head>', 1)
+    from .article_palette import recolor_html
     from .review_storage import finalize
-    return finalize(page)
+    return finalize(recolor_html(page))
 
 
 def build(source, out, title=None, confirmed_decisions=None):

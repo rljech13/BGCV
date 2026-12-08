@@ -8,8 +8,8 @@ def write_report(root, queries, summary, models, regions, errors):
                 '<title>Gene and context search</title>',
                 '<style>body{font:15px system-ui;margin:32px auto;max-width:1400px;padding:0 24px;color:#172033}'
                 'table{border-collapse:collapse;width:100%;margin:20px 0}td,th{border:1px solid #ddd;'
-                'padding:7px;text-align:left}th{background:#f1f5f9}a{color:#1856b8}input{padding:10px;width:50%}'
-                '.note{background:#f1f5f9;padding:12px}code{font-size:13px}h2{margin-top:32px}</style>',
+                'padding:7px;text-align:left}th{background:#F3F5F5}a{color:#1856b8}input{padding:10px;width:50%}'
+                '.note{background:#F3F5F5;padding:12px}code{font-size:13px}h2{margin-top:32px}</style>',
                 '<h1>Sequence-driven gene and context search</h1>',
                 f'<p>{len(summary)} genome/query observations · {len(models)} candidate transcript models · '
                 f'{len(regions)} DNA regions · {len(errors)} errors</p>',

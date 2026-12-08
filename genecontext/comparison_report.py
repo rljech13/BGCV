@@ -216,7 +216,7 @@ def html_table(rows, columns):
     return '\n'.join(out)
 
 
-STYLE = '<style>body{font:15px system-ui;margin:30px auto;max-width:1600px;padding:0 20px;color:#172033}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:8px;border:1px solid #ddd;text-align:left}th{background:#f1f5f9}img{width:100%;height:auto;border:1px solid #ddd}a{color:#1856b8}.note{padding:12px;background:#f1f5f9}h2{margin-top:30px}</style>'
+STYLE = '<style>body{font:15px system-ui;margin:30px auto;max-width:1600px;padding:0 20px;color:#172033}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{padding:8px;border:1px solid #ddd;text-align:left}th{background:#F3F5F5}img{width:100%;height:auto;border:1px solid #ddd}a{color:#1856b8}.note{padding:12px;background:#F3F5F5}h2{margin-top:30px}</style>'
 
 
 def prediction_evidence(root, loci):

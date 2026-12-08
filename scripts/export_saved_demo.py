@@ -10,9 +10,14 @@ import io
 import json
 import math
 import re
+import sys
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit, urlunsplit
 from zipfile import ZipFile
+
+# This exporter also runs directly from a source checkout.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from genecontext.article_palette import recolor_html
 
 
 SCORE_DATA = re.compile(r'(<script id="stage4-data"[^>]*>)(.*?)(</script>)', re.S)
@@ -89,7 +94,7 @@ def write_snapshot(text, css):
     if "</head>" not in text:
         raise ValueError("Expected a complete report")
     css += '[data-saved-demo-unavailable]{display:none!important}'
-    return text.replace("</head>", f"{DEMO_STATUS}<style>{css}</style></head>", 1)
+    return recolor_html(text.replace("</head>", f"{DEMO_STATUS}<style>{css}</style></head>", 1))
 
 
 def prune_links(text, keep):
