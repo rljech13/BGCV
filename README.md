@@ -156,7 +156,7 @@ installation. From an existing clone, run `bash scripts/bgcv-docker setup`.
 
 ## Open the manuscript test project
 
-The demo contains saved loci, model reviews and scores for **30 genes across
+The demo contains saved loci, model reviews and scores for **29 genes across
 17 assemblies**. Start with **DND1** to see a result from search to score in
 one tab.
 
@@ -169,17 +169,17 @@ one tab.
    coordinates and annotation and Tiberius models. It is the saved Stage 2 view.
    For the historical DND1 trees, use **View preserved trees from the completed
    study**. Click **Open saved conservation score** to continue.
-3. In **Evidence and score**, select **Gallus gallus** under **Assembly** and
-   **XM_040647049.2 · Primary target** under **Model**. The card shows
-   **46.9 / 100**. Choose **Heatmap** for the study-wide overview or
-   **Download TSV** for the results table. **Open Stage 2 synteny** shows the
-   neighborhood picture; **S score details** separately explains the scored
-   pairs, reference, contributions and provenance.
+3. In **Evidence and score**, select **Gallus gallus** under **Assembly**.
+   The DND1 card shows the reviewed model XM_040647049.2 and its score of
+   **48.17 / 100** against the human reference. The two reference rows show
+   the components separately, and the assembly table reports the rounded
+   totals used in Figure 2. Use **Download score table** for the full TSV or
+   **Stage 2 synteny** to inspect the saved neighborhood.
 
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
 
-For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo.zip),
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo-figure2.zip),
 extract it and run `python3 open-demo.py` from the extracted folder.
 
 <details>

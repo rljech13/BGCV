@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGCV · Conservation scores</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#253648;background:#f7f8fb}
+*{box-sizing:border-box} body{margin:0} main{max-width:1130px;margin:auto;padding:clamp(16px,4vw,42px)}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;margin:0 0 .55rem} h2{margin:0 0 .6rem;font-size:1.23rem}
+p{margin:.3rem 0 .8rem} a{color:#345082;text-underline-offset:.18em} :focus-visible{outline:2px solid #385eb0;outline-offset:3px}
+nav,.filters,.links{display:flex;align-items:center;gap:.7rem 1.25rem;flex-wrap:wrap}
+header{margin-bottom:1.1rem} header p,.muted{color:#546477}
+.box{border:1px solid #d9e0e8;background:white;border-radius:12px;padding:1rem 1.15rem;margin-bottom:1rem}
+label{display:grid;gap:.25rem;font-weight:600} select{font:inherit;color:inherit;border:1px solid #b9c5d4;border-radius:7px;padding:.36rem .55rem;background:white;max-width:100%}
+.scroll{overflow:auto} table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .65rem;border-bottom:1px solid #e3e8ef;text-align:left} thead th{font-size:.87rem}
+.number{text-align:right;white-space:nowrap} .chicken{background:#f9e6eb} .human{background:#fbefcd}
+#results tr[aria-selected=true]{background:#eef2f9} .result button{background:none;border:0;color:#345082;text-decoration:underline;text-underline-offset:.18em;padding:0;font:inherit;text-align:left;cursor:pointer}
+.assembly{display:block;font-size:.8rem;color:#546477}.pill{display:inline-block;border-radius:5px;background:#eef1f6;padding:.05rem .4rem;font-size:.81rem}
+summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;font-weight:600;margin-bottom:.35rem}
+.score-s{font-weight:700}.links{margin-top:.8rem}
+@media(max-width:560px){main{padding:16px}.box{padding:.75rem}th,td{padding:.43rem .35rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>BGCV conservation scores</h1>
+<p>Chicken and human reference comparisons from manuscript Figure 2.</p>
+<nav aria-label="Resources"><a href="../../index.html">Project review</a><a href="scores.tsv" download>Download score table</a></nav>
+</header>
+<section class="box filters" aria-label="Select a comparison">
+<label>Gene panel <select id="panel"></select></label>
+<label>Assembly <select id="assembly"></select></label>
+</section>
+<section class="box" id="card" aria-live="polite"></section>
+<section class="box" aria-labelledby="results-title">
+<h2 id="results-title">Scores by assembly</h2>
+<p class="muted" id="study-counts"></p>
+<div class="scroll"><table><thead><tr><th scope="col">Species and assembly</th><th scope="col">Model</th><th scope="col" class="number chicken">Chicken / 100</th><th scope="col" class="number human">Human / 100</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="muted">R marks a reference self-comparison. NA marks an unavailable comparison.</p>
+</section>
+</main>
+<script>
+'use strict';
+const data = /* SCORE_DATA */ null;
+const refs = {chicken: 'Chicken', human: 'Human'};
+const sourceLabels = {retained:'Reviewed model', reference:'Reference sequence', targeted:'Targeted recovery', unscored:'No scored model'};
+const componentLabels = {B:'Sequence / 25', A:'Alignment / 25', S:'Synteny / 25', D:'Structure / 25', total:'Total / 100'};
+const panelSelect = document.getElementById('panel');
+const assemblySelect = document.getElementById('assembly');
+const card = document.getElementById('card');
+const panels = [...new Set(data.rows.map(row => row.panel))].sort();
+const number = value => value.toFixed(2);
+
+function add(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function link(parent, label, url) {
+  if (url) add(parent, 'a', label).href = url;
+}
+function choices(select, values, selection) {
+  select.replaceChildren();
+  for (const [value,label] of values) add(select,'option',label).value = value;
+  select.value = selection;
+}
+function state() {
+  try { return location.hash.slice(1).split('/').map(decodeURIComponent); }
+  catch { return []; }
+}
+function navigate(row) {
+  location.hash = ['assembly',row.panel,row.assembly].map(encodeURIComponent).join('/');
+}
+function reason(score) {
+  if (score.status === 'reference_species_excluded') return 'Reference self-comparison';
+  if (score.status === 'no_scored_model') return 'No scored model';
+  return score.status === 'scored' ? '' : score.status.replaceAll('_',' ');
+}
+function displayTotal(score) {
+  if (score.total !== null) return String(Math.round(score.total));
+  return score.status === 'reference_species_excluded' ? 'R' : 'NA';
+}
+function matchDetails(parent, title, score, open) {
+  if (!score.observed_flanks) return;
+  const details = add(parent, 'details');
+  details.open = open;
+  const count = Object.values(score.observed_flanks).reduce((sum,n)=>sum+n,0);
+  add(details, 'summary', `${title}: ${score.matched_neighbors.length} matches among ${count} observed neighbors`);
+  if (!score.matched_neighbors.length) { add(details,'p','No supported pair was found. Synteny = 0.00.'); return; }
+  const table = add(add(details,'div',undefined,'scroll'),'table');
+  const head = add(add(table,'thead'),'tr');
+  for (const label of ['Reference neighbor','Target neighbor','Points / 25']) add(head,'th',label).scope = 'col';
+  const body = add(table,'tbody');
+  for (const pair of score.matched_neighbors) {
+    const row = add(body,'tr');
+    add(row,'td',pair.source_gene); add(row,'td',pair.target_gene); add(row,'td',number(25*pair.weight),'number');
+  }
+}
+function renderCard(row, showSynteny) {
+  card.replaceChildren();
+  card.dataset.modelId = row.model_id;
+  add(card,'h2',`${row.panel} · ${row.species}`);
+  add(card,'p',[row.assembly,sourceLabels[row.source],row.model_label].filter(Boolean).join(' · '),'muted');
+  if (row.source === 'unscored') add(card,'p',row.review_status);
+  const scores = add(add(card,'div',undefined,'scroll'),'table');
+  const head = add(add(scores,'thead'),'tr');
+  for (const label of ['Reference',...Object.values(componentLabels)]) add(head,'th',label).scope = 'col';
+  const body = add(scores,'tbody');
+  for (const [ref,title] of Object.entries(refs)) {
+    const score = row.scores[ref];
+    const tr = add(body,'tr');
+    tr.dataset.reference = ref;
+    const th = add(tr,'th',title,ref);
+    th.scope = 'row';
+    if (score.reference_accession) add(th,'span',score.reference_accession,'assembly');
+    if (score.total === null) { add(tr,'td',reason(score)).colSpan = Object.keys(componentLabels).length; continue; }
+    for (const key of Object.keys(componentLabels)) {
+      const td = add(tr,'td',number(score[key]),key === 'S' ? 'number score-s' : 'number');
+      td.dataset.component = key;
+    }
+  }
+  if (showSynteny) add(card,'p','Synteny uses supported neighboring-gene pairs, with the full reference weight budget.');
+  for (const [ref,title] of Object.entries(refs)) matchDetails(card,title,row.scores[ref],showSynteny);
+  const links = add(card,'nav',undefined,'links');
+  links.setAttribute('aria-label','Model evidence');
+  for (const [key,label] of Object.entries({review:'Saved model review',stage2:'Stage 2 synteny',protein_fasta:'Protein FASTA',cds_fasta:'CDS FASTA',alignment_fasta:'Protein alignment',structure_link:'Saved structure'})) {
+    link(links,label,row.links[key]);
+  }
+}
+function render() {
+  const [view,panelArg,id] = state();
+  const panel = panels.includes(panelArg) ? panelArg : panelArg ? null : panels[0];
+  const results = document.getElementById('results');
+  results.replaceChildren();
+  if (!panel) {
+    choices(panelSelect,[['','Choose a gene'],...panels.map(p=>[p,p])],'');
+    choices(assemblySelect,[],'');
+    card.replaceChildren();
+    add(card,'h2','This gene is outside the current manuscript score set');
+    return;
+  }
+  const rows = data.rows.filter(row=>row.panel===panel);
+  const row = rows.find(r=>(view==='model' || view==='synteny-score') ? r.model_id===id : r.assembly===id)
+      || rows.find(r=>r.source!=='unscored') || rows[0];
+  choices(panelSelect,panels.map(p=>[p,p]),panel);
+  choices(assemblySelect,rows.map(r=>[r.assembly,r.species]),row.assembly);
+  if (view==='synteny-score' && id && row.model_id!==id) {
+    card.replaceChildren();
+    add(card,'h2','This model has no score in Figure 2');
+    add(card,'p','Choose an assembly to inspect the current model for this gene.');
+    card.dataset.modelId = '';
+  } else renderCard(row,view==='synteny-score');
+  for (const entry of rows) {
+    const tr = add(results,'tr',undefined,'result');
+    if (entry===row) tr.setAttribute('aria-selected','true');
+    const th = add(tr,'th'); th.scope='row';
+    const button = add(th,'button',entry.species); button.type='button';
+    button.addEventListener('click',()=>navigate(entry));
+    add(th,'span',entry.assembly,'assembly');
+    add(add(tr,'td'),'span',sourceLabels[entry.source],'pill');
+    for (const ref of Object.keys(refs)) {
+      const measurement=entry.scores[ref];
+      const td=add(tr,'td',displayTotal(measurement),`number ${ref}`);
+      td.title=reason(measurement) || number(measurement.total);
+    }
+  }
+  document.querySelector('header a').href = `../../index.html?target=${encodeURIComponent(panel)}`;
+}
+panelSelect.addEventListener('change',()=>{ location.hash = `panel/${encodeURIComponent(panelSelect.value)}`; });
+assemblySelect.addEventListener('change',()=>{
+  const row=data.rows.find(r=>r.panel===panelSelect.value && r.assembly===assemblySelect.value);
+  if (row) navigate(row);
+});
+document.getElementById('study-counts').textContent=`${data.counts.chicken} comparisons to chicken · ${data.counts.human} comparisons to human`;
+document.documentElement.dataset.scoreTableSha256=data.table_sha256;
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
