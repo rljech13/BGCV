@@ -1,0 +1,987 @@
+panel	species	assembly	reference	status	score	assessed_max	missing_components	reason
+BMP4	Anas platyrhynchos	GCF_047663525.1	chicken	full	82.10337046817918	100		
+BMP4	Anas platyrhynchos	GCF_047663525.1	human	full	85.38748849007035	100		
+BMP4	Coturnix japonica	GCF_054131305.1	chicken	full	90.37880568991628	100		
+BMP4	Coturnix japonica	GCF_054131305.1	human	full	76.75229786205043	100		
+BMP4	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	83.69516703512153	100		
+BMP4	Dromaius novaehollandiae	GCF_036370855.1	human	full	84.33092425299606	100		
+BMP4	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+BMP4	Gallus gallus	GCF_016699485.2	human	full	76.93522219040487	100		
+BMP4	Meleagris gallopavo	GCF_905368555.1	chicken	full	90.55743616474807	100		
+BMP4	Meleagris gallopavo	GCF_905368555.1	human	full	76.59685966841508	100		
+BMP4	Pavo cristatus	GCA_045791835.1	chicken	full	80.3144033210812	100		
+BMP4	Pavo cristatus	GCA_045791835.1	human	full	71.67160274875977	100		
+BMP4	Taeniopygia guttata	GCF_048771995.1	chicken	full	81.58825661817711	100		
+BMP4	Taeniopygia guttata	GCF_048771995.1	human	full	86.33014432113616	100		
+BMP4	Alligator mississippiensis	GCF_030867095.1	chicken	full	76.7964034823075	100		
+BMP4	Alligator mississippiensis	GCF_030867095.1	human	full	81.2718076976936	100		
+BMP4	Anolis carolinensis	GCF_035594765.1	chicken	full	60.53094589485852	100		
+BMP4	Anolis carolinensis	GCF_035594765.1	human	full	71.65358160138742	100		
+BMP4	Chelonia mydas	GCF_015237465.2	chicken	full	78.97241340990573	100		
+BMP4	Chelonia mydas	GCF_015237465.2	human	full	84.64663027274314	100		
+BMP4	Homo sapiens	GCF_000001405.40	chicken	full	77.58205276583517	100		
+BMP4	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+BMP4	Monodelphis domestica	GCF_027887165.2	chicken	full	68.49297594389871	100		
+BMP4	Monodelphis domestica	GCF_027887165.2	human	full	69.38290381721163	100		
+BMP4	Ambystoma mexicanum	GCF_040938575.1	chicken	empty				Excluded at STOP 2
+BMP4	Ambystoma mexicanum	GCF_040938575.1	human	empty				Excluded at STOP 2
+BMP4	Danio rerio	GCF_052040795.2	chicken	full	64.69618505683202	100		
+BMP4	Danio rerio	GCF_052040795.2	human	full	64.14568626694634	100		
+BMP4	Lepisosteus oculatus	GCF_040954835.1	chicken	full	69.07361478938476	100		
+BMP4	Lepisosteus oculatus	GCF_040954835.1	human	full	71.36285746397544	100		
+BMP4	Protopterus annectens	GCF_019279795.1	chicken	full	64.8870071622266	100		
+BMP4	Protopterus annectens	GCF_019279795.1	human	full	63.552221153207796	100		
+BMP4	Scyliorhinus canicula	GCF_902713615.2	chicken	full	71.16698253534668	100		
+BMP4	Scyliorhinus canicula	GCF_902713615.2	human	full	78.23535665656746	100		
+DAZL	Anas platyrhynchos	GCF_047663525.1	chicken	full	71.84957539331968	100		
+DAZL	Anas platyrhynchos	GCF_047663525.1	human	full	63.19222390469166	100		
+DAZL	Coturnix japonica	GCF_054131305.1	chicken	full	73.37306117065505	100		
+DAZL	Coturnix japonica	GCF_054131305.1	human	full	59.10125166715398	100		
+DAZL	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	70.68308778514516	100		
+DAZL	Dromaius novaehollandiae	GCF_036370855.1	human	full	62.28922744958508	100		
+DAZL	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+DAZL	Gallus gallus	GCF_016699485.2	human	full	59.770571136164975	100		
+DAZL	Meleagris gallopavo	GCF_905368555.1	chicken	full	73.52697818017859	100		
+DAZL	Meleagris gallopavo	GCF_905368555.1	human	full	58.61679658478789	100		
+DAZL	Pavo cristatus	GCA_045791835.1	chicken	full	67.51073254231044	100		
+DAZL	Pavo cristatus	GCA_045791835.1	human	full	50.77827354699902	100		
+DAZL	Taeniopygia guttata	GCF_048771995.1	chicken	full	66.15907726032674	100		
+DAZL	Taeniopygia guttata	GCF_048771995.1	human	full	56.503964261180954	100		
+DAZL	Alligator mississippiensis	GCF_030867095.1	chicken	full	66.97582723078105	100		
+DAZL	Alligator mississippiensis	GCF_030867095.1	human	full	62.27681195604551	100		
+DAZL	Anolis carolinensis	GCF_035594765.1	chicken	full	58.44845261659656	100		
+DAZL	Anolis carolinensis	GCF_035594765.1	human	full	56.87385923796557	100		
+DAZL	Chelonia mydas	GCF_015237465.2	chicken	full	68.52687361429815	100		
+DAZL	Chelonia mydas	GCF_015237465.2	human	full	61.27416306772246	100		
+DAZL	Homo sapiens	GCF_000001405.40	chicken	full	60.46993165529963	100		
+DAZL	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+DAZL	Monodelphis domestica	GCF_027887165.2	chicken	full	53.89838723153419	100		
+DAZL	Monodelphis domestica	GCF_027887165.2	human	full	56.98767118539314	100		
+DAZL	Ambystoma mexicanum	GCF_040938575.1	chicken	full	59.81677938317894	100		
+DAZL	Ambystoma mexicanum	GCF_040938575.1	human	full	55.87629108080579	100		
+DAZL	Danio rerio	GCF_052040795.2	chicken	full	33.60996935926107	100		
+DAZL	Danio rerio	GCF_052040795.2	human	full	33.009159341406374	100		
+DAZL	Lepisosteus oculatus	GCF_040954835.1	chicken	full	38.80500851837592	100		
+DAZL	Lepisosteus oculatus	GCF_040954835.1	human	full	39.58428612227462	100		
+DAZL	Protopterus annectens	GCF_019279795.1	chicken	full	41.098790209874444	100		
+DAZL	Protopterus annectens	GCF_019279795.1	human	full	39.43451056294396	100		
+DAZL	Scyliorhinus canicula	GCF_902713615.2	chicken	full	48.72622509205238	100		
+DAZL	Scyliorhinus canicula	GCF_902713615.2	human	full	46.768697750641316	100		
+DDX4	Anas platyrhynchos	GCF_047663525.1	chicken	full	69.442981181085	100		
+DDX4	Anas platyrhynchos	GCF_047663525.1	human	full	63.01846502843858	100		
+DDX4	Coturnix japonica	GCF_054131305.1	chicken	full	72.42414789948286	100		
+DDX4	Coturnix japonica	GCF_054131305.1	human	full	58.34929662603295	100		
+DDX4	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	71.6810429558456	100		
+DDX4	Dromaius novaehollandiae	GCF_036370855.1	human	full	65.96055836511113	100		
+DDX4	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+DDX4	Gallus gallus	GCF_016699485.2	human	full	63.913990013188595	100		
+DDX4	Meleagris gallopavo	GCF_905368555.1	chicken	full	79.51676278737146	100		
+DDX4	Meleagris gallopavo	GCF_905368555.1	human	full	60.72587445233631	100		
+DDX4	Pavo cristatus	GCA_045791835.1	chicken	full	67.36586889445982	100		
+DDX4	Pavo cristatus	GCA_045791835.1	human	full	50.73223104778438	100		
+DDX4	Taeniopygia guttata	GCF_048771995.1	chicken	full	63.62323285626216	100		
+DDX4	Taeniopygia guttata	GCF_048771995.1	human	full	58.1855508388783	100		
+DDX4	Alligator mississippiensis	GCF_030867095.1	chicken	full	66.57284878872618	100		
+DDX4	Alligator mississippiensis	GCF_030867095.1	human	full	69.30489971228388	100		
+DDX4	Anolis carolinensis	GCF_035594765.1	chicken	full	68.38584847608877	100		
+DDX4	Anolis carolinensis	GCF_035594765.1	human	full	68.41979708441693	100		
+DDX4	Chelonia mydas	GCF_015237465.2	chicken	full	69.84097265888293	100		
+DDX4	Chelonia mydas	GCF_015237465.2	human	full	73.48617112299078	100		
+DDX4	Homo sapiens	GCF_000001405.40	chicken	full	65.30939203825837	100		
+DDX4	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+DDX4	Monodelphis domestica	GCF_027887165.2	chicken	full	63.73637255242156	100		
+DDX4	Monodelphis domestica	GCF_027887165.2	human	full	75.85268268649757	100		
+DDX4	Ambystoma mexicanum	GCF_040938575.1	chicken	full	60.88560297060089	100		
+DDX4	Ambystoma mexicanum	GCF_040938575.1	human	full	61.19361094531996	100		
+DDX4	Danio rerio	GCF_052040795.2	chicken	full	42.634997539090364	100		
+DDX4	Danio rerio	GCF_052040795.2	human	full	46.02292299777268	100		
+DDX4	Lepisosteus oculatus	GCF_040954835.1	chicken	full	49.95582491419903	100		
+DDX4	Lepisosteus oculatus	GCF_040954835.1	human	full	51.404263431731074	100		
+DDX4	Protopterus annectens	GCF_019279795.1	chicken	full	47.95506731020468	100		
+DDX4	Protopterus annectens	GCF_019279795.1	human	full	50.400258690946444	100		
+DDX4	Scyliorhinus canicula	GCF_902713615.2	chicken	full	62.72814907956291	100		
+DDX4	Scyliorhinus canicula	GCF_902713615.2	human	full	64.78552200428913	100		
+DND1	Anas platyrhynchos	GCF_047663525.1	chicken	full	59.808437056369804	100		
+DND1	Anas platyrhynchos	GCF_047663525.1	human	full	58.050884102463115	100		
+DND1	Coturnix japonica	GCF_054131305.1	chicken	full	64.62415913749496	100		
+DND1	Coturnix japonica	GCF_054131305.1	human	full	55.2899061814879	100		
+DND1	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	60.0056756808559	100		
+DND1	Dromaius novaehollandiae	GCF_036370855.1	human	full	56.21109505892497	100		
+DND1	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+DND1	Gallus gallus	GCF_016699485.2	human	full	48.16918665299302	100		
+DND1	Meleagris gallopavo	GCF_905368555.1	chicken	full	66.88743585444975	100		
+DND1	Meleagris gallopavo	GCF_905368555.1	human	full	57.27135479748175	100		
+DND1	Pavo cristatus	GCA_045791835.1	chicken	full	62.511449128436844	100		
+DND1	Pavo cristatus	GCA_045791835.1	human	full	55.64753928898376	100		
+DND1	Taeniopygia guttata	GCF_048771995.1	chicken	full	52.78145713918168	100		
+DND1	Taeniopygia guttata	GCF_048771995.1	human	full	52.0684151193461	100		
+DND1	Alligator mississippiensis	GCF_030867095.1	chicken	full	54.99901658498292	100		
+DND1	Alligator mississippiensis	GCF_030867095.1	human	full	59.56580566379908	100		
+DND1	Anolis carolinensis	GCF_035594765.1	chicken	full	53.83782102679479	100		
+DND1	Anolis carolinensis	GCF_035594765.1	human	full	57.89262600308736	100		
+DND1	Chelonia mydas	GCF_015237465.2	chicken	full	57.40610853809048	100		
+DND1	Chelonia mydas	GCF_015237465.2	human	full	60.893698133017395	100		
+DND1	Homo sapiens	GCF_000001405.40	chicken	full	51.760369907623975	100		
+DND1	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+DND1	Monodelphis domestica	GCF_027887165.2	chicken	full	51.03764734212567	100		
+DND1	Monodelphis domestica	GCF_027887165.2	human	full	70.60757139509657	100		
+DND1	Ambystoma mexicanum	GCF_040938575.1	chicken	full	53.75185845234689	100		
+DND1	Ambystoma mexicanum	GCF_040938575.1	human	full	54.305771591464264	100		
+DND1	Danio rerio	GCF_052040795.2	chicken	full	31.01707545244026	100		
+DND1	Danio rerio	GCF_052040795.2	human	full	32.08299695331187	100		
+DND1	Lepisosteus oculatus	GCF_040954835.1	chicken	full	39.79027035774276	100		
+DND1	Lepisosteus oculatus	GCF_040954835.1	human	full	40.71669240133305	100		
+DND1	Protopterus annectens	GCF_019279795.1	chicken	full	33.67611631377948	100		
+DND1	Protopterus annectens	GCF_019279795.1	human	full	35.83010230460646	100		
+DND1	Scyliorhinus canicula	GCF_902713615.2	chicken	full	39.78266591708799	100		
+DND1	Scyliorhinus canicula	GCF_902713615.2	human	full	39.7684781897946	100		
+DNMT3B	Anas platyrhynchos	GCF_047663525.1	chicken	full	70.46998131486393	100		
+DNMT3B	Anas platyrhynchos	GCF_047663525.1	human	full	52.79459881267154	100		
+DNMT3B	Coturnix japonica	GCF_054131305.1	chicken	full	80.01721050307702	100		
+DNMT3B	Coturnix japonica	GCF_054131305.1	human	full	48.87573850878882	100		
+DNMT3B	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	68.87131606975237	100		
+DNMT3B	Dromaius novaehollandiae	GCF_036370855.1	human	full	53.60724306155757	100		
+DNMT3B	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+DNMT3B	Gallus gallus	GCF_016699485.2	human	full	49.70677941706924	100		
+DNMT3B	Meleagris gallopavo	GCF_905368555.1	chicken	full	86.56578199202613	100		
+DNMT3B	Meleagris gallopavo	GCF_905368555.1	human	full	49.59156980889889	100		
+DNMT3B	Pavo cristatus	GCA_045791835.1	chicken	full	71.18356199382336	100		
+DNMT3B	Pavo cristatus	GCA_045791835.1	human	full	43.60896297579914	100		
+DNMT3B	Taeniopygia guttata	GCF_048771995.1	chicken	full	59.02285023096815	100		
+DNMT3B	Taeniopygia guttata	GCF_048771995.1	human	full	47.64337241198888	100		
+DNMT3B	Alligator mississippiensis	GCF_030867095.1	chicken	full	61.695676277038494	100		
+DNMT3B	Alligator mississippiensis	GCF_030867095.1	human	full	57.894892982452326	100		
+DNMT3B	Anolis carolinensis	GCF_035594765.1	chicken	full	48.343057010654135	100		
+DNMT3B	Anolis carolinensis	GCF_035594765.1	human	full	50.09316794711728	100		
+DNMT3B	Chelonia mydas	GCF_015237465.2	chicken	full	61.34632968428296	100		
+DNMT3B	Chelonia mydas	GCF_015237465.2	human	full	55.57224296840674	100		
+DNMT3B	Homo sapiens	GCF_000001405.40	chicken	full	50.31054503313297	100		
+DNMT3B	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+DNMT3B	Monodelphis domestica	GCF_027887165.2	chicken	full	53.15755303779399	100		
+DNMT3B	Monodelphis domestica	GCF_027887165.2	human	full	62.40364503862161	100		
+DNMT3B	Ambystoma mexicanum	GCF_040938575.1	chicken	full	51.07727984193946	100		
+DNMT3B	Ambystoma mexicanum	GCF_040938575.1	human	full	46.107492087240004	100		
+DNMT3B	Danio rerio	GCF_052040795.2	chicken	full	37.326652831216315	100		
+DNMT3B	Danio rerio	GCF_052040795.2	human	full	48.15643852918628	100		
+DNMT3B	Lepisosteus oculatus	GCF_040954835.1	chicken	full	49.13294915840785	100		
+DNMT3B	Lepisosteus oculatus	GCF_040954835.1	human	full	50.02535640771939	100		
+DNMT3B	Protopterus annectens	GCF_019279795.1	chicken	full	40.48733325514627	100		
+DNMT3B	Protopterus annectens	GCF_019279795.1	human	full	41.91484580014007	100		
+DNMT3B	Scyliorhinus canicula	GCF_902713615.2	chicken	empty				Excluded in later review
+DNMT3B	Scyliorhinus canicula	GCF_902713615.2	human	empty				Excluded in later review
+GSK3B	Anas platyrhynchos	GCF_047663525.1	chicken	full	87.17357702136772	100		
+GSK3B	Anas platyrhynchos	GCF_047663525.1	human	full	84.32597586748821	100		
+GSK3B	Coturnix japonica	GCF_054131305.1	chicken	full	88.70278876606342	100		
+GSK3B	Coturnix japonica	GCF_054131305.1	human	full	83.71037383158355	100		
+GSK3B	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	87.05692714440913	100		
+GSK3B	Dromaius novaehollandiae	GCF_036370855.1	human	full	85.52603835055717	100		
+GSK3B	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+GSK3B	Gallus gallus	GCF_016699485.2	human	full	76.73246760621171	100		
+GSK3B	Meleagris gallopavo	GCF_905368555.1	chicken	full	88.75593930152127	100		
+GSK3B	Meleagris gallopavo	GCF_905368555.1	human	full	85.58162138920885	100		
+GSK3B	Pavo cristatus	GCA_045791835.1	chicken	full	72.76220280275409	100		
+GSK3B	Pavo cristatus	GCA_045791835.1	human	full	71.67093250686051	100		
+GSK3B	Taeniopygia guttata	GCF_048771995.1	chicken	full	87.44491183337132	100		
+GSK3B	Taeniopygia guttata	GCF_048771995.1	human	full	84.57259731684998	100		
+GSK3B	Alligator mississippiensis	GCF_030867095.1	chicken	full	84.8497822785195	100		
+GSK3B	Alligator mississippiensis	GCF_030867095.1	human	full	84.20032474984778	100		
+GSK3B	Anolis carolinensis	GCF_035594765.1	chicken	full	72.3248117285193	100		
+GSK3B	Anolis carolinensis	GCF_035594765.1	human	full	74.29116650538957	100		
+GSK3B	Chelonia mydas	GCF_015237465.2	chicken	full	84.87342675072183	100		
+GSK3B	Chelonia mydas	GCF_015237465.2	human	full	84.8555243839476	100		
+GSK3B	Homo sapiens	GCF_000001405.40	chicken	full	78.20325501183964	100		
+GSK3B	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+GSK3B	Monodelphis domestica	GCF_027887165.2	chicken	full	80.22304659885769	100		
+GSK3B	Monodelphis domestica	GCF_027887165.2	human	full	89.02883139499814	100		
+GSK3B	Ambystoma mexicanum	GCF_040938575.1	chicken	full	72.98229867700385	100		
+GSK3B	Ambystoma mexicanum	GCF_040938575.1	human	full	81.94982982273231	100		
+GSK3B	Danio rerio	GCF_052040795.2	chicken	full	65.11598561526532	100		
+GSK3B	Danio rerio	GCF_052040795.2	human	full	75.39460883361771	100		
+GSK3B	Lepisosteus oculatus	GCF_040954835.1	chicken	full	68.52307671366599	100		
+GSK3B	Lepisosteus oculatus	GCF_040954835.1	human	full	73.16531884492393	100		
+GSK3B	Protopterus annectens	GCF_019279795.1	chicken	full	76.57748113586149	100		
+GSK3B	Protopterus annectens	GCF_019279795.1	human	full	82.40927054068774	100		
+GSK3B	Scyliorhinus canicula	GCF_902713615.2	chicken	full	70.3125392651896	100		
+GSK3B	Scyliorhinus canicula	GCF_902713615.2	human	full	76.07660144679858	100		
+IGF1	Anas platyrhynchos	GCF_047663525.1	chicken	full	78.19512794992593	100		
+IGF1	Anas platyrhynchos	GCF_047663525.1	human	full	68.73518619875048	100		
+IGF1	Coturnix japonica	GCF_054131305.1	chicken	full	92.44007368078447	100		
+IGF1	Coturnix japonica	GCF_054131305.1	human	full	66.22993882290486	100		
+IGF1	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	76.05389379215224	100		
+IGF1	Dromaius novaehollandiae	GCF_036370855.1	human	full	71.12300798842537	100		
+IGF1	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+IGF1	Gallus gallus	GCF_016699485.2	human	full	68.53369975506365	100		
+IGF1	Meleagris gallopavo	GCF_905368555.1	chicken	full	81.54689732410235	100		
+IGF1	Meleagris gallopavo	GCF_905368555.1	human	full	69.35986182438691	100		
+IGF1	Pavo cristatus	GCA_045791835.1	chicken	full	38.35161758997233	100		
+IGF1	Pavo cristatus	GCA_045791835.1	human	full	33.42804030298786	100		
+IGF1	Taeniopygia guttata	GCF_048771995.1	chicken	full	80.71940646290793	100		
+IGF1	Taeniopygia guttata	GCF_048771995.1	human	full	71.34550984488514	100		
+IGF1	Alligator mississippiensis	GCF_030867095.1	chicken	full	81.12294149274044	100		
+IGF1	Alligator mississippiensis	GCF_030867095.1	human	full	70.10021430301337	100		
+IGF1	Anolis carolinensis	GCF_035594765.1	chicken	full	65.80043412116129	100		
+IGF1	Anolis carolinensis	GCF_035594765.1	human	full	64.35230498832901	100		
+IGF1	Chelonia mydas	GCF_015237465.2	chicken	full	73.71395280709729	100		
+IGF1	Chelonia mydas	GCF_015237465.2	human	full	66.61818965446666	100		
+IGF1	Homo sapiens	GCF_000001405.40	chicken	full	70.6746301055526	100		
+IGF1	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+IGF1	Monodelphis domestica	GCF_027887165.2	chicken	full	74.14264950393364	100		
+IGF1	Monodelphis domestica	GCF_027887165.2	human	full	70.26044592120765	100		
+IGF1	Ambystoma mexicanum	GCF_040938575.1	chicken	full	59.16215684889689	100		
+IGF1	Ambystoma mexicanum	GCF_040938575.1	human	full	55.204067842216745	100		
+IGF1	Danio rerio	GCF_052040795.2	chicken	full	46.72231974289192	100		
+IGF1	Danio rerio	GCF_052040795.2	human	full	44.679604627850004	100		
+IGF1	Lepisosteus oculatus	GCF_040954835.1	chicken	full	50.822972929567534	100		
+IGF1	Lepisosteus oculatus	GCF_040954835.1	human	full	47.34946427886065	100		
+IGF1	Protopterus annectens	GCF_019279795.1	chicken	full	55.2726713451333	100		
+IGF1	Protopterus annectens	GCF_019279795.1	human	full	54.1261617972889	100		
+IGF1	Scyliorhinus canicula	GCF_902713615.2	chicken	full	50.46772525993182	100		
+IGF1	Scyliorhinus canicula	GCF_902713615.2	human	full	49.99051086172289	100		
+IGF2	Anas platyrhynchos	GCF_047663525.1	chicken	full	75.36871903838448	100		
+IGF2	Anas platyrhynchos	GCF_047663525.1	human	full	51.03148114001467	100		
+IGF2	Coturnix japonica	GCF_054131305.1	chicken	full	77.69393980735555	100		
+IGF2	Coturnix japonica	GCF_054131305.1	human	full	51.02767897687724	100		
+IGF2	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	59.948552270935906	100		
+IGF2	Dromaius novaehollandiae	GCF_036370855.1	human	full	46.80693881247051	100		
+IGF2	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+IGF2	Gallus gallus	GCF_016699485.2	human	full	51.75366872674123	100		
+IGF2	Meleagris gallopavo	GCF_905368555.1	chicken	full	76.46132946920004	100		
+IGF2	Meleagris gallopavo	GCF_905368555.1	human	full	50.18394516911269	100		
+IGF2	Pavo cristatus	GCA_045791835.1	chicken	full	68.3850501023251	100		
+IGF2	Pavo cristatus	GCA_045791835.1	human	full	48.4312632598861	100		
+IGF2	Taeniopygia guttata	GCF_048771995.1	chicken	full	64.6216949662968	100		
+IGF2	Taeniopygia guttata	GCF_048771995.1	human	full	53.045117709758806	100		
+IGF2	Alligator mississippiensis	GCF_030867095.1	chicken	full	62.326033450170385	100		
+IGF2	Alligator mississippiensis	GCF_030867095.1	human	full	52.56719471862503	100		
+IGF2	Anolis carolinensis	GCF_035594765.1	chicken	full	60.32205755887914	100		
+IGF2	Anolis carolinensis	GCF_035594765.1	human	full	47.5660407875456	100		
+IGF2	Chelonia mydas	GCF_015237465.2	chicken	full	66.87793032165565	100		
+IGF2	Chelonia mydas	GCF_015237465.2	human	full	50.91845142251713	100		
+IGF2	Homo sapiens	GCF_000001405.40	chicken	full	48.92337162011732	100		
+IGF2	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+IGF2	Monodelphis domestica	GCF_027887165.2	chicken	empty				No user-selected STOP 1 locus
+IGF2	Monodelphis domestica	GCF_027887165.2	human	empty				No user-selected STOP 1 locus
+IGF2	Ambystoma mexicanum	GCF_040938575.1	chicken	full	57.092834246752574	100		
+IGF2	Ambystoma mexicanum	GCF_040938575.1	human	full	48.56972716798167	100		
+IGF2	Danio rerio	GCF_052040795.2	chicken	empty				Special case only
+IGF2	Danio rerio	GCF_052040795.2	human	empty				Special case only
+IGF2	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				Special case only
+IGF2	Lepisosteus oculatus	GCF_040954835.1	human	empty				Special case only
+IGF2	Protopterus annectens	GCF_019279795.1	chicken	full	44.01451104775307	100		
+IGF2	Protopterus annectens	GCF_019279795.1	human	full	40.23033667997893	100		
+IGF2	Scyliorhinus canicula	GCF_902713615.2	chicken	full	42.783649851472994	100		
+IGF2	Scyliorhinus canicula	GCF_902713615.2	human	full	40.43934470692716	100		
+IL6ST	Anas platyrhynchos	GCF_047663525.1	chicken	full	86.29078391877846	100		
+IL6ST	Anas platyrhynchos	GCF_047663525.1	human	full	71.47725406942186	100		
+IL6ST	Coturnix japonica	GCF_054131305.1	chicken	full	81.12067127765923	100		
+IL6ST	Coturnix japonica	GCF_054131305.1	human	full	66.04713448652669	100		
+IL6ST	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	79.7643282183267	100		
+IL6ST	Dromaius novaehollandiae	GCF_036370855.1	human	full	68.84816560310895	100		
+IL6ST	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+IL6ST	Gallus gallus	GCF_016699485.2	human	full	72.26005740412991	100		
+IL6ST	Meleagris gallopavo	GCF_905368555.1	chicken	full	90.56086398939297	100		
+IL6ST	Meleagris gallopavo	GCF_905368555.1	human	full	68.89552276794146	100		
+IL6ST	Pavo cristatus	GCA_045791835.1	chicken	full	76.25375448666044	100		
+IL6ST	Pavo cristatus	GCA_045791835.1	human	full	56.30888550623674	100		
+IL6ST	Taeniopygia guttata	GCF_048771995.1	chicken	full	80.78475964978523	100		
+IL6ST	Taeniopygia guttata	GCF_048771995.1	human	full	69.56620912209426	100		
+IL6ST	Alligator mississippiensis	GCF_030867095.1	chicken	full	76.88769449808163	100		
+IL6ST	Alligator mississippiensis	GCF_030867095.1	human	full	71.46566335881185	100		
+IL6ST	Anolis carolinensis	GCF_035594765.1	chicken	full	77.26049641670008	100		
+IL6ST	Anolis carolinensis	GCF_035594765.1	human	full	70.41012014321477	100		
+IL6ST	Chelonia mydas	GCF_015237465.2	chicken	full	79.59699245170955	100		
+IL6ST	Chelonia mydas	GCF_015237465.2	human	full	73.19004562595919	100		
+IL6ST	Homo sapiens	GCF_000001405.40	chicken	full	72.09388471334107	100		
+IL6ST	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+IL6ST	Monodelphis domestica	GCF_027887165.2	chicken	full	69.71699562637798	100		
+IL6ST	Monodelphis domestica	GCF_027887165.2	human	full	73.38423395633912	100		
+IL6ST	Ambystoma mexicanum	GCF_040938575.1	chicken	full	70.18024881504309	100		
+IL6ST	Ambystoma mexicanum	GCF_040938575.1	human	full	64.02276658613073	100		
+IL6ST	Danio rerio	GCF_052040795.2	chicken	full	41.61215218781443	100		
+IL6ST	Danio rerio	GCF_052040795.2	human	full	42.516358039431324	100		
+IL6ST	Lepisosteus oculatus	GCF_040954835.1	chicken	full	52.06302182748463	100		
+IL6ST	Lepisosteus oculatus	GCF_040954835.1	human	full	49.89086285032912	100		
+IL6ST	Protopterus annectens	GCF_019279795.1	chicken	full	59.368299374810725	100		
+IL6ST	Protopterus annectens	GCF_019279795.1	human	full	57.47421366127831	100		
+IL6ST	Scyliorhinus canicula	GCF_902713615.2	chicken	full	63.42383437375896	100		
+IL6ST	Scyliorhinus canicula	GCF_902713615.2	human	full	63.32029946099697	100		
+INHBA	Anas platyrhynchos	GCF_047663525.1	chicken	full	89.7669533122467	100		
+INHBA	Anas platyrhynchos	GCF_047663525.1	human	full	67.65812729254004	100		
+INHBA	Coturnix japonica	GCF_054131305.1	chicken	full	85.91646362688196	100		
+INHBA	Coturnix japonica	GCF_054131305.1	human	full	63.27271828327026	100		
+INHBA	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	89.88108975826445	100		
+INHBA	Dromaius novaehollandiae	GCF_036370855.1	human	full	67.73082407217188	100		
+INHBA	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+INHBA	Gallus gallus	GCF_016699485.2	human	full	66.35237261435296	100		
+INHBA	Meleagris gallopavo	GCF_905368555.1	chicken	full	87.92074959307934	100		
+INHBA	Meleagris gallopavo	GCF_905368555.1	human	full	65.38486124496302	100		
+INHBA	Pavo cristatus	GCA_045791835.1	chicken	full	70.9492676121383	100		
+INHBA	Pavo cristatus	GCA_045791835.1	human	full	51.635939178939864	100		
+INHBA	Taeniopygia guttata	GCF_048771995.1	chicken	full	88.88134106612728	100		
+INHBA	Taeniopygia guttata	GCF_048771995.1	human	full	67.61162819427504	100		
+INHBA	Alligator mississippiensis	GCF_030867095.1	chicken	full	88.7908391022737	100		
+INHBA	Alligator mississippiensis	GCF_030867095.1	human	full	67.27936629407009	100		
+INHBA	Anolis carolinensis	GCF_035594765.1	chicken	full	81.94705452847587	100		
+INHBA	Anolis carolinensis	GCF_035594765.1	human	full	67.12900490677295	100		
+INHBA	Chelonia mydas	GCF_015237465.2	chicken	full	86.78785570202294	100		
+INHBA	Chelonia mydas	GCF_015237465.2	human	full	67.26516425473969	100		
+INHBA	Homo sapiens	GCF_000001405.40	chicken	full	66.99763318309098	100		
+INHBA	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+INHBA	Monodelphis domestica	GCF_027887165.2	chicken	full	64.74993838310643	100		
+INHBA	Monodelphis domestica	GCF_027887165.2	human	full	79.72762651169668	100		
+INHBA	Ambystoma mexicanum	GCF_040938575.1	chicken	empty				Excluded in later review
+INHBA	Ambystoma mexicanum	GCF_040938575.1	human	empty				Excluded in later review
+INHBA	Danio rerio	GCF_052040795.2	chicken	empty				Excluded in later review
+INHBA	Danio rerio	GCF_052040795.2	human	empty				Excluded in later review
+INHBA	Lepisosteus oculatus	GCF_040954835.1	chicken	full	61.009066750041	100		
+INHBA	Lepisosteus oculatus	GCF_040954835.1	human	full	47.88627002064322	100		
+INHBA	Protopterus annectens	GCF_019279795.1	chicken	empty				Excluded in later review
+INHBA	Protopterus annectens	GCF_019279795.1	human	empty				Excluded in later review
+INHBA	Scyliorhinus canicula	GCF_902713615.2	chicken	full	60.12318640262435	100		
+INHBA	Scyliorhinus canicula	GCF_902713615.2	human	full	49.20365086728197	100		
+INHBB	Anas platyrhynchos	GCF_047663525.1	chicken	full	76.79316198637355	100		
+INHBB	Anas platyrhynchos	GCF_047663525.1	human	full	73.05313799046715	100		
+INHBB	Coturnix japonica	GCF_054131305.1	chicken	full	77.0043467069854	100		
+INHBB	Coturnix japonica	GCF_054131305.1	human	full	73.52063493606443	100		
+INHBB	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	75.48214034248211	100		
+INHBB	Dromaius novaehollandiae	GCF_036370855.1	human	full	73.04908918253483	100		
+INHBB	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+INHBB	Gallus gallus	GCF_016699485.2	human	full	61.30160928097321	100		
+INHBB	Meleagris gallopavo	GCF_905368555.1	chicken	full	76.97162566378375	100		
+INHBB	Meleagris gallopavo	GCF_905368555.1	human	full	73.3428585354261	100		
+INHBB	Pavo cristatus	GCA_045791835.1	chicken	full	62.52063578466675	100		
+INHBB	Pavo cristatus	GCA_045791835.1	human	full	69.39219797883993	100		
+INHBB	Taeniopygia guttata	GCF_048771995.1	chicken	full	76.48289831053563	100		
+INHBB	Taeniopygia guttata	GCF_048771995.1	human	full	73.19016848544638	100		
+INHBB	Alligator mississippiensis	GCF_030867095.1	chicken	full	72.42658944643655	100		
+INHBB	Alligator mississippiensis	GCF_030867095.1	human	full	71.7786432604369	100		
+INHBB	Anolis carolinensis	GCF_035594765.1	chicken	full	70.54780700618434	100		
+INHBB	Anolis carolinensis	GCF_035594765.1	human	full	69.81495338828782	100		
+INHBB	Chelonia mydas	GCF_015237465.2	chicken	full	74.11302665358286	100		
+INHBB	Chelonia mydas	GCF_015237465.2	human	full	72.32875360978196	100		
+INHBB	Homo sapiens	GCF_000001405.40	chicken	full	60.607747603046086	100		
+INHBB	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+INHBB	Monodelphis domestica	GCF_027887165.2	chicken	full	60.54560514829958	100		
+INHBB	Monodelphis domestica	GCF_027887165.2	human	full	77.9265023142699	100		
+INHBB	Ambystoma mexicanum	GCF_040938575.1	chicken	full	67.58752625777542	100		
+INHBB	Ambystoma mexicanum	GCF_040938575.1	human	full	71.1321148567682	100		
+INHBB	Danio rerio	GCF_052040795.2	chicken	full	52.550485911123474	100		
+INHBB	Danio rerio	GCF_052040795.2	human	full	60.013487166516924	100		
+INHBB	Lepisosteus oculatus	GCF_040954835.1	chicken	full	65.0287818544495	100		
+INHBB	Lepisosteus oculatus	GCF_040954835.1	human	full	71.14472363977282	100		
+INHBB	Protopterus annectens	GCF_019279795.1	chicken	full	50.50611580371584	100		
+INHBB	Protopterus annectens	GCF_019279795.1	human	full	61.08529055659156	100		
+INHBB	Scyliorhinus canicula	GCF_902713615.2	chicken	full	58.19659021396116	100		
+INHBB	Scyliorhinus canicula	GCF_902713615.2	human	full	68.10525956183062	100		
+INS	Anas platyrhynchos	GCF_047663525.1	chicken	full	59.1883306296954	100		
+INS	Anas platyrhynchos	GCF_047663525.1	human	full	47.227312443270435	100		
+INS	Coturnix japonica	GCF_054131305.1	chicken	full	71.46438416585484	100		
+INS	Coturnix japonica	GCF_054131305.1	human	full	47.9214284805488	100		
+INS	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	69.82771967596183	100		
+INS	Dromaius novaehollandiae	GCF_036370855.1	human	full	54.70572174324663	100		
+INS	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+INS	Gallus gallus	GCF_016699485.2	human	full	59.43591508072383	100		
+INS	Meleagris gallopavo	GCF_905368555.1	chicken	full	69.36456880851297	100		
+INS	Meleagris gallopavo	GCF_905368555.1	human	full	45.77065200805887	100		
+INS	Pavo cristatus	GCA_045791835.1	chicken	full	19.517376959913047	100		
+INS	Pavo cristatus	GCA_045791835.1	human	full	15.595396155421309	100		
+INS	Taeniopygia guttata	GCF_048771995.1	chicken	full	59.059764358430286	100		
+INS	Taeniopygia guttata	GCF_048771995.1	human	full	49.02508794817379	100		
+INS	Alligator mississippiensis	GCF_030867095.1	chicken	full	68.37746506043995	100		
+INS	Alligator mississippiensis	GCF_030867095.1	human	full	53.98657514182347	100		
+INS	Anolis carolinensis	GCF_035594765.1	chicken	full	61.40941131196234	100		
+INS	Anolis carolinensis	GCF_035594765.1	human	full	52.16926355676467	100		
+INS	Chelonia mydas	GCF_015237465.2	chicken	full	68.25182396327013	100		
+INS	Chelonia mydas	GCF_015237465.2	human	full	54.58087945854429	100		
+INS	Homo sapiens	GCF_000001405.40	chicken	full	50.910243307277995	100		
+INS	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+INS	Monodelphis domestica	GCF_027887165.2	chicken	empty				No user-selected STOP 1 locus
+INS	Monodelphis domestica	GCF_027887165.2	human	empty				No user-selected STOP 1 locus
+INS	Ambystoma mexicanum	GCF_040938575.1	chicken	full	48.53586107183734	100		
+INS	Ambystoma mexicanum	GCF_040938575.1	human	full	37.07280605515996	100		
+INS	Danio rerio	GCF_052040795.2	chicken	full	43.05600406915831	100		
+INS	Danio rerio	GCF_052040795.2	human	full	36.980775630626496	100		
+INS	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				Excluded at STOP 2
+INS	Lepisosteus oculatus	GCF_040954835.1	human	empty				Excluded at STOP 2
+INS	Protopterus annectens	GCF_019279795.1	chicken	empty				Excluded at STOP 2
+INS	Protopterus annectens	GCF_019279795.1	human	empty				Excluded at STOP 2
+INS	Scyliorhinus canicula	GCF_902713615.2	chicken	full	45.571164521699956	100		
+INS	Scyliorhinus canicula	GCF_902713615.2	human	full	36.06241825247627	100		
+KITLG	Anas platyrhynchos	GCF_047663525.1	chicken	full	80.55525286152364	100		
+KITLG	Anas platyrhynchos	GCF_047663525.1	human	full	66.87838996919433	100		
+KITLG	Coturnix japonica	GCF_054131305.1	chicken	full	81.99823053135813	100		
+KITLG	Coturnix japonica	GCF_054131305.1	human	full	63.73552848355193	100		
+KITLG	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	81.93028975455923	100		
+KITLG	Dromaius novaehollandiae	GCF_036370855.1	human	full	68.0550910755705	100		
+KITLG	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+KITLG	Gallus gallus	GCF_016699485.2	human	full	69.17882941702437	100		
+KITLG	Meleagris gallopavo	GCF_905368555.1	chicken	full	80.77985658993099	100		
+KITLG	Meleagris gallopavo	GCF_905368555.1	human	full	64.46814630630192	100		
+KITLG	Pavo cristatus	GCA_045791835.1	chicken	full	67.34259125161243	100		
+KITLG	Pavo cristatus	GCA_045791835.1	human	full	53.21516156925853	100		
+KITLG	Taeniopygia guttata	GCF_048771995.1	chicken	full	81.05768813564313	100		
+KITLG	Taeniopygia guttata	GCF_048771995.1	human	full	68.39933127484113	100		
+KITLG	Alligator mississippiensis	GCF_030867095.1	chicken	full	69.13723423197887	100		
+KITLG	Alligator mississippiensis	GCF_030867095.1	human	full	66.95799293322825	100		
+KITLG	Anolis carolinensis	GCF_035594765.1	chicken	full	67.91888128285116	100		
+KITLG	Anolis carolinensis	GCF_035594765.1	human	full	59.915941905991154	100		
+KITLG	Chelonia mydas	GCF_015237465.2	chicken	full	71.9388396033222	100		
+KITLG	Chelonia mydas	GCF_015237465.2	human	full	65.30212224780438	100		
+KITLG	Homo sapiens	GCF_000001405.40	chicken	full	68.34659477044328	100		
+KITLG	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+KITLG	Monodelphis domestica	GCF_027887165.2	chicken	full	64.38891067324744	100		
+KITLG	Monodelphis domestica	GCF_027887165.2	human	full	68.17483510747545	100		
+KITLG	Ambystoma mexicanum	GCF_040938575.1	chicken	empty				Special case only
+KITLG	Ambystoma mexicanum	GCF_040938575.1	human	empty				Special case only
+KITLG	Danio rerio	GCF_052040795.2	chicken	full	37.30111491690788	100		
+KITLG	Danio rerio	GCF_052040795.2	human	full	37.86052605017242	100		
+KITLG	Lepisosteus oculatus	GCF_040954835.1	chicken	full	50.326319683438165	100		
+KITLG	Lepisosteus oculatus	GCF_040954835.1	human	full	48.567601330256835	100		
+KITLG	Protopterus annectens	GCF_019279795.1	chicken	empty				Special case only
+KITLG	Protopterus annectens	GCF_019279795.1	human	empty				Special case only
+KITLG	Scyliorhinus canicula	GCF_902713615.2	chicken	empty				Special case only
+KITLG	Scyliorhinus canicula	GCF_902713615.2	human	empty				Special case only
+KLF4	Anas platyrhynchos	GCF_047663525.1	chicken	full	60.43088835484157	100		
+KLF4	Anas platyrhynchos	GCF_047663525.1	human	full	44.73940915135263	100		
+KLF4	Coturnix japonica	GCF_054131305.1	chicken	full	71.2941048498611	100		
+KLF4	Coturnix japonica	GCF_054131305.1	human	full	45.69298898712584	100		
+KLF4	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	59.4244811108858	100		
+KLF4	Dromaius novaehollandiae	GCF_036370855.1	human	full	45.75620335773032	100		
+KLF4	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+KLF4	Gallus gallus	GCF_016699485.2	human	full	45.28656788714227	100		
+KLF4	Meleagris gallopavo	GCF_905368555.1	chicken	full	68.38323125930245	100		
+KLF4	Meleagris gallopavo	GCF_905368555.1	human	full	44.774451166101414	100		
+KLF4	Pavo cristatus	GCA_045791835.1	chicken	full	55.496544085243315	100		
+KLF4	Pavo cristatus	GCA_045791835.1	human	full	32.93777868598398	100		
+KLF4	Taeniopygia guttata	GCF_048771995.1	chicken	full	57.67267176162972	100		
+KLF4	Taeniopygia guttata	GCF_048771995.1	human	full	43.078446109168034	100		
+KLF4	Alligator mississippiensis	GCF_030867095.1	chicken	full	53.121754242556406	100		
+KLF4	Alligator mississippiensis	GCF_030867095.1	human	full	44.74959012207842	100		
+KLF4	Anolis carolinensis	GCF_035594765.1	chicken	full	49.35464672941149	100		
+KLF4	Anolis carolinensis	GCF_035594765.1	human	full	36.745817230878735	100		
+KLF4	Chelonia mydas	GCF_015237465.2	chicken	full	55.44462249168933	100		
+KLF4	Chelonia mydas	GCF_015237465.2	human	full	49.86634809696228	100		
+KLF4	Homo sapiens	GCF_000001405.40	chicken	full	49.378961819501335	100		
+KLF4	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+KLF4	Monodelphis domestica	GCF_027887165.2	chicken	full	42.14262295532958	100		
+KLF4	Monodelphis domestica	GCF_027887165.2	human	full	44.74825246305948	100		
+KLF4	Ambystoma mexicanum	GCF_040938575.1	chicken	full	52.49378804174043	100		
+KLF4	Ambystoma mexicanum	GCF_040938575.1	human	full	46.6957510822064	100		
+KLF4	Danio rerio	GCF_052040795.2	chicken	full	36.24594308350455	100		
+KLF4	Danio rerio	GCF_052040795.2	human	full	29.752547103155795	100		
+KLF4	Lepisosteus oculatus	GCF_040954835.1	chicken	full	38.66849839605249	100		
+KLF4	Lepisosteus oculatus	GCF_040954835.1	human	full	34.05036903530134	100		
+KLF4	Protopterus annectens	GCF_019279795.1	chicken	full	36.57103776973704	100		
+KLF4	Protopterus annectens	GCF_019279795.1	human	full	34.227405259402055	100		
+KLF4	Scyliorhinus canicula	GCF_902713615.2	chicken	full	38.41138713207097	100		
+KLF4	Scyliorhinus canicula	GCF_902713615.2	human	full	36.00543469000631	100		
+KLF5	Anas platyrhynchos	GCF_047663525.1	chicken	full	66.10340537975362	100		
+KLF5	Anas platyrhynchos	GCF_047663525.1	human	full	63.83245092105729	100		
+KLF5	Coturnix japonica	GCF_054131305.1	chicken	full	75.56351791017369	100		
+KLF5	Coturnix japonica	GCF_054131305.1	human	full	60.242419769926585	100		
+KLF5	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	64.69943742940659	100		
+KLF5	Dromaius novaehollandiae	GCF_036370855.1	human	full	62.840730689878086	100		
+KLF5	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+KLF5	Gallus gallus	GCF_016699485.2	human	full	60.39471904796555	100		
+KLF5	Meleagris gallopavo	GCF_905368555.1	chicken	full	66.89467474593737	100		
+KLF5	Meleagris gallopavo	GCF_905368555.1	human	full	57.92257860017638	100		
+KLF5	Pavo cristatus	GCA_045791835.1	chicken	full	60.167853384314846	100		
+KLF5	Pavo cristatus	GCA_045791835.1	human	full	49.62201881722973	100		
+KLF5	Taeniopygia guttata	GCF_048771995.1	chicken	full	66.10329354465495	100		
+KLF5	Taeniopygia guttata	GCF_048771995.1	human	full	64.01782658717485	100		
+KLF5	Alligator mississippiensis	GCF_030867095.1	chicken	full	60.341796842586504	100		
+KLF5	Alligator mississippiensis	GCF_030867095.1	human	full	60.12090211131701	100		
+KLF5	Anolis carolinensis	GCF_035594765.1	chicken	full	58.009041113820956	100		
+KLF5	Anolis carolinensis	GCF_035594765.1	human	full	59.30335858229983	100		
+KLF5	Chelonia mydas	GCF_015237465.2	chicken	full	64.05735633041361	100		
+KLF5	Chelonia mydas	GCF_015237465.2	human	full	63.64452369925043	100		
+KLF5	Homo sapiens	GCF_000001405.40	chicken	full	60.750169596139656	100		
+KLF5	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+KLF5	Monodelphis domestica	GCF_027887165.2	chicken	full	61.5934780205917	100		
+KLF5	Monodelphis domestica	GCF_027887165.2	human	full	66.22931567459035	100		
+KLF5	Ambystoma mexicanum	GCF_040938575.1	chicken	full	56.37342634114117	100		
+KLF5	Ambystoma mexicanum	GCF_040938575.1	human	full	55.141802557521274	100		
+KLF5	Danio rerio	GCF_052040795.2	chicken	full	38.18252856737475	100		
+KLF5	Danio rerio	GCF_052040795.2	human	full	37.54100919786031	100		
+KLF5	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				Special case only
+KLF5	Lepisosteus oculatus	GCF_040954835.1	human	empty				Special case only
+KLF5	Protopterus annectens	GCF_019279795.1	chicken	full	45.92340096188426	100		
+KLF5	Protopterus annectens	GCF_019279795.1	human	full	43.68328216806058	100		
+KLF5	Scyliorhinus canicula	GCF_902713615.2	chicken	full	52.42538534841026	100		
+KLF5	Scyliorhinus canicula	GCF_902713615.2	human	full	52.421544647302866	100		
+LIF	Anas platyrhynchos	GCF_047663525.1	chicken	full	85.65100332238111	100		
+LIF	Anas platyrhynchos	GCF_047663525.1	human	full	68.53945448902329	100		
+LIF	Coturnix japonica	GCF_054131305.1	chicken	full	89.2550640573851	100		
+LIF	Coturnix japonica	GCF_054131305.1	human	full	68.55799611867614	100		
+LIF	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	77.4857839066332	100		
+LIF	Dromaius novaehollandiae	GCF_036370855.1	human	full	66.49178772807377	100		
+LIF	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+LIF	Gallus gallus	GCF_016699485.2	human	full	66.69399253643687	100		
+LIF	Meleagris gallopavo	GCF_905368555.1	chicken	full	88.44810857990451	100		
+LIF	Meleagris gallopavo	GCF_905368555.1	human	full	67.6911706573849	100		
+LIF	Pavo cristatus	GCA_045791835.1	chicken	full	82.84090801116555	100		
+LIF	Pavo cristatus	GCA_045791835.1	human	full	62.21247258492191	100		
+LIF	Taeniopygia guttata	GCF_048771995.1	chicken	full	84.52245475271904	100		
+LIF	Taeniopygia guttata	GCF_048771995.1	human	full	66.98093299246236	100		
+LIF	Alligator mississippiensis	GCF_030867095.1	chicken	full	73.79248912735227	100		
+LIF	Alligator mississippiensis	GCF_030867095.1	human	full	71.69127199589518	100		
+LIF	Anolis carolinensis	GCF_035594765.1	chicken	empty				No user-selected STOP 1 locus
+LIF	Anolis carolinensis	GCF_035594765.1	human	empty				No user-selected STOP 1 locus
+LIF	Chelonia mydas	GCF_015237465.2	chicken	full	75.09388861427347	100		
+LIF	Chelonia mydas	GCF_015237465.2	human	full	68.30372947055805	100		
+LIF	Homo sapiens	GCF_000001405.40	chicken	full	62.783828365327736	100		
+LIF	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+LIF	Monodelphis domestica	GCF_027887165.2	chicken	full	60.42575692972948	100		
+LIF	Monodelphis domestica	GCF_027887165.2	human	full	70.34255105537072	100		
+LIF	Ambystoma mexicanum	GCF_040938575.1	chicken	full	60.345936715615814	100		
+LIF	Ambystoma mexicanum	GCF_040938575.1	human	full	59.00706973404384	100		
+LIF	Danio rerio	GCF_052040795.2	chicken	full	39.483149888336904	100		
+LIF	Danio rerio	GCF_052040795.2	human	full	33.16987543666711	100		measured_zero_no_passing_blastp_hit
+LIF	Lepisosteus oculatus	GCF_040954835.1	chicken	full	36.607731184399796	100		measured_zero_no_passing_blastp_hit
+LIF	Lepisosteus oculatus	GCF_040954835.1	human	full	37.952985441257674	100		measured_zero_no_passing_blastp_hit
+LIF	Protopterus annectens	GCF_019279795.1	chicken	full	47.16823810830597	100		
+LIF	Protopterus annectens	GCF_019279795.1	human	full	45.570773154466906	100		
+LIF	Scyliorhinus canicula	GCF_902713615.2	chicken	full	43.703297587756026	100		
+LIF	Scyliorhinus canicula	GCF_902713615.2	human	full	45.24285992742864	100		
+LIN28A	Anas platyrhynchos	GCF_047663525.1	chicken	full	69.9314322144696	100		
+LIN28A	Anas platyrhynchos	GCF_047663525.1	human	full	62.542765079283534	100		
+LIN28A	Coturnix japonica	GCF_054131305.1	chicken	full	74.2392426893037	100		
+LIN28A	Coturnix japonica	GCF_054131305.1	human	full	57.85188907686503	100		
+LIN28A	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	71.4721141226462	100		
+LIN28A	Dromaius novaehollandiae	GCF_036370855.1	human	full	60.649965552918154	100		
+LIN28A	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+LIN28A	Gallus gallus	GCF_016699485.2	human	full	57.70037771997723	100		
+LIN28A	Meleagris gallopavo	GCF_905368555.1	chicken	full	77.80774117845269	100		
+LIN28A	Meleagris gallopavo	GCF_905368555.1	human	full	57.61285117257272	100		
+LIN28A	Pavo cristatus	GCA_045791835.1	chicken	full	66.4417649624126	100		
+LIN28A	Pavo cristatus	GCA_045791835.1	human	full	55.30471211542477	100		
+LIN28A	Taeniopygia guttata	GCF_048771995.1	chicken	full	69.32567565596291	100		
+LIN28A	Taeniopygia guttata	GCF_048771995.1	human	full	61.21041260988683	100		
+LIN28A	Alligator mississippiensis	GCF_030867095.1	chicken	full	67.56077856612066	100		
+LIN28A	Alligator mississippiensis	GCF_030867095.1	human	full	63.74413392065375	100		
+LIN28A	Anolis carolinensis	GCF_035594765.1	chicken	full	51.99210155774491	100		
+LIN28A	Anolis carolinensis	GCF_035594765.1	human	full	48.58167822177674	100		
+LIN28A	Chelonia mydas	GCF_015237465.2	chicken	full	66.64925735398467	100		
+LIN28A	Chelonia mydas	GCF_015237465.2	human	full	62.833337283532224	100		
+LIN28A	Homo sapiens	GCF_000001405.40	chicken	full	59.09980251192716	100		
+LIN28A	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+LIN28A	Monodelphis domestica	GCF_027887165.2	chicken	full	68.22756265771757	100		
+LIN28A	Monodelphis domestica	GCF_027887165.2	human	full	66.29982218173623	100		
+LIN28A	Ambystoma mexicanum	GCF_040938575.1	chicken	full	54.603262293262134	100		
+LIN28A	Ambystoma mexicanum	GCF_040938575.1	human	full	54.278592390137234	100		
+LIN28A	Danio rerio	GCF_052040795.2	chicken	empty				Special case only
+LIN28A	Danio rerio	GCF_052040795.2	human	empty				Special case only
+LIN28A	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				Excluded at STOP 2
+LIN28A	Lepisosteus oculatus	GCF_040954835.1	human	empty				Excluded at STOP 2
+LIN28A	Protopterus annectens	GCF_019279795.1	chicken	full	37.09602605625587	100		
+LIN28A	Protopterus annectens	GCF_019279795.1	human	full	35.942374786228996	100		
+LIN28A	Scyliorhinus canicula	GCF_902713615.2	chicken	full	43.09352222376588	100		
+LIN28A	Scyliorhinus canicula	GCF_902713615.2	human	full	39.343753583694	100		
+MYC	Anas platyrhynchos	GCF_047663525.1	chicken	full	71.58361531030891	100		
+MYC	Anas platyrhynchos	GCF_047663525.1	human	full	57.08993407620484	100		
+MYC	Coturnix japonica	GCF_054131305.1	chicken	full	74.0243174430252	100		
+MYC	Coturnix japonica	GCF_054131305.1	human	full	51.45752664352121	100		
+MYC	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	70.86388415459228	100		
+MYC	Dromaius novaehollandiae	GCF_036370855.1	human	full	48.32353617419545	100		
+MYC	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+MYC	Gallus gallus	GCF_016699485.2	human	full	50.027727836314014	100		
+MYC	Meleagris gallopavo	GCF_905368555.1	chicken	full	73.21880538181375	100		
+MYC	Meleagris gallopavo	GCF_905368555.1	human	full	50.8706773825443	100		
+MYC	Pavo cristatus	GCA_045791835.1	chicken	full	50.225738831230515	100		
+MYC	Pavo cristatus	GCA_045791835.1	human	full	41.52873116678213	100		
+MYC	Taeniopygia guttata	GCF_048771995.1	chicken	full	68.05767337773399	100		
+MYC	Taeniopygia guttata	GCF_048771995.1	human	full	49.60999622845941	100		
+MYC	Alligator mississippiensis	GCF_030867095.1	chicken	full	49.41954256266136	100		
+MYC	Alligator mississippiensis	GCF_030867095.1	human	full	47.37432151639557	100		
+MYC	Anolis carolinensis	GCF_035594765.1	chicken	full	59.973092105871515	100		
+MYC	Anolis carolinensis	GCF_035594765.1	human	full	55.57016836052195	100		
+MYC	Chelonia mydas	GCF_015237465.2	chicken	full	52.07592074530306	100		
+MYC	Chelonia mydas	GCF_015237465.2	human	full	47.90080441604181	100		
+MYC	Homo sapiens	GCF_000001405.40	chicken	full	48.80853156272992	100		
+MYC	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+MYC	Monodelphis domestica	GCF_027887165.2	chicken	full	51.02143123885017	100		
+MYC	Monodelphis domestica	GCF_027887165.2	human	full	55.59433832898778	100		
+MYC	Ambystoma mexicanum	GCF_040938575.1	chicken	full	52.18453097526793	100		
+MYC	Ambystoma mexicanum	GCF_040938575.1	human	full	47.854703785450546	100		
+MYC	Danio rerio	GCF_052040795.2	chicken	full	37.224315000088154	100		
+MYC	Danio rerio	GCF_052040795.2	human	full	36.28076801269341	100		
+MYC	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				No user-selected STOP 1 locus
+MYC	Lepisosteus oculatus	GCF_040954835.1	human	empty				No user-selected STOP 1 locus
+MYC	Protopterus annectens	GCF_019279795.1	chicken	full	43.502882904746585	100		
+MYC	Protopterus annectens	GCF_019279795.1	human	full	35.80141422452254	100		
+MYC	Scyliorhinus canicula	GCF_902713615.2	chicken	full	40.18658454988663	100		
+MYC	Scyliorhinus canicula	GCF_902713615.2	human	full	37.20847312295797	100		
+NANOG	Anas platyrhynchos	GCF_047663525.1	chicken	full	57.93328778816219	100		
+NANOG	Anas platyrhynchos	GCF_047663525.1	human	full	38.13455326182135	100		
+NANOG	Coturnix japonica	GCF_054131305.1	chicken	full	72.14128691718345	100		
+NANOG	Coturnix japonica	GCF_054131305.1	human	full	33.53970452211517	100		
+NANOG	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	57.96050647323152	100		
+NANOG	Dromaius novaehollandiae	GCF_036370855.1	human	full	35.62477931407489	100		
+NANOG	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+NANOG	Gallus gallus	GCF_016699485.2	human	full	32.86828351755253	100		
+NANOG	Meleagris gallopavo	GCF_905368555.1	chicken	full	67.86447219016785	100		
+NANOG	Meleagris gallopavo	GCF_905368555.1	human	full	32.687164039731776	100		
+NANOG	Pavo cristatus	GCA_045791835.1	chicken	full	69.14351968436178	100		
+NANOG	Pavo cristatus	GCA_045791835.1	human	full	32.07619975754266	100		
+NANOG	Taeniopygia guttata	GCF_048771995.1	chicken	full	37.56557661508207	100		
+NANOG	Taeniopygia guttata	GCF_048771995.1	human	full	29.79098593509197	100		
+NANOG	Alligator mississippiensis	GCF_030867095.1	chicken	full	48.633370022013764	100		
+NANOG	Alligator mississippiensis	GCF_030867095.1	human	full	34.644733923028184	100		
+NANOG	Anolis carolinensis	GCF_035594765.1	chicken	empty				Special case only
+NANOG	Anolis carolinensis	GCF_035594765.1	human	empty				Special case only
+NANOG	Chelonia mydas	GCF_015237465.2	chicken	full	47.00227229559065	100		
+NANOG	Chelonia mydas	GCF_015237465.2	human	full	28.734174976856963	100		
+NANOG	Homo sapiens	GCF_000001405.40	chicken	full	27.700743994896907	100		
+NANOG	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+NANOG	Monodelphis domestica	GCF_027887165.2	chicken	full	35.678147860179386	100		
+NANOG	Monodelphis domestica	GCF_027887165.2	human	full	35.62042123953375	100		
+NANOG	Ambystoma mexicanum	GCF_040938575.1	chicken	empty				No user-selected STOP 1 locus
+NANOG	Ambystoma mexicanum	GCF_040938575.1	human	empty				No user-selected STOP 1 locus
+NANOG	Danio rerio	GCF_052040795.2	chicken	full	21.73377436799113	100		
+NANOG	Danio rerio	GCF_052040795.2	human	full	21.10268061799113	100		
+NANOG	Lepisosteus oculatus	GCF_040954835.1	chicken	full	21.123354889001064	100		
+NANOG	Lepisosteus oculatus	GCF_040954835.1	human	full	20.77361896141356	100		
+NANOG	Protopterus annectens	GCF_019279795.1	chicken	empty				No user-selected STOP 1 locus
+NANOG	Protopterus annectens	GCF_019279795.1	human	empty				No user-selected STOP 1 locus
+NANOG	Scyliorhinus canicula	GCF_902713615.2	chicken	empty				No user-selected STOP 1 locus
+NANOG	Scyliorhinus canicula	GCF_902713615.2	human	empty				No user-selected STOP 1 locus
+NANOS3	Anas platyrhynchos	GCF_047663525.1	chicken	empty				Excluded at STOP 2
+NANOS3	Anas platyrhynchos	GCF_047663525.1	human	empty				Excluded at STOP 2
+NANOS3	Coturnix japonica	GCF_054131305.1	chicken	empty				Excluded at STOP 2
+NANOS3	Coturnix japonica	GCF_054131305.1	human	empty				Excluded at STOP 2
+NANOS3	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	16.727606624658367	100		
+NANOS3	Dromaius novaehollandiae	GCF_036370855.1	human	full	27.203635238119407	100		
+NANOS3	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+NANOS3	Gallus gallus	GCF_016699485.2	human	full	13.752304782579724	100		
+NANOS3	Meleagris gallopavo	GCF_905368555.1	chicken	empty				Excluded at STOP 2
+NANOS3	Meleagris gallopavo	GCF_905368555.1	human	empty				Excluded at STOP 2
+NANOS3	Pavo cristatus	GCA_045791835.1	chicken	empty				Excluded at STOP 2
+NANOS3	Pavo cristatus	GCA_045791835.1	human	empty				Excluded at STOP 2
+NANOS3	Taeniopygia guttata	GCF_048771995.1	chicken	full	13.490252956817192	100		
+NANOS3	Taeniopygia guttata	GCF_048771995.1	human	full	17.125181629600416	100		
+NANOS3	Alligator mississippiensis	GCF_030867095.1	chicken	full	17.1905854168585	100		
+NANOS3	Alligator mississippiensis	GCF_030867095.1	human	full	34.784824824234214	100		
+NANOS3	Anolis carolinensis	GCF_035594765.1	chicken	full	14.360636736992848	100		
+NANOS3	Anolis carolinensis	GCF_035594765.1	human	full	31.69579104592968	100		
+NANOS3	Chelonia mydas	GCF_015237465.2	chicken	full	16.407243213319983	100		
+NANOS3	Chelonia mydas	GCF_015237465.2	human	full	38.369689733210265	100		
+NANOS3	Homo sapiens	GCF_000001405.40	chicken	full	20.405044695223793	100		
+NANOS3	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+NANOS3	Monodelphis domestica	GCF_027887165.2	chicken	full	18.058528122098046	100		
+NANOS3	Monodelphis domestica	GCF_027887165.2	human	full	41.29966108289279	100		
+NANOS3	Ambystoma mexicanum	GCF_040938575.1	chicken	partial	15.19498054045986	50	S,D	synteny_and_structure_unassessed
+NANOS3	Ambystoma mexicanum	GCF_040938575.1	human	partial	22.48958900537214	50	S,D	synteny_and_structure_unassessed
+NANOS3	Danio rerio	GCF_052040795.2	chicken	full	16.327044563943772	100		
+NANOS3	Danio rerio	GCF_052040795.2	human	full	26.306648404026628	100		
+NANOS3	Lepisosteus oculatus	GCF_040954835.1	chicken	full	15.900722927869202	100		
+NANOS3	Lepisosteus oculatus	GCF_040954835.1	human	full	23.224109020868177	100		
+NANOS3	Protopterus annectens	GCF_019279795.1	chicken	empty				Excluded at STOP 2
+NANOS3	Protopterus annectens	GCF_019279795.1	human	empty				Excluded at STOP 2
+NANOS3	Scyliorhinus canicula	GCF_902713615.2	chicken	full	15.207775979719061	100		
+NANOS3	Scyliorhinus canicula	GCF_902713615.2	human	full	22.46723186493459	100		
+PDGFRA	Anas platyrhynchos	GCF_047663525.1	chicken	full	80.54976189990369	100		
+PDGFRA	Anas platyrhynchos	GCF_047663525.1	human	full	75.241137615085	100		
+PDGFRA	Coturnix japonica	GCF_054131305.1	chicken	full	77.29707068600464	100		
+PDGFRA	Coturnix japonica	GCF_054131305.1	human	full	72.14060751589146	100		
+PDGFRA	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	82.22055642699618	100		
+PDGFRA	Dromaius novaehollandiae	GCF_036370855.1	human	full	75.84545257768598	100		
+PDGFRA	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+PDGFRA	Gallus gallus	GCF_016699485.2	human	full	71.90404069727246	100		
+PDGFRA	Meleagris gallopavo	GCF_905368555.1	chicken	full	75.75999197693	100		
+PDGFRA	Meleagris gallopavo	GCF_905368555.1	human	full	70.74124865872191	100		
+PDGFRA	Pavo cristatus	GCA_045791835.1	chicken	full	62.74561294771126	100		
+PDGFRA	Pavo cristatus	GCA_045791835.1	human	full	58.31074888137012	100		
+PDGFRA	Taeniopygia guttata	GCF_048771995.1	chicken	full	73.76605474475566	100		
+PDGFRA	Taeniopygia guttata	GCF_048771995.1	human	full	70.35207141070937	100		
+PDGFRA	Alligator mississippiensis	GCF_030867095.1	chicken	full	73.29821047277363	100		
+PDGFRA	Alligator mississippiensis	GCF_030867095.1	human	full	71.57978245469744	100		
+PDGFRA	Anolis carolinensis	GCF_035594765.1	chicken	full	76.39258553143152	100		
+PDGFRA	Anolis carolinensis	GCF_035594765.1	human	full	74.28317954901746	100		
+PDGFRA	Chelonia mydas	GCF_015237465.2	chicken	full	71.88834347676243	100		
+PDGFRA	Chelonia mydas	GCF_015237465.2	human	full	71.41437204063193	100		
+PDGFRA	Homo sapiens	GCF_000001405.40	chicken	full	71.01489284848435	100		
+PDGFRA	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+PDGFRA	Monodelphis domestica	GCF_027887165.2	chicken	full	77.16938804669056	100		
+PDGFRA	Monodelphis domestica	GCF_027887165.2	human	full	72.89746298840103	100		
+PDGFRA	Ambystoma mexicanum	GCF_040938575.1	chicken	full	65.69687367542483	100		
+PDGFRA	Ambystoma mexicanum	GCF_040938575.1	human	full	65.56859833952238	100		
+PDGFRA	Danio rerio	GCF_052040795.2	chicken	full	45.83547905272222	100		
+PDGFRA	Danio rerio	GCF_052040795.2	human	full	45.73691634134376	100		
+PDGFRA	Lepisosteus oculatus	GCF_040954835.1	chicken	full	46.30630895508205	100		
+PDGFRA	Lepisosteus oculatus	GCF_040954835.1	human	full	44.49787785272338	100		
+PDGFRA	Protopterus annectens	GCF_019279795.1	chicken	full	50.33825622984993	100		
+PDGFRA	Protopterus annectens	GCF_019279795.1	human	full	60.06585415833399	100		
+PDGFRA	Scyliorhinus canicula	GCF_902713615.2	chicken	full	64.70463681387297	100		
+PDGFRA	Scyliorhinus canicula	GCF_902713615.2	human	full	63.87210686143075	100		
+POU5F3	Anas platyrhynchos	GCF_047663525.1	chicken	full	63.382066693437075	100		
+POU5F3	Anas platyrhynchos	GCF_047663525.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Coturnix japonica	GCF_054131305.1	chicken	full	74.00245938918579	100		
+POU5F3	Coturnix japonica	GCF_054131305.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	61.29694365463813	100		
+POU5F3	Dromaius novaehollandiae	GCF_036370855.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+POU5F3	Gallus gallus	GCF_016699485.2	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Meleagris gallopavo	GCF_905368555.1	chicken	full	76.61326478542445	100		
+POU5F3	Meleagris gallopavo	GCF_905368555.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Pavo cristatus	GCA_045791835.1	chicken	full	65.30468519045874	100		
+POU5F3	Pavo cristatus	GCA_045791835.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Taeniopygia guttata	GCF_048771995.1	chicken	full	66.15626306930612	100		
+POU5F3	Taeniopygia guttata	GCF_048771995.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Alligator mississippiensis	GCF_030867095.1	chicken	full	59.907617813528454	100		
+POU5F3	Alligator mississippiensis	GCF_030867095.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Anolis carolinensis	GCF_035594765.1	chicken	empty				No user-selected STOP 1 locus
+POU5F3	Anolis carolinensis	GCF_035594765.1	human	empty				No user-selected STOP 1 locus
+POU5F3	Chelonia mydas	GCF_015237465.2	chicken	full	47.94227627247608	100		
+POU5F3	Chelonia mydas	GCF_015237465.2	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Homo sapiens	GCF_000001405.40	chicken	empty				No user-selected STOP 1 locus
+POU5F3	Homo sapiens	GCF_000001405.40	human	empty				No user-selected STOP 1 locus
+POU5F3	Monodelphis domestica	GCF_027887165.2	chicken	full	40.60181047766993	100		
+POU5F3	Monodelphis domestica	GCF_027887165.2	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Ambystoma mexicanum	GCF_040938575.1	chicken	full	41.39585489367783	100		
+POU5F3	Ambystoma mexicanum	GCF_040938575.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Danio rerio	GCF_052040795.2	chicken	full	30.261077186415616	100		
+POU5F3	Danio rerio	GCF_052040795.2	human	unavailable_reference				reference_identity_unavailable
+POU5F3	Lepisosteus oculatus	GCF_040954835.1	chicken	full	34.8032319885951	100		
+POU5F3	Lepisosteus oculatus	GCF_040954835.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Protopterus annectens	GCF_019279795.1	chicken	full	37.53346826234254	100		
+POU5F3	Protopterus annectens	GCF_019279795.1	human	not_applicable				structurally_not_applicable_POU5F3_loss
+POU5F3	Scyliorhinus canicula	GCF_902713615.2	chicken	full	36.043593243746805	100		
+POU5F3	Scyliorhinus canicula	GCF_902713615.2	human	not_applicable				structurally_not_applicable_POU5F3_loss
+PRDM1	Anas platyrhynchos	GCF_047663525.1	chicken	full	75.85985502766518	100		
+PRDM1	Anas platyrhynchos	GCF_047663525.1	human	full	64.89314177193202	100		
+PRDM1	Coturnix japonica	GCF_054131305.1	chicken	full	73.13601860866918	100		
+PRDM1	Coturnix japonica	GCF_054131305.1	human	full	64.53626823672003	100		
+PRDM1	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	70.04232503773954	100		
+PRDM1	Dromaius novaehollandiae	GCF_036370855.1	human	full	66.58765672028251	100		
+PRDM1	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+PRDM1	Gallus gallus	GCF_016699485.2	human	full	64.2768711780124	100		
+PRDM1	Meleagris gallopavo	GCF_905368555.1	chicken	full	76.59861585945723	100		
+PRDM1	Meleagris gallopavo	GCF_905368555.1	human	full	62.17469469739814	100		
+PRDM1	Pavo cristatus	GCA_045791835.1	chicken	full	57.42939275457675	100		
+PRDM1	Pavo cristatus	GCA_045791835.1	human	full	53.8258254436056	100		
+PRDM1	Taeniopygia guttata	GCF_048771995.1	chicken	full	70.85668850045487	100		
+PRDM1	Taeniopygia guttata	GCF_048771995.1	human	full	66.25486130592337	100		
+PRDM1	Alligator mississippiensis	GCF_030867095.1	chicken	full	67.22394254554136	100		
+PRDM1	Alligator mississippiensis	GCF_030867095.1	human	full	65.13506987826025	100		
+PRDM1	Anolis carolinensis	GCF_035594765.1	chicken	full	60.82981776436197	100		
+PRDM1	Anolis carolinensis	GCF_035594765.1	human	full	58.359400980967635	100		
+PRDM1	Chelonia mydas	GCF_015237465.2	chicken	full	67.42604621443164	100		
+PRDM1	Chelonia mydas	GCF_015237465.2	human	full	64.76916927947963	100		
+PRDM1	Homo sapiens	GCF_000001405.40	chicken	full	63.34715169760718	100		
+PRDM1	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+PRDM1	Monodelphis domestica	GCF_027887165.2	chicken	full	66.6595714042973	100		
+PRDM1	Monodelphis domestica	GCF_027887165.2	human	full	67.53386983864927	100		
+PRDM1	Ambystoma mexicanum	GCF_040938575.1	chicken	full	57.34038457503043	100		
+PRDM1	Ambystoma mexicanum	GCF_040938575.1	human	full	56.12299948929797	100		
+PRDM1	Danio rerio	GCF_052040795.2	chicken	empty				Excluded in later review
+PRDM1	Danio rerio	GCF_052040795.2	human	empty				Excluded in later review
+PRDM1	Lepisosteus oculatus	GCF_040954835.1	chicken	empty				Excluded in later review
+PRDM1	Lepisosteus oculatus	GCF_040954835.1	human	empty				Excluded in later review
+PRDM1	Protopterus annectens	GCF_019279795.1	chicken	full	48.231823068161354	100		
+PRDM1	Protopterus annectens	GCF_019279795.1	human	full	47.32541242222986	100		
+PRDM1	Scyliorhinus canicula	GCF_902713615.2	chicken	full	59.39808176553068	100		
+PRDM1	Scyliorhinus canicula	GCF_902713615.2	human	full	57.460685338760136	100		
+PRDM14	Anas platyrhynchos	GCF_047663525.1	chicken	full	59.09122843716055	100		
+PRDM14	Anas platyrhynchos	GCF_047663525.1	human	full	57.32654485368853	100		
+PRDM14	Coturnix japonica	GCF_054131305.1	chicken	full	59.797478641624956	100		
+PRDM14	Coturnix japonica	GCF_054131305.1	human	full	56.204216326552974	100		
+PRDM14	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	57.94003419888125	100		
+PRDM14	Dromaius novaehollandiae	GCF_036370855.1	human	full	57.31131495445841	100		
+PRDM14	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+PRDM14	Gallus gallus	GCF_016699485.2	human	full	51.95981857782907	100		
+PRDM14	Meleagris gallopavo	GCF_905368555.1	chicken	full	59.77773293232892	100		
+PRDM14	Meleagris gallopavo	GCF_905368555.1	human	full	55.071072778367025	100		
+PRDM14	Pavo cristatus	GCA_045791835.1	chicken	full	47.46925955519228	100		
+PRDM14	Pavo cristatus	GCA_045791835.1	human	full	43.167493664507035	100		
+PRDM14	Taeniopygia guttata	GCF_048771995.1	chicken	full	57.4369409566555	100		
+PRDM14	Taeniopygia guttata	GCF_048771995.1	human	full	54.924921648708874	100		
+PRDM14	Alligator mississippiensis	GCF_030867095.1	chicken	full	53.96853957405905	100		
+PRDM14	Alligator mississippiensis	GCF_030867095.1	human	full	54.585577906470206	100		
+PRDM14	Anolis carolinensis	GCF_035594765.1	chicken	full	52.45178814772988	100		
+PRDM14	Anolis carolinensis	GCF_035594765.1	human	full	53.10943032700698	100		
+PRDM14	Chelonia mydas	GCF_015237465.2	chicken	full	58.468574779217285	100		
+PRDM14	Chelonia mydas	GCF_015237465.2	human	full	59.367759333025276	100		
+PRDM14	Homo sapiens	GCF_000001405.40	chicken	full	53.95195959722322	100		
+PRDM14	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+PRDM14	Monodelphis domestica	GCF_027887165.2	chicken	full	55.3666878113529	100		
+PRDM14	Monodelphis domestica	GCF_027887165.2	human	full	59.11112129578027	100		
+PRDM14	Ambystoma mexicanum	GCF_040938575.1	chicken	full	58.38055464979458	100		
+PRDM14	Ambystoma mexicanum	GCF_040938575.1	human	full	57.841036695831086	100		
+PRDM14	Danio rerio	GCF_052040795.2	chicken	full	42.72673005115152	100		
+PRDM14	Danio rerio	GCF_052040795.2	human	full	45.27572581166325	100		
+PRDM14	Lepisosteus oculatus	GCF_040954835.1	chicken	full	53.390797506457965	100		
+PRDM14	Lepisosteus oculatus	GCF_040954835.1	human	full	55.422813411879865	100		
+PRDM14	Protopterus annectens	GCF_019279795.1	chicken	full	48.832112750279954	100		
+PRDM14	Protopterus annectens	GCF_019279795.1	human	full	48.47108270823176	100		
+PRDM14	Scyliorhinus canicula	GCF_902713615.2	chicken	full	46.33270993129642	100		
+PRDM14	Scyliorhinus canicula	GCF_902713615.2	human	full	47.11010390375202	100		
+SOX2	Anas platyrhynchos	GCF_047663525.1	chicken	full	96.15419383567448	100		
+SOX2	Anas platyrhynchos	GCF_047663525.1	human	full	72.18707994268071	100		
+SOX2	Coturnix japonica	GCF_054131305.1	chicken	full	97.70560736580683	100		
+SOX2	Coturnix japonica	GCF_054131305.1	human	full	72.737847812797	100		
+SOX2	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	96.26379211845921	100		
+SOX2	Dromaius novaehollandiae	GCF_036370855.1	human	full	72.42440893820647	100		
+SOX2	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+SOX2	Gallus gallus	GCF_016699485.2	human	full	72.47968919444521	100		
+SOX2	Meleagris gallopavo	GCF_905368555.1	chicken	full	95.22758788370335	100		
+SOX2	Meleagris gallopavo	GCF_905368555.1	human	full	71.36723470395823	100		
+SOX2	Pavo cristatus	GCA_045791835.1	chicken	full	78.41849940468485	100		
+SOX2	Pavo cristatus	GCA_045791835.1	human	full	59.213148358207114	100		
+SOX2	Taeniopygia guttata	GCF_048771995.1	chicken	full	95.80604819940808	100		
+SOX2	Taeniopygia guttata	GCF_048771995.1	human	full	72.33252227751473	100		
+SOX2	Alligator mississippiensis	GCF_030867095.1	chicken	full	73.91731034440963	100		
+SOX2	Alligator mississippiensis	GCF_030867095.1	human	full	70.37496244018423	100		
+SOX2	Anolis carolinensis	GCF_035594765.1	chicken	empty				Excluded at STOP 2
+SOX2	Anolis carolinensis	GCF_035594765.1	human	empty				Excluded at STOP 2
+SOX2	Chelonia mydas	GCF_015237465.2	chicken	full	82.28022203202045	100		
+SOX2	Chelonia mydas	GCF_015237465.2	human	full	69.1120733239884	100		
+SOX2	Homo sapiens	GCF_000001405.40	chicken	full	70.1818201281662	100		
+SOX2	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+SOX2	Monodelphis domestica	GCF_027887165.2	chicken	full	69.3565758054918	100		
+SOX2	Monodelphis domestica	GCF_027887165.2	human	full	63.70853157725508	100		
+SOX2	Ambystoma mexicanum	GCF_040938575.1	chicken	full	61.77780600817499	100		
+SOX2	Ambystoma mexicanum	GCF_040938575.1	human	full	59.264281416468535	100		
+SOX2	Danio rerio	GCF_052040795.2	chicken	full	59.806469675329524	100		
+SOX2	Danio rerio	GCF_052040795.2	human	full	55.31257989163802	100		
+SOX2	Lepisosteus oculatus	GCF_040954835.1	chicken	full	64.34511916354298	100		
+SOX2	Lepisosteus oculatus	GCF_040954835.1	human	full	62.21209399301642	100		
+SOX2	Protopterus annectens	GCF_019279795.1	chicken	full	58.97242908122471	100		
+SOX2	Protopterus annectens	GCF_019279795.1	human	full	53.915329256319765	100		
+SOX2	Scyliorhinus canicula	GCF_902713615.2	chicken	full	60.912864007857124	100		
+SOX2	Scyliorhinus canicula	GCF_902713615.2	human	full	60.54721988903176	100		
+SOX3	Anas platyrhynchos	GCF_047663525.1	chicken	full	63.63268461381981	100		
+SOX3	Anas platyrhynchos	GCF_047663525.1	human	full	37.82319077105778	100		
+SOX3	Coturnix japonica	GCF_054131305.1	chicken	full	84.47385334542308	100		
+SOX3	Coturnix japonica	GCF_054131305.1	human	full	37.7496219716914	100		
+SOX3	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	62.27830681530235	100		
+SOX3	Dromaius novaehollandiae	GCF_036370855.1	human	full	38.04713942786046	100		
+SOX3	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+SOX3	Gallus gallus	GCF_016699485.2	human	full	37.93751543606389	100		
+SOX3	Meleagris gallopavo	GCF_905368555.1	chicken	full	72.81529030805467	100		
+SOX3	Meleagris gallopavo	GCF_905368555.1	human	full	37.96848070056098	100		
+SOX3	Pavo cristatus	GCA_045791835.1	chicken	full	81.25407453011995	100		
+SOX3	Pavo cristatus	GCA_045791835.1	human	full	37.93751543606389	100		
+SOX3	Taeniopygia guttata	GCF_048771995.1	chicken	full	62.63409351954511	100		
+SOX3	Taeniopygia guttata	GCF_048771995.1	human	full	39.44565571902204	100		
+SOX3	Alligator mississippiensis	GCF_030867095.1	chicken	full	53.28635930341494	100		
+SOX3	Alligator mississippiensis	GCF_030867095.1	human	full	48.28062668896119	100		
+SOX3	Anolis carolinensis	GCF_035594765.1	chicken	full	44.81675476313205	100		
+SOX3	Anolis carolinensis	GCF_035594765.1	human	full	35.32858796073432	100		
+SOX3	Chelonia mydas	GCF_015237465.2	chicken	full	51.1028403642008	100		
+SOX3	Chelonia mydas	GCF_015237465.2	human	full	46.95251538656625	100		
+SOX3	Homo sapiens	GCF_000001405.40	chicken	full	32.67682501139977	100		
+SOX3	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+SOX3	Monodelphis domestica	GCF_027887165.2	chicken	full	44.96339154020315	100		
+SOX3	Monodelphis domestica	GCF_027887165.2	human	full	45.8974048635865	100		
+SOX3	Ambystoma mexicanum	GCF_040938575.1	chicken	full	46.38480676722493	100		
+SOX3	Ambystoma mexicanum	GCF_040938575.1	human	full	38.30261221846007	100		
+SOX3	Danio rerio	GCF_052040795.2	chicken	full	48.1463816996657	100		
+SOX3	Danio rerio	GCF_052040795.2	human	full	46.11945045361225	100		
+SOX3	Lepisosteus oculatus	GCF_040954835.1	chicken	full	49.39542469196924	100		
+SOX3	Lepisosteus oculatus	GCF_040954835.1	human	full	45.50543146392572	100		
+SOX3	Protopterus annectens	GCF_019279795.1	chicken	full	48.73092423283501	100		
+SOX3	Protopterus annectens	GCF_019279795.1	human	full	36.08494902848635	100		
+SOX3	Scyliorhinus canicula	GCF_902713615.2	chicken	full	45.27603196124964	100		
+SOX3	Scyliorhinus canicula	GCF_902713615.2	human	full	42.77711273376868	100		
+TF	Anas platyrhynchos	GCF_047663525.1	chicken	full	60.0442630270515	100		
+TF	Anas platyrhynchos	GCF_047663525.1	human	full	37.08385729675326	100		
+TF	Coturnix japonica	GCF_054131305.1	chicken	full	83.16429623792422	100		
+TF	Coturnix japonica	GCF_054131305.1	human	full	53.161352312548075	100		
+TF	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	54.009463931082536	100		
+TF	Dromaius novaehollandiae	GCF_036370855.1	human	full	37.104167512701494	100		
+TF	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+TF	Gallus gallus	GCF_016699485.2	human	full	60.102566678820175	100		
+TF	Meleagris gallopavo	GCF_905368555.1	chicken	full	85.72455222343237	100		
+TF	Meleagris gallopavo	GCF_905368555.1	human	full	53.70853378425739	100		
+TF	Pavo cristatus	GCA_045791835.1	chicken	full	84.90319594946077	100		
+TF	Pavo cristatus	GCA_045791835.1	human	full	59.648370806988304	100		
+TF	Taeniopygia guttata	GCF_048771995.1	chicken	full	67.69358740864695	100		
+TF	Taeniopygia guttata	GCF_048771995.1	human	full	53.74029595753995	100		
+TF	Alligator mississippiensis	GCF_030867095.1	chicken	full	63.48767851930839	100		
+TF	Alligator mississippiensis	GCF_030867095.1	human	full	54.41220620458622	100		
+TF	Anolis carolinensis	GCF_035594765.1	chicken	full	62.819692881423734	100		
+TF	Anolis carolinensis	GCF_035594765.1	human	full	58.28884443576675	100		
+TF	Chelonia mydas	GCF_015237465.2	chicken	full	49.87876893481459	100		
+TF	Chelonia mydas	GCF_015237465.2	human	full	46.02805869450244	100		
+TF	Homo sapiens	GCF_000001405.40	chicken	full	59.4463254530495	100		
+TF	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+TF	Monodelphis domestica	GCF_027887165.2	chicken	full	63.444216415022154	100		
+TF	Monodelphis domestica	GCF_027887165.2	human	full	54.731635433765575	100		
+TF	Ambystoma mexicanum	GCF_040938575.1	chicken	full	65.17984514828437	100		
+TF	Ambystoma mexicanum	GCF_040938575.1	human	full	59.871200021879154	100		
+TF	Danio rerio	GCF_052040795.2	chicken	full	49.758753083065585	100		
+TF	Danio rerio	GCF_052040795.2	human	full	49.77163786604596	100		
+TF	Lepisosteus oculatus	GCF_040954835.1	chicken	full	57.5854403565629	100		
+TF	Lepisosteus oculatus	GCF_040954835.1	human	full	52.48081291329095	100		
+TF	Protopterus annectens	GCF_019279795.1	chicken	full	56.63544845166	100		
+TF	Protopterus annectens	GCF_019279795.1	human	full	54.27879425855993	100		
+TF	Scyliorhinus canicula	GCF_902713615.2	chicken	empty				Excluded in later review
+TF	Scyliorhinus canicula	GCF_902713615.2	human	empty				Excluded in later review
+TNKS	Anas platyrhynchos	GCF_047663525.1	chicken	full	69.41111106238364	100		
+TNKS	Anas platyrhynchos	GCF_047663525.1	human	full	51.08966103050331	100		
+TNKS	Coturnix japonica	GCF_054131305.1	chicken	full	72.47171441609841	100		
+TNKS	Coturnix japonica	GCF_054131305.1	human	full	50.842592037307305	100		
+TNKS	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	67.34903954277208	100		
+TNKS	Dromaius novaehollandiae	GCF_036370855.1	human	full	52.0319971691863	100		
+TNKS	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+TNKS	Gallus gallus	GCF_016699485.2	human	full	54.717140950647	100		
+TNKS	Meleagris gallopavo	GCF_905368555.1	chicken	full	74.20344963539968	100		
+TNKS	Meleagris gallopavo	GCF_905368555.1	human	full	48.43732096751189	100		
+TNKS	Pavo cristatus	GCA_045791835.1	chicken	full	64.04489260787564	100		
+TNKS	Pavo cristatus	GCA_045791835.1	human	full	50.73253145295308	100		
+TNKS	Taeniopygia guttata	GCF_048771995.1	chicken	full	66.46975185757393	100		
+TNKS	Taeniopygia guttata	GCF_048771995.1	human	full	50.77162800466677	100		
+TNKS	Alligator mississippiensis	GCF_030867095.1	chicken	full	62.77395300643878	100		
+TNKS	Alligator mississippiensis	GCF_030867095.1	human	full	50.99183900315741	100		
+TNKS	Anolis carolinensis	GCF_035594765.1	chicken	full	63.33923717628582	100		
+TNKS	Anolis carolinensis	GCF_035594765.1	human	full	51.0010624535667	100		
+TNKS	Chelonia mydas	GCF_015237465.2	chicken	full	55.2568641805018	100		
+TNKS	Chelonia mydas	GCF_015237465.2	human	full	50.630633632258025	100		
+TNKS	Homo sapiens	GCF_000001405.40	chicken	full	54.01267125992221	100		
+TNKS	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+TNKS	Monodelphis domestica	GCF_027887165.2	chicken	full	52.447246059963064	100		
+TNKS	Monodelphis domestica	GCF_027887165.2	human	full	50.075386835878284	100		
+TNKS	Ambystoma mexicanum	GCF_040938575.1	chicken	full	54.038725676061546	100		
+TNKS	Ambystoma mexicanum	GCF_040938575.1	human	full	50.24142029628683	100		
+TNKS	Danio rerio	GCF_052040795.2	chicken	full	51.96551226392637	100		
+TNKS	Danio rerio	GCF_052040795.2	human	full	49.37708418111889	100		
+TNKS	Lepisosteus oculatus	GCF_040954835.1	chicken	full	52.63973113186356	100		
+TNKS	Lepisosteus oculatus	GCF_040954835.1	human	full	50.00767735258105	100		
+TNKS	Protopterus annectens	GCF_019279795.1	chicken	full	55.5145748608729	100		
+TNKS	Protopterus annectens	GCF_019279795.1	human	full	51.39484635197546	100		
+TNKS	Scyliorhinus canicula	GCF_902713615.2	chicken	full	54.52289170873252	100		
+TNKS	Scyliorhinus canicula	GCF_902713615.2	human	full	49.10328227810092	100		
+TNKS2	Anas platyrhynchos	GCF_047663525.1	chicken	full	70.70336307851223	100		
+TNKS2	Anas platyrhynchos	GCF_047663525.1	human	full	66.46674245332547	100		
+TNKS2	Coturnix japonica	GCF_054131305.1	chicken	full	64.46575387334781	100		
+TNKS2	Coturnix japonica	GCF_054131305.1	human	full	63.34438734590826	100		
+TNKS2	Dromaius novaehollandiae	GCF_036370855.1	chicken	full	74.83818724939248	100		
+TNKS2	Dromaius novaehollandiae	GCF_036370855.1	human	full	69.43045228507036	100		
+TNKS2	Gallus gallus	GCF_016699485.2	chicken	self				reference_species_excluded
+TNKS2	Gallus gallus	GCF_016699485.2	human	full	70.66592302239484	100		
+TNKS2	Meleagris gallopavo	GCF_905368555.1	chicken	full	76.76021248508935	100		
+TNKS2	Meleagris gallopavo	GCF_905368555.1	human	full	67.68651256254793	100		
+TNKS2	Pavo cristatus	GCA_045791835.1	chicken	full	66.1097869903613	100		
+TNKS2	Pavo cristatus	GCA_045791835.1	human	full	60.40751506446636	100		
+TNKS2	Taeniopygia guttata	GCF_048771995.1	chicken	full	79.12305345362286	100		
+TNKS2	Taeniopygia guttata	GCF_048771995.1	human	full	66.36669688070154	100		
+TNKS2	Alligator mississippiensis	GCF_030867095.1	chicken	full	77.07349459761943	100		
+TNKS2	Alligator mississippiensis	GCF_030867095.1	human	full	68.71146604882732	100		
+TNKS2	Anolis carolinensis	GCF_035594765.1	chicken	full	73.24592552161083	100		
+TNKS2	Anolis carolinensis	GCF_035594765.1	human	full	67.79681474363994	100		
+TNKS2	Chelonia mydas	GCF_015237465.2	chicken	full	73.56263163018069	100		
+TNKS2	Chelonia mydas	GCF_015237465.2	human	full	67.61910448504699	100		
+TNKS2	Homo sapiens	GCF_000001405.40	chicken	full	70.84324225674543	100		
+TNKS2	Homo sapiens	GCF_000001405.40	human	self				reference_species_excluded
+TNKS2	Monodelphis domestica	GCF_027887165.2	chicken	full	68.63571670097626	100		
+TNKS2	Monodelphis domestica	GCF_027887165.2	human	full	75.02963036833516	100		
+TNKS2	Ambystoma mexicanum	GCF_040938575.1	chicken	full	63.769343339970575	100		
+TNKS2	Ambystoma mexicanum	GCF_040938575.1	human	full	61.69453193816638	100		
+TNKS2	Danio rerio	GCF_052040795.2	chicken	empty				Excluded in later review
+TNKS2	Danio rerio	GCF_052040795.2	human	empty				Excluded in later review
+TNKS2	Lepisosteus oculatus	GCF_040954835.1	chicken	full	72.26396192052138	100		
+TNKS2	Lepisosteus oculatus	GCF_040954835.1	human	full	61.992116599324625	100		
+TNKS2	Protopterus annectens	GCF_019279795.1	chicken	empty				Excluded at STOP 1
+TNKS2	Protopterus annectens	GCF_019279795.1	human	empty				Excluded at STOP 1
+TNKS2	Scyliorhinus canicula	GCF_902713615.2	chicken	full	52.433350168223754	100		
+TNKS2	Scyliorhinus canicula	GCF_902713615.2	human	full	52.14403785281953	100		
