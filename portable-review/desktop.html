@@ -31,9 +31,9 @@ iframe[hidden]{display:none}
 <div class="header-row"><span class="brand">BGCV</span><h1 id="title">Project review</h1>
 <label id="target-picker" hidden>Gene <select id="target"></select></label></div>
 <nav aria-label="Study stages">
-<button id="loci" type="button" disabled>1. Candidate loci</button>
-<button id="models" type="button" disabled>2. Model review</button>
-<button id="score" type="button" disabled>3. Evidence and score</button>
+<button id="loci" type="button" disabled>1. Candidate-locus discovery</button>
+<button id="models" type="button" disabled>2. Coding models and context</button>
+<button id="score" type="button" disabled>3. Evidence and scoring</button>
 <button id="study-heatmap" type="button" hidden>Study heatmap</button>
 <button id="continue" type="button" hidden></button>
 </nav>
@@ -56,7 +56,12 @@ let frame=$('stage');
 const stages=['loci','models','score'];
 const modelViews={models:'',alignment:'#savedAlignment',tree:'#savedModelTree',synteny:''};
 let modelView='models', savedSynteny='';
-const savedActions={loci:['models','Continue to saved model review'],models:['score','Open saved conservation score']};
+const savedModelActions={
+ models:['alignment','Next: protein alignment'],
+ alignment:['tree','Next: gene tree'],
+ tree:['synteny','Next: synteny and final models'],
+ synteny:['score','Open Stage 3 report']
+};
 const labels={discover:'Searching for candidate loci…',models:'Preparing coding models for the selected loci…',report:'Calculating conservation scores…'};
 let state,view='',frameOrigin='',waiting=false,switching=false,generation=0;
 function targetPath(path){
@@ -84,6 +89,14 @@ function message(id,text){
 }
 function canReviewLoci(rows){return !!rows.stage1?.report&&['awaiting_review','reviewed','review_incomplete','closed_no_selection'].includes(rows.stage1.status)}
 function canReview(rows){return ['awaiting_review','awaiting_model_review','reviewed'].includes(rows.stage2?.status)}
+function savedNext(){
+ if(view==='loci')return state.pages.models?['models','Open Stage 2 review']:null;
+ if(view!=='models')return null;
+ const next=savedModelActions[modelView];
+ if(next[0]==='synteny'&&!state.pages.synteny)return state.pages.score?savedModelActions.synteny:null;
+ if(next[0]==='score'&&!state.pages.score)return null;
+ return next;
+}
 function controls(){
  if(!state)return;
  $('stage2-views').hidden=!state.saved||view!=='models';
@@ -96,8 +109,8 @@ function controls(){
    else button.removeAttribute('aria-current');
   }
   for(const step of stages)$(step).disabled=!state.pages[step];
-  const next=savedActions[view];
-  $('continue').hidden=!next||!state.pages[next[0]];
+  const next=savedNext();
+  $('continue').hidden=!next;
   if(next)$('continue').textContent=next[1];
  }else{
   const rows=state.rows, busy=waiting||switching||!!state.job;
@@ -174,12 +187,7 @@ function show(step,address){
 async function select(step){
  if(state?.saved){
   if(step==='models')showSavedModel('models');
-  else if(step==='score'&&view==='models'&&modelView==='synteny'){
-   const address=new URL(state.pages.score,location.href);
-   const selected=frame.contentDocument?.documentElement?.dataset.modelId;
-   if(selected)address.hash='model/'+encodeURIComponent(state.target)+'/'+encodeURIComponent(selected);
-   show('score',address.href);
-  }else if(state.pages[step])show(step,state.pages[step]);
+  else if(state.pages[step])show(step,state.pages[step]);
   return;
  }
  if(step==='models'){
@@ -222,7 +230,7 @@ async function applyState(updated){
  picker.value=state.target;
  if(state.saved){
   $('title').textContent=state.name;
-  message('activity','Explore the saved study results.');
+  message('activity','Saved manuscript study');
   const params=new URLSearchParams(location.search);
   const step=view||params.get('stage');
   if(previous?.target!==state.target)savedSynteny='';
@@ -251,7 +259,12 @@ async function submit(operation,body){
  finally{waiting=false;controls()}
 }
 for(const step of stages)$(step).addEventListener('click',()=>navigate(step));
-$('continue').addEventListener('click',()=>navigate(savedActions[view][0]));
+$('continue').addEventListener('click',()=>{
+ const [step]=savedNext()||[];
+ if(!step)return;
+ if(step==='models'||step==='score')navigate(step);
+ else showSavedModel(step);
+});
 for(const button of $('stage2-views').querySelectorAll('button'))
  button.addEventListener('click',()=>showSavedModel(button.dataset.modelView));
 $('study-heatmap').addEventListener('click',()=>{

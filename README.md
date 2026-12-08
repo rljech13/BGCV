@@ -80,7 +80,7 @@ Click **Find loci**. For each assembly in **Genome**, check the candidate
 loci you want to investigate. Open **Decision / reason**, set **Action** and
 **Short reason**, and click **Save pair decision**. When every assembly has
 a saved decision, click **Use saved loci and prepare models**. BGCV starts
-Tiberius and opens **Model review** when the candidates are ready.
+Tiberius and opens the Stage 2 review when the models are ready.
 
 The default preparation needs a matching full GFF3 and at least five coding
 neighbors on each side of the locus. If the window check stops preparation,
@@ -105,7 +105,7 @@ review the reported bounds. To use an explicitly chosen window policy, set
 
 #### 3. Open the score
 
-BGCV opens **Evidence and score** when the report is ready. The project keeps
+BGCV opens **Evidence and scoring** when the report is ready. The project keeps
 the saved decisions and reports. Use **Scores TSV ↓** to export the result.
 For the whole study, use **Current primary model scores · TSV** in
 `work/my-study/project-report.html`.
@@ -160,22 +160,20 @@ The demo contains saved loci, model reviews and scores for **29 genes across
 17 assemblies**. Start with **DND1** to see a result from search to score in
 one tab.
 
-1. [Open DND1 in the demo](https://rljech13.github.io/BGCV/?target=DND1), or use
-   **Gene** at the top to choose another target. In **Candidate loci**, use
-   **Genome** to browse the hits and their neighborhoods. Click **Continue to
-   saved model review**.
-2. **Model review** gives you four views in the same tab. **Models** compares
-   coding models, **Alignment** lets you filter sequences and highlight residue
-   differences, **Tree** opens the saved gene tree, and **Synteny** compares
-   loci and switches between annotation and Tiberius models. **View** beside
-   a locus opens its neighborhood. Click **Open saved conservation score**
-   to continue.
-3. In **Evidence and score**, select **Gallus gallus** under **Assembly**.
+1. **Stage 1 · Candidate-locus discovery.** [Open DND1 in the demo](https://rljech13.github.io/BGCV/?target=DND1)
+   or use **Gene** to choose another target. In **Genome**, select an assembly
+   to inspect its candidate loci and search evidence. Click **Open Stage 2 review**.
+2. **Stage 2 · Coding models and context.** Follow **Models → Alignment → Tree
+   → Synteny** within the same stage. Compare annotated and Tiberius models,
+   inspect the saved alignment and source tree, and explore the selected locus.
+   **Final models for Stage 3** shows the decisions used by the saved report.
+   Click **Open Stage 3 report**.
+3. **Stage 3 · Evidence and scoring.** Select **Gallus gallus** under **Assembly**.
    The DND1 card shows the reviewed model XM_040647049.2 and its score of
    **48.17 / 100** against the human reference. The two reference rows show
    the components separately, and the assembly table reports the rounded
-   totals used in Figure 2. Use **Download score table** for the full TSV or
-   **Stage 2 synteny** to inspect the saved neighborhood.
+   totals used in Figure 2. Open **Gene tree · final review** for the reviewed
+   tree and **Download score table** for the full TSV.
 
 Open the [study heatmap](https://rljech13.github.io/BGCV/reports/score/report.html#heatmap)
 to compare all genes and assemblies. Select a gene name to open its card or a

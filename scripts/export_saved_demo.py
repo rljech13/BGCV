@@ -140,12 +140,15 @@ def saved_tree_script(gene):
 def export_reviewed_trees(data, genes, site):
     """Export verified trees and their associated final-review alignments."""
     reviewed = {}
+    sources = {}
     for row in data["rows"]:
         if row.get("tree_reviewed_newick"):
             key = f'{row["panel"]}/{row["tree_group"]}'
             reviewed.setdefault(key, set()).add((
                 row["tree_reviewed_newick"].strip(), row["tree_review_status"]
             ))
+            if row.get("tree_source_newick"):
+                sources.setdefault(key, set()).add(row["tree_source_newick"].strip())
     panels = {gene: [] for gene in genes}
     for key, tree in data.get("trees", {}).items():
         gene, _, group = key.partition("/")
@@ -166,6 +169,14 @@ def export_reviewed_trees(data, genes, site):
         write(directory / newick_path, newick + "\n")
         entry = dict(group=group, svg=svg_path, newick=newick_path,
                      confirmed={status for _, status in source} == {"confirmed"})
+        if tree.get("unrooted_newick") and tree.get("unrooted"):
+            unrooted = tree["unrooted_newick"].strip()
+            if sources.get(key) != {unrooted} or not unrooted.endswith(";") or not tree["unrooted"].startswith("<svg"):
+                raise ValueError("Source tree differs from the final report's inference record: " + key)
+            entry["source_svg"] = f"reviewed-trees/source-tree-{index}.svg"
+            entry["source_newick"] = f"reviewed-trees/source-tree-{index}.nwk"
+            write(directory / entry["source_svg"], tree["unrooted"])
+            write(directory / entry["source_newick"], unrooted + "\n")
         if tree.get("alignment_fasta"):
             alignment_path = f"reviewed-trees/alignment-{index}.faa"
             write(directory / alignment_path, tree["alignment_fasta"])
@@ -173,6 +184,20 @@ def export_reviewed_trees(data, genes, site):
         panels[gene].append(entry)
     write(site / "saved-model-trees.json", json.dumps(panels, indent=2) + "\n")
     write(site / "saved-model-tree.js", Path(__file__).with_name("saved_model_tree.js").read_bytes())
+    return sum(map(len, panels.values()))
+
+
+def export_saved_handoff(rows, genes, site):
+    """Show the archived final decisions at the end of the Stage 2 review."""
+    panels = {gene: [] for gene in genes}
+    for row in rows:
+        if row["panel"] in panels and row.get("model_id") and row["decision"] in {"primary_target", "special_case"}:
+            panels[row["panel"]].append({
+                key: row.get(key, "") for key in ("model_id", "species", "assembly", "transcript", "decision")
+            })
+    for selections in panels.values():
+        selections.sort(key=lambda row: (row["species"], row["assembly"], row["model_id"]))
+    write(site / "saved-stage2-handoff.json", json.dumps(panels, indent=2) + "\n")
     return sum(map(len, panels.values()))
 
 
@@ -478,6 +503,7 @@ def score_report(manifest, stage, genes, directory, scope):
     verified_synteny = verify_calculated_synteny(data, path, scope)
     stage2_receipt = stage2_synteny_reports(data, manifest, genes, directory.parent)
     reviewed_trees = export_reviewed_trees(data, genes, directory.parent.parent)
+    handoff_models = export_saved_handoff(data["rows"], genes, directory.parent.parent)
 
     assets = ScoreAssets(scope, directory / "assets")
     for row in data["rows"]:
@@ -523,6 +549,7 @@ def score_report(manifest, stage, genes, directory, scope):
         "input_score_table_sha256": input_table_hash,
         "verified_calculated_synteny_models": verified_synteny,
         "reviewed_trees": reviewed_trees,
+        "stage2_handoff_models": handoff_models,
         **stage2_receipt,
         "score_assets": len(assets.copied),
         "unavailable_score_references": len(assets.unavailable),

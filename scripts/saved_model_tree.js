@@ -53,10 +53,10 @@
     return panel;
   }
 
-  const alignment = disclosure('savedAlignment', 'Alignment · final review', (content, entries) => {
+  const alignment = disclosure('savedAlignment', 'Protein alignment', (content, entries) => {
     const aligned = entries.filter(entry => entry.alignment);
     if (!aligned.length) {
-      content.append(element('p', 'No alignment from the final review is available for this gene.'));
+      content.append(element('p', 'No saved review alignment is available for this gene.'));
       return;
     }
     const group = element('select');
@@ -132,19 +132,21 @@
     showGroup();
   });
 
-  const tree = disclosure('savedModelTree', 'Tree · final review', (content, entries) => {
-    if (!entries.length) {
-      content.append(element('p', 'No tree from the final review is available for this gene.'));
+  const tree = disclosure('savedModelTree', 'Gene tree', (content, entries) => {
+    const inferred = entries.filter(entry => entry.source_svg);
+    if (!inferred.length) {
+      content.append(element('p', 'No saved source tree is available for this gene.'));
       return;
     }
-    for (const entry of entries) {
+    for (const entry of inferred) {
       const figure = element('figure');
       const caption = element('figcaption');
-      const label = entry.confirmed ? 'Confirmed in the final review.' : 'Reviewed in the final report; confirmation not recorded.';
-      caption.append(element('p', (entries.length > 1 ? entry.group + ' · ' : '') + label), action('Download Newick', entry.newick));
+      const label = 'Unrooted source tree from the saved alignment.';
+      caption.append(element('p', (inferred.length > 1 ? entry.group + ' · ' : '') + label),
+        action('Download source Newick', entry.source_newick));
       const image = element('img');
-      image.src = entry.svg;
-      image.alt = gene + ' gene tree from the final review';
+      image.src = entry.source_svg;
+      image.alt = gene + ' unrooted source gene tree';
       image.addEventListener('error', () => image.replaceWith(element('p', 'Unable to display the saved tree image.')), {once: true});
       figure.append(caption, image);
       content.append(figure);
