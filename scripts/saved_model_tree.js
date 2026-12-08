@@ -1,77 +1,189 @@
-// Display the final reviewed tree alongside the read-only model review.
+// Explore the reviewed alignment and tree alongside the saved coding models.
 (() => {
   const source = document.currentScript;
   const main = document.querySelector('main');
   if (!main || !source || document.getElementById('savedModelTree')) return;
+  const gene = source.dataset.gene;
 
   const element = (tag, text) => {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
     return node;
   };
-  const panel = element('details');
-  panel.id = 'savedModelTree';
-  panel.append(element('summary', 'Tree · final review'));
-  const content = element('div');
-  panel.append(content);
-  const stage2 = document.getElementById('stage2SyntenyLink');
-  if (stage2) stage2.closest('nav').after(panel);
-  else main.prepend(panel);
+  const action = (text, path) => {
+    const link = element('a', text);
+    link.href = path;
+    link.download = '';
+    return link;
+  };
+  async function read(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    return response;
+  }
+  let index;
+  const groups = () => index ||= read(new URL('saved-model-trees.json', source.src))
+    .then(response => response.json()).catch(error => { index = null; throw error; });
 
-  const style = element('style',
-    '#treeBuildStep,#candidateTree{display:none!important}' +
-    '#savedModelTree{background:white;border:1px solid #D2DCDD;border-radius:8px;padding:12px 16px;margin:12px 0 18px;color:#253742}' +
-    '#savedModelTree>summary{color:#7C5B85;font-weight:600;cursor:pointer}' +
-    '#savedModelTree figure{margin:12px 0;overflow:auto}' +
-    '#savedModelTree img{display:block;width:100%;min-width:700px;max-width:1200px}');
-  document.head.append(style);
-
-  let requested = false;
-  async function load() {
-    if (!panel.open || requested) return;
-    requested = true;
-    const status = element('p', 'Opening the saved tree…');
-    status.setAttribute('role', 'status');
-    content.replaceChildren(status);
-    try {
-      const response = await fetch(new URL('saved-model-trees.json', source.src));
-      if (!response.ok) throw Error('HTTP ' + response.status);
-      const trees = (await response.json())[source.dataset.gene] || [];
-      status.remove();
-      if (!trees.length) {
-        content.append(element('p', 'No tree from the final review is available for this gene.'));
-        return;
+  let previous = document.getElementById('stage2SyntenyLink')?.closest('nav');
+  function disclosure(id, title, render) {
+    const panel = element('details');
+    const content = element('div');
+    panel.id = id;
+    panel.className = 'saved-model-evidence';
+    panel.append(element('summary', title), content);
+    if (previous) previous.after(panel);
+    else main.prepend(panel);
+    previous = panel;
+    let requested = false;
+    panel.addEventListener('toggle', async () => {
+      if (!panel.open || requested) return;
+      requested = true;
+      const status = element('p', 'Opening saved evidence…');
+      status.setAttribute('role', 'status');
+      content.replaceChildren(status);
+      try {
+        render(content, (await groups())[gene] || []);
+        status.remove();
+      } catch (error) {
+        requested = false;
+        status.textContent = 'Unable to open saved evidence. ' + error.message;
       }
-      for (const tree of trees) {
-        const figure = element('figure');
-        const caption = element('figcaption');
-        const label = tree.confirmed ? 'Confirmed in the final review.' : 'Reviewed in the final report; confirmation not recorded.';
-        caption.append(element('p', (trees.length > 1 ? tree.group + ' · ' : '') + label));
-        const link = element('a', 'Download Newick');
-        link.href = tree.newick;
-        link.download = '';
-        caption.append(link);
-        const image = element('img');
-        image.src = tree.svg;
-        image.alt = source.dataset.gene + ' gene tree from the final review';
-        image.addEventListener('error', () => {
-          image.replaceWith(element('p', 'Unable to display the saved tree image.'));
-        }, {once: true});
-        figure.append(caption, image);
-        content.append(figure);
-      }
-    } catch (error) {
-      requested = false;
-      status.textContent = 'Unable to open the saved tree. ' + error.message;
-    }
+    });
+    return panel;
   }
 
+  const alignment = disclosure('savedAlignment', 'Alignment · final review', (content, entries) => {
+    const aligned = entries.filter(entry => entry.alignment);
+    if (!aligned.length) {
+      content.append(element('p', 'No alignment from the final review is available for this gene.'));
+      return;
+    }
+    const group = element('select');
+    group.setAttribute('aria-label', 'Alignment group');
+    for (const [i, entry] of aligned.entries()) group.add(new Option(entry.group, i));
+    if (aligned.length > 1) content.append(group);
+    const view = element('section');
+    content.append(view);
+    let current;
+    async function showGroup() {
+      const entry = aligned[Number(group.value)];
+      const request = {};
+      current = request;
+      const status = element('p', 'Opening protein alignment…');
+      status.setAttribute('role', 'status');
+      view.replaceChildren(action('Download alignment FASTA', entry.alignment), status);
+      try {
+        const fasta = await (await read(entry.alignment)).text();
+        if (current !== request) return;
+        const rows = fasta.trim().split(/^>/m).filter(Boolean).map(record => {
+          const [header, ...lines] = record.trim().split(/\r?\n/);
+          return {name: entry.labels?.[header.split(/\s/, 1)[0]] || header, sequence: lines.join('')};
+        });
+        status.textContent = rows.length + ' sequences · ' + (rows[0]?.sequence.length || 0) + ' alignment columns';
+        const filter = element('input');
+        filter.type = 'search';
+        filter.placeholder = 'Filter sequences';
+        filter.setAttribute('aria-label', 'Filter alignment sequences');
+        const comparison = element('select');
+        comparison.setAttribute('aria-label', 'Highlight differences from an alignment row');
+        comparison.add(new Option('Highlight differences from…', ''));
+        for (const [i, row] of rows.entries()) comparison.add(new Option(row.name, i));
+        const filters = element('div');
+        filters.className = 'saved-alignment-controls';
+        filters.append(filter, comparison);
+        const table = element('div');
+        table.className = 'saved-alignment';
+        table.tabIndex = 0;
+        table.setAttribute('aria-label', 'Scrollable protein alignment');
+        function redraw() {
+          const query = filter.value.trim().toLowerCase();
+          const reference = rows[comparison.value]?.sequence;
+          const lines = rows.filter(row => row.name.toLowerCase().includes(query)).map(row => {
+            const line = element('div');
+            const label = element('span', row.name);
+            label.title = row.name;
+            const code = element('code');
+            if (!reference) code.textContent = row.sequence;
+            else {
+              let start = 0;
+              for (let end = 1; end <= row.sequence.length; end++) {
+                const different = row.sequence[start] !== reference[start];
+                if (end < row.sequence.length && (row.sequence[end] !== reference[end]) === different) continue;
+                const run = row.sequence.slice(start, end);
+                code.append(different ? element('mark', run) : document.createTextNode(run));
+                start = end;
+              }
+            }
+            line.append(label, code);
+            return line;
+          });
+          table.replaceChildren(...(lines.length ? lines : [element('p', 'No sequences match this filter.')]));
+        }
+        filter.addEventListener('input', redraw);
+        comparison.addEventListener('change', redraw);
+        view.append(filters, table);
+        redraw();
+      } catch (error) {
+        if (current === request) status.textContent = 'Unable to open the saved alignment. ' + error.message;
+      }
+    }
+    group.addEventListener('change', showGroup);
+    showGroup();
+  });
+
+  const tree = disclosure('savedModelTree', 'Tree · final review', (content, entries) => {
+    if (!entries.length) {
+      content.append(element('p', 'No tree from the final review is available for this gene.'));
+      return;
+    }
+    for (const entry of entries) {
+      const figure = element('figure');
+      const caption = element('figcaption');
+      const label = entry.confirmed ? 'Confirmed in the final review.' : 'Reviewed in the final report; confirmation not recorded.';
+      caption.append(element('p', (entries.length > 1 ? entry.group + ' · ' : '') + label), action('Download Newick', entry.newick));
+      const image = element('img');
+      image.src = entry.svg;
+      image.alt = gene + ' gene tree from the final review';
+      image.addEventListener('error', () => image.replaceWith(element('p', 'Unable to display the saved tree image.')), {once: true});
+      figure.append(caption, image);
+      content.append(figure);
+    }
+  });
+
+  document.head.append(element('style',
+    '#treeBuildStep,#candidateTree,#interactiveReview{display:none!important}' +
+    '.saved-model-evidence{background:white;border:1px solid #D2DCDD;border-radius:8px;padding:12px 16px;margin:12px 0 18px;color:#253742}' +
+    '.saved-model-evidence>summary{color:#7C5B85;font-weight:600;cursor:pointer}' +
+    '.saved-model-evidence figure{margin:12px 0;overflow:auto}' +
+    '.saved-model-evidence img{display:block;width:100%;min-width:700px;max-width:1200px}' +
+    '.saved-alignment-controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}' +
+    '.saved-alignment-controls select{max-width:100%}' +
+    '.saved-alignment{max-height:55vh;overflow:auto;border:1px solid #D2DCDD}' +
+    '.saved-alignment>div{display:flex;min-width:max-content;border-bottom:1px solid #D2DCDD}' +
+    '.saved-alignment span{position:sticky;left:0;flex:0 0 min(260px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}' +
+    '.saved-alignment code{padding:3px 8px;white-space:pre}' +
+    '.saved-alignment mark{background:#F2E8CA;color:inherit}'
+  ));
+
+  document.addEventListener('click', event => {
+    const view = event.target.closest('button[aria-label^="View locus "]');
+    if (!view) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const url = new URL('../synteny/report.html', location.href);
+    url.searchParams.set('region', view.getAttribute('aria-label').slice('View locus '.length));
+    location.href = url.href;
+  }, true);
+
   function openFromLink() {
-    if (location.hash !== '#savedModelTree' && location.hash !== '#treeBuildStep') return;
+    const params = {'#savedAlignment': alignment, '#interactiveReview': alignment,
+      '#savedModelTree': tree, '#treeBuildStep': tree};
+    const panel = params[location.hash];
+    if (!panel) return;
     panel.open = true;
     panel.scrollIntoView();
   }
-  panel.addEventListener('toggle', load);
   window.addEventListener('hashchange', openFromLink);
   openFromLink();
 })();

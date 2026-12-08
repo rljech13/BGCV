@@ -164,11 +164,12 @@ one tab.
    **Gene** at the top to choose another target. In **Candidate loci**, use
    **Genome** to browse the hits and their neighborhoods. Click **Continue to
    saved model review**.
-2. In **Model review**, inspect the saved coding models and alignment.
-   **Synteny · Stage 2** opens the prepared neighborhood picture, with native
-   coordinates and annotation and Tiberius models. It is the saved Stage 2 view.
-   Open **Tree · final review** to see the saved gene tree and its review status.
-   Click **Open saved conservation score** to continue.
+2. **Model review** gives you four views in the same tab. **Models** compares
+   coding models, **Alignment** lets you filter sequences and highlight residue
+   differences, **Tree** opens the saved gene tree, and **Synteny** compares
+   loci and switches between annotation and Tiberius models. **View** beside
+   a locus opens its neighborhood. Click **Open saved conservation score**
+   to continue.
 3. In **Evidence and score**, select **Gallus gallus** under **Assembly**.
    The DND1 card shows the reviewed model XM_040647049.2 and its score of
    **48.17 / 100** against the human reference. The two reference rows show

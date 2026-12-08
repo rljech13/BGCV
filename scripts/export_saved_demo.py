@@ -138,7 +138,7 @@ def saved_tree_script(gene):
 
 
 def export_reviewed_trees(data, genes, site):
-    """Export diagrams whose Newick matches the final score report."""
+    """Export verified trees and their associated final-review alignments."""
     reviewed = {}
     for row in data["rows"]:
         if row.get("tree_reviewed_newick"):
@@ -164,8 +164,13 @@ def export_reviewed_trees(data, genes, site):
         newick_path = f"reviewed-trees/tree-{index}.nwk"
         write(directory / svg_path, svg)
         write(directory / newick_path, newick + "\n")
-        panels[gene].append(dict(group=group, svg=svg_path, newick=newick_path,
-                                 confirmed={status for _, status in source} == {"confirmed"}))
+        entry = dict(group=group, svg=svg_path, newick=newick_path,
+                     confirmed={status for _, status in source} == {"confirmed"})
+        if tree.get("alignment_fasta"):
+            alignment_path = f"reviewed-trees/alignment-{index}.faa"
+            write(directory / alignment_path, tree["alignment_fasta"])
+            entry.update(alignment=alignment_path, labels=tree.get("alignment_labels", {}))
+        panels[gene].append(entry)
     write(site / "saved-model-trees.json", json.dumps(panels, indent=2) + "\n")
     write(site / "saved-model-tree.js", Path(__file__).with_name("saved_model_tree.js").read_bytes())
     return sum(map(len, panels.values()))
@@ -266,25 +271,12 @@ def stage2_synteny_reports(data, manifest, genes, reports):
         provenance['native_annotation_geometry_verified'] = True
         provenance['annotation_supplement_sha256'] = hashlib.sha256(supplement_raw).hexdigest() if supplement_raw else None
         payload = javascript_json(dict(panel=context, selected=context['regions'][0]['region_id']))
-        expression = '''(() => {
-const payload=PAYLOAD, params=new URLSearchParams(location.search);
-let selected=params.get('model');
-if(!selected && params.has('region')) selected=payload.panel.regions.find(r=>
-  r.source_region_id===params.get('region'))?.region_id || '__unavailable__';
-if(selected && !payload.panel.regions.some(r=>r.region_id===selected)) {
-  document.body.replaceChildren(Object.assign(document.createElement('p'),{
-    textContent:'This model is not present in the saved Stage 2 study.'}));
-  throw Error('Saved Stage 2 model unavailable');
-}
-payload.selected=selected || payload.selected;
-document.documentElement.dataset.evidenceKind='stage2-synteny';
-document.documentElement.dataset.modelId=payload.selected;
-return payload;
-})()'''.replace('PAYLOAD', payload, 1)
+        expression = "bgcvSelectSavedSynteny(" + payload + ")"
         text = data['review_context_viewer'].replace('/* STAGE4_CONTEXT_INPUT */', expression, 1)
         text = text.replace('<title>Stage 2–3 neighborhood comparison</title>',
                             '<title>Stage 2 · Synteny · '+gene+'</title>', 1)
-        header = ('<header style="max-width:1440px;margin:24px auto;padding:0 24px">'
+        header = ('<script src="../../../saved-synteny-route.js"></script>'
+                  '<header style="max-width:1440px;margin:24px auto;padding:0 24px">'
                   '<h1>Stage 2 · Synteny · '+gene+'</h1>'
                   '<p>Saved coding models, native genomic coordinates, and the neighbor comparisons from Stage 2.</p>'
                   '<nav><a href="../models/report.html">Model review</a> · '
@@ -306,6 +298,8 @@ updateScoreLink();
         write_html(directory/'report.html', text)
         write(directory/'provenance.json', json.dumps(provenance, indent=2)+'\n')
         total_models += len(context['models']); total_pairs += len(context['neighbor_pairs'])
+    write(reports.parent / "saved-synteny-route.js",
+          Path(__file__).with_name("saved_synteny_route.js").read_bytes())
     return dict(stage2_synteny_views=len(genes), verified_stage2_models=total_models,
                 verified_stage2_neighbor_comparisons=total_pairs)
 
@@ -591,6 +585,7 @@ def export(args):
         pages[gene] = {
             "loci": f"reports/{gene}/loci/report.html",
             "models": f"reports/{gene}/models/report.html",
+            "synteny": f"reports/{gene}/synteny/report.html",
             "score": urlunsplit(("", "", "reports/score/report.html", "", fragment)),
         }
         print(f"Exported {gene}", flush=True)

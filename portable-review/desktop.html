@@ -6,7 +6,7 @@
 <title>BGCV · Project review</title>
 <style>
 :root{font:15px/1.5 system-ui,sans-serif;color:#253742;background:#F3F5F5;--accent:#7C5B85;--line:#D2DCDD}
-body{margin:0}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
 header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .header-row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .header-row h1{font-size:19px;margin:0}
@@ -19,9 +19,11 @@ select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px
 #continue{margin-left:auto}
 #activity{margin:8px 0 0;color:#66767B}
 #problem{white-space:pre-wrap;color:#8b3531;margin:8px 0 0}
-iframe{width:100%;height:calc(100dvh - 155px);min-height:360px;border:0;display:block}
+iframe{width:100%;height:100%;min-height:220px;border:0;display:block}
 iframe[hidden]{display:none}
 #welcome{padding:30px 24px}
+#stage2-views[hidden]{display:none}
+#stage2-views button[aria-current="page"]{background:#EDE5EF;border-color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -32,7 +34,14 @@ iframe[hidden]{display:none}
 <button id="loci" type="button" disabled>1. Candidate loci</button>
 <button id="models" type="button" disabled>2. Model review</button>
 <button id="score" type="button" disabled>3. Evidence and score</button>
+<button id="study-heatmap" type="button" hidden>Study heatmap</button>
 <button id="continue" type="button" hidden></button>
+</nav>
+<nav id="stage2-views" aria-label="Model review views" hidden>
+<button data-model-view="models" type="button">Models</button>
+<button data-model-view="alignment" type="button">Alignment</button>
+<button data-model-view="tree" type="button">Tree</button>
+<button data-model-view="synteny" type="button">Synteny</button>
 </nav>
 <p id="activity" role="status" hidden></p>
 <p id="problem" role="alert" hidden></p>
@@ -45,6 +54,8 @@ iframe[hidden]{display:none}
 const $=id=>document.getElementById(id);
 let frame=$('stage');
 const stages=['loci','models','score'];
+const modelViews={models:'',alignment:'#savedAlignment',tree:'#savedModelTree',synteny:''};
+let modelView='models', savedSynteny='';
 const savedActions={loci:['models','Continue to saved model review'],models:['score','Open saved conservation score']};
 const labels={discover:'Searching for candidate loci…',models:'Preparing coding models for the selected loci…',report:'Calculating conservation scores…'};
 let state,view='',frameOrigin='',waiting=false,switching=false,generation=0;
@@ -75,7 +86,15 @@ function canReviewLoci(rows){return !!rows.stage1?.report&&['awaiting_review','r
 function canReview(rows){return ['awaiting_review','awaiting_model_review','reviewed'].includes(rows.stage2?.status)}
 function controls(){
  if(!state)return;
+ $('stage2-views').hidden=!state.saved||view!=='models';
+ $('study-heatmap').hidden=!state.saved||!state.pages.score;
  if(state.saved){
+  for(const button of $('stage2-views').querySelectorAll('button')){
+   const name=button.dataset.modelView;
+   button.disabled=name==='synteny'&&!state.pages.synteny;
+   if(name===modelView)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
+  }
   for(const step of stages)$(step).disabled=!state.pages[step];
   const next=savedActions[view];
   $('continue').hidden=!next||!state.pages[next[0]];
@@ -93,7 +112,55 @@ function controls(){
   else $(step).removeAttribute('aria-current');
  }
 }
+function rememberSavedView(){
+ const address=new URL(location.href);
+ address.searchParams.set('target',state.target);
+ if(view==='loci')address.searchParams.delete('stage');
+ else address.searchParams.set('stage',view);
+ if(view==='models'&&modelView!=='models')address.searchParams.set('view',modelView);
+ else address.searchParams.delete('view');
+ if(address.href!==location.href)history.replaceState(null,'',address);
+}
+function showSavedModel(name){
+ if(!Object.hasOwn(modelViews,name))name='models';
+ const route=name==='synteny'?(savedSynteny||state.pages.synteny):state.pages.models;
+ if(!route)return;
+ modelView=name;
+ show('models',new URL(route,location.href).href.split('#')[0]+modelViews[name]);
+}
+function syncSavedFrame(){
+ if(!state?.saved||!frame.contentDocument)return;
+ const address=new URL(frame.contentDocument.URL);
+ const matches=(route)=>route&&new URL(route,location.href).pathname===address.pathname;
+ if(matches(state.pages.score)){
+  const [kind,panel]=address.hash.slice(1).split('/');
+  if(['panel','assembly','model','synteny-score'].includes(kind)&&state.targets.includes(panel)&&panel!==state.target){
+   state=loadState(panel);$('target').value=panel;savedSynteny='';
+  }
+  view='score';
+ }else if(matches(state.pages.synteny)){
+  view='models';modelView='synteny';savedSynteny=address.href;
+ }else if(matches(state.pages.models)){
+  view='models';
+  modelView=address.hash==='#savedAlignment'?'alignment':
+   ['#savedModelTree','#treeBuildStep'].includes(address.hash)?'tree':'models';
+ }else if(matches(state.pages.loci))view='loci';
+ else return;
+ rememberSavedView();controls();
+}
+function bindSavedFrame(){
+ frame.addEventListener('load',()=>{
+  if(!state?.saved)return;
+  syncSavedFrame();
+  if(frame.contentDocument)frame.contentWindow.addEventListener('hashchange',syncSavedFrame);
+ });
+}
+bindSavedFrame();
 function show(step,address){
+ if(state.saved&&state.pages.synteny&&frame.contentDocument){
+  const current=new URL(frame.contentDocument.URL);
+  if(current.pathname===new URL(state.pages.synteny,location.href).pathname)savedSynteny=current.href;
+ }
  view=step;
  $('welcome').hidden=step!=='find';
  frame.hidden=step==='find';
@@ -101,11 +168,18 @@ function show(step,address){
   frameOrigin=new URL(address,location.href).origin;
   frame.src=address;
  }
+ if(state.saved)rememberSavedView();
  controls();
 }
 async function select(step){
  if(state?.saved){
-  if(state.pages[step])show(step,state.pages[step]);
+  if(step==='models')showSavedModel('models');
+  else if(step==='score'&&view==='models'&&modelView==='synteny'){
+   const address=new URL(state.pages.score,location.href);
+   const selected=frame.contentDocument?.documentElement?.dataset.modelId;
+   if(selected)address.hash='model/'+encodeURIComponent(state.target)+'/'+encodeURIComponent(selected);
+   show('score',address.href);
+  }else if(state.pages[step])show(step,state.pages[step]);
   return;
  }
  if(step==='models'){
@@ -148,8 +222,12 @@ async function applyState(updated){
  picker.value=state.target;
  if(state.saved){
   $('title').textContent=state.name;
-  message('activity','Saved project · opening these stages uses existing results.');
-  await navigate(state.pages[view] ? view : stages.find(step=>state.pages[step]));
+  message('activity','Explore the saved study results.');
+  const params=new URLSearchParams(location.search);
+  const step=view||params.get('stage');
+  if(previous?.target!==state.target)savedSynteny='';
+  if(step==='models'&&state.pages.models)showSavedModel(previous?modelView:params.get('view'));
+  else await navigate(stages.includes(step)&&state.pages[step] ? step : stages.find(step=>state.pages[step]));
   return;
  }
  $('title').textContent=(targets.length>1?state.name:state.rows.stage1.gene)||'Project review';
@@ -174,6 +252,13 @@ async function submit(operation,body){
 }
 for(const step of stages)$(step).addEventListener('click',()=>navigate(step));
 $('continue').addEventListener('click',()=>navigate(savedActions[view][0]));
+for(const button of $('stage2-views').querySelectorAll('button'))
+ button.addEventListener('click',()=>showSavedModel(button.dataset.modelView));
+$('study-heatmap').addEventListener('click',()=>{
+ const address=new URL(state.pages.score,location.href);
+ address.hash='heatmap';
+ show('score',address.href);
+});
 function flushReview(){
  if(state.saved||state.job||!['loci','models'].includes(view))return;
  const source=frame.contentWindow, origin=frameOrigin, id=crypto.randomUUID();
@@ -204,7 +289,7 @@ $('target').addEventListener('change',async()=>{
   history.replaceState(null,'',address);
   const next=frame.cloneNode(false);
   next.removeAttribute('src');next.hidden=true;
-  frame.replaceWith(next);frame=next;frameOrigin='';
+  frame.replaceWith(next);frame=next;frameOrigin='';bindSavedFrame();
   await applyState(updated);
  }catch(error){picker.value=state.target;message('problem',error.message)}
  finally{switching=false;controls()}

@@ -13,7 +13,12 @@ spec.loader.exec_module(demo)
 
 class SavedDemoTrees(unittest.TestCase):
     def setUp(self):
-        self.tree = {"reviewed_newick": "(A,B);", "reviewed": "<svg></svg>"}
+        self.tree = {
+            "reviewed_newick": "(A,B);",
+            "reviewed": "<svg></svg>",
+            "alignment_fasta": ">A\nAK-\n>B\n-KT\n",
+            "alignment_labels": {"A": "Model A", "B": "Model B"},
+        }
         self.data = {
             "rows": [{
                 "panel": "PRDM1",
@@ -35,6 +40,8 @@ class SavedDemoTrees(unittest.TestCase):
             base = site / "reports" / "PRDM1" / "models"
             self.assertEqual((base / tree["newick"]).read_text(), "(A,B);\n")
             self.assertEqual((base / tree["svg"]).read_text(), "<svg></svg>")
+            self.assertEqual((base / tree["alignment"]).read_text(), self.tree["alignment_fasta"])
+            self.assertEqual(tree["labels"], self.tree["alignment_labels"])
 
     def test_rejects_a_tree_from_another_review(self):
         self.tree["reviewed_newick"] = "(A,C);"

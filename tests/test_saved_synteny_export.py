@@ -48,6 +48,10 @@ class SavedSyntenyExport(unittest.TestCase):
                 p=json.loads((root/'out/AnyGene/synteny/provenance.json').read_text())
                 self.assertEqual(p['source_schema'],'stage2_review_v1')
                 self.assertTrue(p['native_model_geometry_and_CDS_verified'])
+                page = (root/'out/AnyGene/synteny/report.html').read_text()
+                self.assertIn('src="../../../saved-synteny-route.js"', page)
+                self.assertIn('bgcvSelectSavedSynteny(', page)
+                self.assertTrue((root/'saved-synteny-route.js').is_file())
 
     def test_changed_stage2_cds_or_pair_is_rejected(self):
         for field in ['cds','match','annotation']:
