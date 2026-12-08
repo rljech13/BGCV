@@ -133,6 +133,44 @@ def loci_report(manifest, page, gene, captures):
     return write_snapshot(text, LOCI_CSS)
 
 
+def saved_tree_script(gene):
+    return f'<script src="../../../saved-model-tree.js" data-gene="{gene}"></script>'
+
+
+def export_reviewed_trees(data, genes, site):
+    """Export diagrams whose Newick matches the final score report."""
+    reviewed = {}
+    for row in data["rows"]:
+        if row.get("tree_reviewed_newick"):
+            key = f'{row["panel"]}/{row["tree_group"]}'
+            reviewed.setdefault(key, set()).add((
+                row["tree_reviewed_newick"].strip(), row["tree_review_status"]
+            ))
+    panels = {gene: [] for gene in genes}
+    for key, tree in data.get("trees", {}).items():
+        gene, _, group = key.partition("/")
+        if gene not in panels:
+            continue
+        newick = tree["reviewed_newick"].strip()
+        svg = tree["reviewed"]
+        source = reviewed.get(key, set())
+        if not source or {value for value, _ in source} != {newick}:
+            raise ValueError("Tree differs from the final review: " + key)
+        if not newick.endswith(";") or not svg.startswith("<svg"):
+            raise ValueError("Incomplete final tree: " + key)
+        index = len(panels[gene]) + 1
+        directory = site / "reports" / gene / "models"
+        svg_path = f"reviewed-trees/tree-{index}.svg"
+        newick_path = f"reviewed-trees/tree-{index}.nwk"
+        write(directory / svg_path, svg)
+        write(directory / newick_path, newick + "\n")
+        panels[gene].append(dict(group=group, svg=svg_path, newick=newick_path,
+                                 confirmed={status for _, status in source} == {"confirmed"}))
+    write(site / "saved-model-trees.json", json.dumps(panels, indent=2) + "\n")
+    write(site / "saved-model-tree.js", Path(__file__).with_name("saved_model_tree.js").read_bytes())
+    return sum(map(len, panels.values()))
+
+
 def model_report(manifest, page, directory, gene):
     entry = PurePosixPath(page["entry"])
     with ZipFile(file_for(manifest, page["file"])) as archive:
@@ -163,7 +201,7 @@ def model_report(manifest, page, directory, gene):
     text = text.replace("    await open();", "    /* Saved demo uses memory for viewer state. */")
     navigation = Path(__file__).with_name("saved_synteny_navigation.js").read_text()
     navigation = navigation.replace("__PANEL_JSON__", javascript_json(gene))
-    text = text.replace("</body>", "<script>" + navigation + "</script></body>", 1)
+    text = text.replace("</body>", "<script>" + navigation + "</script>" + saved_tree_script(gene) + "</body>", 1)
     write_html(directory / "report.html", write_snapshot(text, MODEL_CSS))
 
 
@@ -445,6 +483,7 @@ def score_report(manifest, stage, genes, directory, scope):
         raise ValueError("Gene panel in the final scores differs from the project manifest")
     verified_synteny = verify_calculated_synteny(data, path, scope)
     stage2_receipt = stage2_synteny_reports(data, manifest, genes, directory.parent)
+    reviewed_trees = export_reviewed_trees(data, genes, directory.parent.parent)
 
     assets = ScoreAssets(scope, directory / "assets")
     for row in data["rows"]:
@@ -489,6 +528,7 @@ def score_report(manifest, stage, genes, directory, scope):
         "score_table_sha256": table_hash,
         "input_score_table_sha256": input_table_hash,
         "verified_calculated_synteny_models": verified_synteny,
+        "reviewed_trees": reviewed_trees,
         **stage2_receipt,
         "score_assets": len(assets.copied),
         "unavailable_score_references": len(assets.unavailable),
