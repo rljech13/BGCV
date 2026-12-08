@@ -1,6 +1,5 @@
-"""Prepare explicit locus and neighbor-evidence bounds without changing S.
+"""Prepare observed neighbor evidence for synteny scoring.
 
-Unknown sequence ends and missing self calibration are not measured absence.
 No biological locus is approved here from a gene name or a high S.
 """
 from collections import defaultdict
@@ -62,18 +61,17 @@ def summarize_self_hits(records, required):
 
 
 def prepare_window(ref, target, forward, reverse, self_ref, self_target,
-                   strict_pairs, *, complete=True, max_neighbors_per_side=10):
-    """Bound the evidence of one observed genomic window.
+                   strict_pairs, *, complete=True, max_neighbors_per_side=10,
+                   bound_unobserved=False):
+    """Score observed target neighbors against the full reference catalogue.
 
-    For a short/unknown extent, unknown slots share physical target IDs across
-    reference genes. Each slot can therefore contribute only once in matching.
-    Bounds condition on the fixed observed annotation, searches and reference.
-    A new annotation or different sequence set is a new input, not a realization
-    of these bounds. Known sequence ends can be declared complete upstream only
-    with independent extent provenance; a short count alone proves neither end.
+    A short target keeps its original extent metadata. Missing target positions
+    cannot supply matching edges. The optional bounds are for sensitivity
+    analysis of unobserved positions under the same reference and search inputs.
     """
     if type(complete) is not bool or type(max_neighbors_per_side) is not int or max_neighbors_per_side<1:
         raise ValueError('Explicit complete flag and positive neighbor limit required')
+    bound_extensions = bound_unobserved and not complete
     if any(not r['rank'] for r in [*ref.values(),*target.values()]):
         raise ValueError('A neighbor cannot occupy the focal rank zero')
     sr = redundancy(ref, self_ref)  # a fixed calibrated reference is essential
@@ -115,20 +113,20 @@ def prepare_window(ref, target, forward, reverse, self_ref, self_target,
                          strict_pairs,sr)
             q_lo = h*p['independent_context']
             # An unseen independent strict neighbor may strengthen a weak pair.
-            q_hi = q_lo if complete else h
-            if complete and calibrated:
+            q_hi = h if bound_extensions else q_lo
+            if calibrated and not bound_extensions:
                 p_lo = p_hi = p['position']
+            elif bound_unobserved:
+                order_lo = 0. if bound_extensions else p['order']
+                order_hi = float(ref[a]['rank']*target[b]['rank']>0) if bound_extensions else p['order']
+                p_lo = (1+p['orientation']+order_lo)/4
+                p_hi = (2+p['orientation']+order_hi)/4
             else:
-                order_lo = order_hi = p['order'] if complete else None
-                if not complete:
-                    order_lo = 0.
-                    order_hi = 1. if ref[a]['rank']*target[b]['rank']>0 else 0.
-                d_lo,d_hi = (0.,1.)  # no invented self-normalized distance
-                p_lo = (1+p['orientation']+order_lo+d_lo)/4
-                p_hi = (1+p['orientation']+order_hi+d_hi)/4
+                # Use the observed order and orientation when distance cannot be calibrated.
+                p_lo = p_hi = (1+p['orientation']+p['order'])/4
             lower.append(dict(source_gene=a,target_gene=b,supported_quality=q_lo,placed_quality=q_lo*p_lo))
             upper.append(dict(source_gene=a,target_gene=b,supported_quality=q_hi,placed_quality=q_hi*p_hi))
-    if not complete:
+    if bound_extensions:
         if any(g.startswith('__unknown_neighbor_slot__') for g in target):
             raise ValueError('Observed gene collides with reserved unknown-slot namespace')
         for side,n in counts.items():
@@ -139,7 +137,8 @@ def prepare_window(ref, target, forward, reverse, self_ref, self_target,
     return dict(available=True,lower=lower,upper=upper,reference_weights=sr['weights'],
                 observed_counts=counts,complete_extent=complete,self_calibrated=calibrated,
                 calibration_reason='' if calibrated else calibration_reason,
-                assumptions='Fixed observed annotation; unknown extensions/geometry bounded without renormalization')
+                assumptions=('Conditional bounds with the full reference weights' if bound_unobserved
+                             else 'Observed target neighbors scored with the full reference weights'))
 
 
 def verified_witnesses(catalogue):

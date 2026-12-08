@@ -336,6 +336,8 @@ class LocalSPreparation:
             return dict(row,S=None,reason=rw.get('unavailable_reason') or tw['unavailable_reason'])
         if not rw['complete']:
             return dict(row,S=None,reason='reference_window_incomplete',reference_counts=rw['counts'])
+        if not tw['neighbors']:
+            return dict(row,S=None,reason='no_usable_target_neighbors',target_counts=tw['counts'])
         engine=self._engine();a,b=rw['neighbors'],tw['neighbors']
         forward=engine.search(rg,tg,{n['representative'] for n in a.values()})
         reverse=engine.search(tg,rg,{n['representative'] for n in b.values()})
@@ -346,7 +348,7 @@ class LocalSPreparation:
         f=traces(forward,set(b));r=traces(reverse,set(a));seeds=strict_pairs(a,b,f,r)
         prepared=prepare_window(a,b,f,r,self._self(rg,a),self._self(tg,b),seeds,complete=tw['complete'])
         result=directed_context_retention(prepared['lower'],prepared['upper'],prepared['reference_weights'])
-        item=dict(row,S=result['S'],reason='' if result['S'][0]==result['S'][1] else 'bounded_target_evidence',
+        item=dict(row,S=result['S'],reason='',
             target_counts=tw['counts'],reference_weights=prepared['reference_weights'],selected_pairs=result)
         if tw.get("verified_target_ends"):
             item["verified_target_ends"] = tw["verified_target_ends"]

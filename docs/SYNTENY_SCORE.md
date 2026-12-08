@@ -83,6 +83,10 @@ conservation.
 
 ## Missing data and freshness
 
+An observed target window can contain fewer than ten genes on either flank.
+S uses the full reference weight budget, with zero contribution from reference
+genes that lack a supported match among the observed target neighbors.
+
 An unknown comparison is `null`, not an empty array. An empty array means an
 assessed window with no supported matching neighbors. Unknown comparisons
 keep their frame weight. The scorer computes lower and upper bounds using
@@ -194,23 +198,22 @@ bounds; each missing other component contributes an interval0–25. An exact
 zero is distinguishable from NA. An unassessed local S is NA, not a displayed
 zero. `stale_inputs` is rejected before any total can be shown.
 
-## Input preparation and bounded windows (schema v2)
+## Input preparation and optional bounds (schema v2)
 
-`genecontext.synteny_inputs.prepare_window` retains observed neighbors in a
-short window instead of discarding the whole card. It emits `lower` and `upper`
-edge lists. Unknown extension slots share physical target IDs across source
-genes, so one unknown slot cannot supply several neighbors in an assignment.
-Bounds assume the observed annotation and searches remain fixed; they do not
-cover arbitrary replacement of an assembly or annotation. A short count alone
-does not establish a biological chromosome end, including at artificial parts
-of a large assembled molecule.
+`genecontext.synteny_inputs.prepare_window` emits equal `lower` and `upper`
+edge lists for the observed neighbors by default. A short count describes
+the available annotation. Explicit sensitivity analyses can use
+`bound_unobserved=True` to create hypothetical extension slots. These slots
+share physical target IDs across source genes, so one slot can supply at most
+one match. Those bounds apply to the given annotation and searches.
 
 Self calibration uses an entire uniformly unmasked (`-seg no`) self matrix via
 `self_calibration_command`. Cross-species homology searches retain their own
 settings. Exact protein diagonals are preserved separately when products are
-collapsed to physical genes. Missing diagonals are never fabricated. A complete
-window with missing target self calibration retains known Q and bounds its
-distance term; an uncalibrated reference cannot supply the fixed W budget.
+collapsed to physical genes. Missing target self calibration leaves the
+sequence, order and strand terms usable, with zero contribution from the
+distance term in the observed score. The optional bounded calculation can
+bracket that term. An uncalibrated reference cannot supply the fixed W budget.
 
 `gcf_synteny_evidence_v2` accepts a witness as either a legacy edge list, `null`,
 or `{"lower": [...], "upper": [...]}`. A model uses `candidates` and optional
@@ -263,7 +266,7 @@ Newick whose tip labels exactly equal scientific species names. A gene tree or
 missing ages remain explicit unavailability. No manual groups or per-gene
 coefficients are introduced.
 
-The preparer takes ten physical coding genes per side, outside the focal
+The preparer takes up to ten physical coding genes per side, outside the focal
 interval. A neighbor without an unambiguous usable product leaves an unknown
 slot; the preparer does not skip it and fill the quota with a farther gene.
 Every supplied protein remains a full-proteome competitor, even if its locus is
@@ -275,8 +278,8 @@ by physical IDs and still receives positional assessment and independent
 other-species breadth.
 
 Reference selection requires an accepted primary locus with all twenty usable
-neighbors and valid calibration. Eligible references are ordered by scientific
-species name, assembly ID, contig, coordinate and model ID; the first is used.
+neighbors and valid calibration. The closest eligible species on the dated
+species tree is used, with ties resolved by species, assembly and locus IDs.
 The resulting ID, fixed W and selection rule are saved in the packet. The rule
 uses no S or target-protein similarity. A new dataset/annotation can select a
 new reference, which is a new measurement; cross-reference invariance is not
@@ -295,9 +298,10 @@ changes are also included in the project's run identity. Use a new output
 folder for changed calculations; checkpoints and reviewer choices are retained.
 
 Rows and TSV exports expose `synteny_S`, `synteny_lower`, `synteny_upper` and
-`synteny_score_status`. The report displays exact S or its interval, reasons for
-NA, and per-neighbor lower-bound contributions. Automatic S and manually
-reviewed anchors are separate evidence. `--synteny-mode none` explicitly disables
+`synteny_score_status`. A short target window alone yields one observed S.
+The report can also display archived intervals or reasons for unavailable
+measurements. Automatic S and manually reviewed anchors are separate evidence.
+`--synteny-mode none` explicitly disables
 this component; default is `auto`. Missing input files/tools or independent
 species data never silently become measured zero. BLAST+ (`blastp`,
 `makeblastdb`) is required; SciPy is installed with the Python package.

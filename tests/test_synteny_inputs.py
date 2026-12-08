@@ -69,7 +69,7 @@ class InputPreparationTests(unittest.TestCase):
 
     def test_missing_target_self_only_bounds_geometry_and_preserves_presence(self):
         ref,target,f,r,sr,st,seeds=inputs();st['b']=[]
-        result=prepare_window(ref,target,f,r,sr,st,seeds)
+        result=prepare_window(ref,target,f,r,sr,st,seeds,bound_unobserved=True)
         self.assertFalse(result['self_calibrated'])
         self.assertGreater(sum(x['placed_quality']for x in result['lower']),0)
         self.assertEqual([x['supported_quality']for x in result['lower']],
@@ -78,18 +78,28 @@ class InputPreparationTests(unittest.TestCase):
 
     def test_short_window_is_bounded_instead_of_discarded(self):
         ref,target,f,r,sr,st,seeds=inputs();target.pop('d')
-        result=prepare_window(ref,target,f,r,sr,st,{('a','b')},complete=False,max_neighbors_per_side=1)
+        result=prepare_window(ref,target,f,r,sr,st,{('a','b')},complete=False,max_neighbors_per_side=1,bound_unobserved=True)
         self.assertTrue(result['available'])
         self.assertGreater(result['lower'][0]['placed_quality'],0)
         unknown=[r for r in result['upper']if r['target_gene'].startswith('__unknown')]
         self.assertEqual(len({r['target_gene']for r in unknown}),1)
         self.assertEqual(len(unknown),2) # two alternatives, only one physical slot
 
+    def test_short_window_scores_only_observed_genes_with_full_reference_weights(self):
+        ref,target,f,r,sr,st,seeds=inputs();target.pop('d')
+        result=prepare_window(ref,target,f,r,sr,st,{('a','b')},complete=False,max_neighbors_per_side=1)
+        self.assertFalse(result['complete_extent'])
+        self.assertEqual(result['lower'],result['upper'])
+        observed = prepare_window(ref, target, f, r, sr, st, {('a', 'b')})
+        self.assertEqual(result['lower'], observed['lower'])
+        self.assertEqual(result['reference_weights'],{'a':.5,'c':.5})
+        self.assertEqual([edge['target_gene'] for edge in result['lower']],['b'])
+
     @unittest.skipUnless(importlib.util.find_spec('scipy'),'Install scoring extra')
     def test_hidden_neighbor_bounds_contain_the_fully_observed_score(self):
         args=inputs();full=prepare_window(*args)
         ref,target,f,r,sr,st,seeds=copy.deepcopy(args);target.pop('d')
-        partial=prepare_window(ref,target,f,r,sr,st,{('a','b')},complete=False,max_neighbors_per_side=1)
+        partial=prepare_window(ref,target,f,r,sr,st,{('a','b')},complete=False,max_neighbors_per_side=1,bound_unobserved=True)
         p,frame=fixture();p['reference']['weights']=full['reference_weights']
         p['witnesses']={s:full['lower'] for s in ['A','B','C']}
         p['models'][0]['candidates']=full['lower']
@@ -103,7 +113,7 @@ class InputPreparationTests(unittest.TestCase):
     def test_missing_self_bounds_contain_the_calibrated_score(self):
         args=inputs();full=prepare_window(*args)
         ref,target,f,r,sr,st,seeds=copy.deepcopy(args);st['b']=[]
-        partial=prepare_window(ref,target,f,r,sr,st,seeds)
+        partial=prepare_window(ref,target,f,r,sr,st,seeds,bound_unobserved=True)
         p,frame=fixture();p['reference']['weights']=full['reference_weights']
         p['witnesses']={s:full['lower'] for s in ['A','B','C']}
         p['models'][0]['candidates']=full['lower']
@@ -131,17 +141,21 @@ class InputPreparationTests(unittest.TestCase):
     def test_pack_accepts_proven_loci_without_primary_models_and_tracks_their_proof(self):
         with tempfile.TemporaryDirectory()as td:
             root=Path(td);proof=root/'review.json';proof.write_text('{"synthetic_review":true}')
-            rows=[dict(panel='gene',model_id='ref',species='A',reference='True',available='True',complete_window='True')]
+            rows=[dict(panel='gene',model_id='ref',species='A',reference='True',available='True',complete_window='True'),
+                  dict(panel='gene',model_id='short',species='B',reference='False',available='True',complete_window='False')]
             with(root/'models.tsv').open('w')as f:
                 writer=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter='\t');writer.writeheader();writer.writerows(rows)
-            (root/'traces.json').write_text(json.dumps({'ref':{'raw':{'candidates':[]}}}))
+            (root/'traces.json').write_text(json.dumps({'ref':{'raw':{'candidates':[]}},
+                                                      'short':{'raw':{'candidates':[edge()]}}}))
             (root/'weights.json').write_text(json.dumps({'gene':{'weights':{'a':1.}}}))
             catalogue=[dict(species=s,assembly='asm_'+s,locus_id='locus_'+s,locus_verified=True,
-                           verification=dict(source='review.json',sha256=file_sha(proof)),bounds=[edge(b=s)])for s in ['B','C']]
+                           verification=dict(source='review.json',sha256=file_sha(proof)),bounds=[edge(b=s)])for s in ['A','B','C']]
             (root/'loci.json').write_text(json.dumps(catalogue))
             args=SimpleNamespace(traces=str(root/'traces.json'),models=str(root/'models.tsv'),weights=str(root/'weights.json'),witnesses=str(root/'loci.json'),panel='gene',data_root=str(root),out=str(root/'packet.json'))
             run_pack(args);packet=json.loads((root/'packet.json').read_text());_,frame=fixture()
-            self.assertAlmostEqual(score_packet(packet,frame,data_root=root)['models'][0]['S'],25)
+            scored = {m['id']: m for m in score_packet(packet, frame, data_root=root)['models']}
+            self.assertAlmostEqual(scored['ref']['S'],25)
+            self.assertAlmostEqual(scored['short']['S'],25)
             proof.write_text('{"synthetic_review":false}')
             self.assertEqual(score_packet(packet,frame,data_root=root)['status'],'stale_inputs')
             with self.assertRaisesRegex(ValueError,'proof source changed'):

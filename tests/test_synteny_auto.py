@@ -156,15 +156,15 @@ class AutomaticSyntenyTests(unittest.TestCase):
             self.assertTrue(all(abs(row['S']-25) < 1e-8 for row in scores.values()))
             verify_export(root/'out')
 
-    def test_short_window_retains_evidence_and_bounds_the_hidden_neighbor(self):
+    def test_short_window_reports_a_score_against_the_full_reference(self):
         with tempfile.TemporaryDirectory()as td:
             root=Path(td);models=fixture(root);gff=root/'b.gff'
             gff.write_text('\n'.join(line for line in gff.read_text().splitlines()if '_chr1_20'not in line)+'\n')
             result=calculate(models,root/'genomes.tsv',root/'out',root/'cache',frame=root/'frame.json')
-            bounded=result['models']['mb']
-            self.assertIsNone(bounded['S']);self.assertGreater(bounded['lower'],0)
-            self.assertGreaterEqual(bounded['upper'],25-1e-8)
-            self.assertEqual(bounded['status'],'partial_comparison')
+            score=result['models']['mb']
+            self.assertLess(score['S'],25)
+            self.assertGreater(score['S'],0)
+            self.assertAlmostEqual(score['lower'],score['upper'])
 
     def test_exact_alias_does_not_compete_with_its_own_physical_gene(self):
         with tempfile.TemporaryDirectory()as td:

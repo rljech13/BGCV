@@ -239,9 +239,9 @@ def run_pack(args):
     models=[];by_species={}
     for r in rows:
         mid=r['model_id'];raw=traces[mid]['raw'];bounded='lower'in raw and 'upper'in raw
-        available=flag(r,'available')and (bounded or flag(r,'complete_window'))
+        available=flag(r,'available')
         records=ideal if r is refs[0]else(raw['lower']if bounded else raw['candidates'])
-        reason=''if available else('Incomplete genomic-neighbor window'if not flag(r,'complete_window')else r.get('unavailable_reason')or'Local reciprocal-neighbor evidence unavailable')
+        reason=''if available else r.get('unavailable_reason')or'Local reciprocal-neighbor evidence unavailable'
         model=dict(id=mid,species=r['species'],available=available,candidates=records,unavailable_reason=reason)
         if bounded and r is not refs[0]:model['upper_candidates']=raw['upper']
         models.append(model);by_species.setdefault(r['species'],[]).append((r,model))
