@@ -100,6 +100,7 @@ const rowsByPanel = new Map(panels.map(panel=>[panel,data.rows.filter(row=>row.p
 const groupNames = {PGC:'Primordial germ cell–associated genes',Pluri:'Pluripotency-associated genes',Signal:'Signaling-related genes'};
 const ramps = {chicken:['#f2e4e5','#b97578'],human:['#f2e8ca','#c8a84c']};
 const number = value => value.toFixed(2);
+let reviewedTreeIndex;
 let lastPanel = panels.includes('DND1') ? 'DND1' : panels[0];
 
 function add(parent, tag, text, className) {
@@ -212,6 +213,44 @@ function matchDetails(parent, title, score, open) {
     add(row,'td',pair.source_gene); add(row,'td',pair.target_gene); add(row,'td',number(25*pair.weight),'number');
   }
 }
+function addReviewedTree(parent, panel) {
+  const details = add(parent,'details');
+  add(details,'summary','Gene tree · final review');
+  details.addEventListener('toggle', async () => {
+    if (!details.open || details.dataset.loaded) return;
+    details.dataset.loaded = 'true';
+    const status = add(details,'p','Opening the saved review tree…');
+    try {
+      reviewedTreeIndex ||= fetch('../../saved-model-trees.json').then(response => {
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        return response.json();
+      }).catch(error => { reviewedTreeIndex = undefined; throw error; });
+      const entries = (await reviewedTreeIndex)[panel] || [];
+      if (!entries.length) {
+        status.textContent = 'No final review tree is available for this gene.';
+        return;
+      }
+      status.remove();
+      const base = '../' + encodeURIComponent(panel) + '/models/';
+      for (const entry of entries) {
+        const figure = add(details,'figure');
+        figure.style.cssText = 'margin:12px 0;overflow:auto';
+        const caption = add(figure,'figcaption');
+        const label = entry.confirmed ? 'Confirmed in the final review.' : 'Reviewed; confirmation not recorded.';
+        add(caption,'p',(entries.length > 1 ? entry.group + ' · ' : '') + label);
+        link(caption,'Download reviewed Newick',base+entry.newick);
+        caption.lastElementChild.download = '';
+        const image = add(figure,'img');
+        image.alt = panel + ' gene tree from the final review';
+        image.style.cssText = 'width:100%;min-width:650px';
+        image.src = base + entry.svg;
+      }
+    } catch (error) {
+      delete details.dataset.loaded;
+      status.textContent = 'Unable to open the saved review tree. ' + error.message;
+    }
+  });
+}
 function renderCard(row, showSynteny) {
   card.replaceChildren();
   card.dataset.modelId = row.model_id;
@@ -244,6 +283,7 @@ function renderCard(row, showSynteny) {
   }
   if (showSynteny) add(card,'p','Synteny scores use supported neighboring-gene pairs. Open Stage 2 synteny to explore the prepared loci.');
   for (const [ref,title] of Object.entries(refs)) matchDetails(card,title,row.scores[ref],showSynteny);
+  addReviewedTree(card,row.panel);
   const links = add(card,'nav',undefined,'links');
   links.setAttribute('aria-label','Model evidence');
   for (const [key,label] of Object.entries({review:'Saved model review',stage2:'Stage 2 synteny',protein_fasta:'Protein FASTA',cds_fasta:'CDS FASTA',alignment_fasta:'Protein alignment',structure_link:'Saved structure'})) {

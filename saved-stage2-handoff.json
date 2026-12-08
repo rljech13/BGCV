@@ -1,0 +1,3056 @@
+{
+  "BMP4": [
+    {
+      "model_id": "M3f55cc75267aab86a4d65db4",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006278429.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1ee7483f89067ecdb4660216",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027457473.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0fe8396087f723ae37a36bdb",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062968671.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M82ccdc3ef83a9fba93ba752f",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037901280.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Maf48de28303e86d7e6d14664",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015865981.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6c298152f15811430c485d8f",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_131342.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M99049ca4adbcb08533fb503e",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064511846.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf6b4a2ee42ad856c6bc7deba",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_205237.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M05587b29cdc5519dc47de13f",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_130851.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M701b98f73b9025f28dba65df",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006632416.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb3b1c0b9518d978d581e493a",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085225981.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M66ad930ce8cefc2577d8d352",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007473241.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9851ae290ceb72f190f5b23b",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g103_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M786d9efad61fe2701f7faa47",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044074495.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb4ca3136799e17d58093cb59",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038779106.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M43efb719ccc9c0430e189231",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030275258.4",
+      "decision": "primary_target"
+    }
+  ],
+  "DAZL": [
+    {
+      "model_id": "M610913e31eb6b88d5fe33eaa",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006262384.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M569f3f68c410b1efa39103b0",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069646760.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc74491f4646da3775405832c",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027451026.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7d8ea7a360fac8906c2e27ad",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062984621.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M81796d61ba638d1bdf21a454",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007053242.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M31624b9faeaaf6d3bb6201b1",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015853884.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9d69a770e96046e060f2f9ec",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_131524.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M62a9c83c8a9dab715f35e52b",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "g15_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc16154d1c0f32b38c09ad4fb",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_040674211.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc76f58f03274b3e51f5e145a",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001351.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf78d31e41cc0429816abeaf8",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015357363.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2630ab798ec21b6169d815d5",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1cfa04dbbd2fa528e9dfeadd",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_016426450.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf6980e03959f26de42663975",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g68_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0f3cc7ee282e3c0c1ee91f16",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044066765.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M603895892f6d7ab328dcf0ae",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038797819.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4633258fe7212a25ee5036a8",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    }
+  ],
+  "DDX4": [
+    {
+      "model_id": "M25a9e4a28541344fbc6a11e2",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059725170.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdda9216d0cfa8dce2f49dda8",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069627289.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M00d4cd63040e97dae9fe77b4",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038171360.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0d8550045bd7ac02800b1271",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008102851.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M094c1105ca079f211e3ab20f",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_027828366.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M847cee4db02ed6b24cecc5cc",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015848726.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0ab87295721ace2ee79a5a88",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "g15_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M19e0f0d510884f9c9d5596ec",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_069187064.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf7ff8c0522df4749da33ea0b",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085213911.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9464eb1ae4dc05121dd05c4a",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007486327.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4175a40e0871764c805d17da",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g58_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mbfd277597fa74dee11bfe033",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044063758.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4c4bcbe14c523cf3f327c58a",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038790917.1",
+      "decision": "primary_target"
+    }
+  ],
+  "DND1": [
+    {
+      "model_id": "M6d626b84c905b4e0b6cab861",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_014606545.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M89d57c642ee0eb6ec528e365",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069652851.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma7f704a0a17c4c7e8c78a9dc",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027468654.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9c773d24a266283410ae17cf",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003219976.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me2d199b8d7e3802ef51366cd",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037907850.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdea4b1deb39bb9d334d3a0a8",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085519380.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mcdc512fe8e64256d1c5624e6",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_212795.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md2ab7f274940d29c1cef2caf",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "g9_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6462a91cd551f34ef1b9df09",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_040647049.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma61464fc47e49193f9e40bde",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_194249.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M307855414accc0e9c07c0d75",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006631978.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md1c8f8e0ad3671abdc8e49ea",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085236924.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma77ca3d28506518c1e7aa3ee",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001377015.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M983a22bc193af26d678568c8",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g123_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M41533f40a9d991feddcaa9e6",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044069845.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me55fb03e79a474cb2f33f164",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038796276.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me19f3af10c17775dc19ff452",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030284146.2",
+      "decision": "primary_target"
+    }
+  ],
+  "DNMT3B": [
+    {
+      "model_id": "Mf4db43fda88689e5bdb3c43a",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M91a1a98a915346e129ada010",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069651024.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf14fafd96e6837bfcd64f046",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_072026458.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc2db65a273149d9ee02f10fa",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062977592.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M10873aebc5f3f800c7a0f1ed",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_043526739.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M053d01e8503d86b78520a397",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085520423.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0034a73ec268bf0a34b88b19",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064521724.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md73ae5ed04910902dd10f378",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "XM_047439946.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb4ceef8feedc451e82f1571b",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015365001.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M14bb2eb13e873cf322baa462",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085241274.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M48a166d3de2ee3f0c047338d",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056811947.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M93e69ec296acdddb5f339c3d",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g149_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf5b6493e1659b563d7e3ab8e",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044090371.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md9c855566be2be72ae9a5cac",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030288758.4",
+      "decision": "primary_target"
+    }
+  ],
+  "GSK3B": [
+    {
+      "model_id": "M4e6159a4f673ea995945c3a9",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_014603982.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc2ea2c47e6fabd9b29b2832d",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069635849.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M84da7076b57b96b11f67ed3b",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027449649.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M64ff835488afdd17a5038560",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "NM_001414812.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me3fc34b2207b998a5ed0c649",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_043538732.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mae98ad4b4fda71b327e3cdc6",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015874838.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md9147b8c4501d67014d7022d",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026103427.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma8e36a15c0f33b0b13c6b4b2",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006639046.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0987292f41e6ddc269a72f52",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085236833.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M40bcfd07bf2f7033f4908e3e",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001363187.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb6d378cb1b5ae3600519d7e6",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g140_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M54d5b54009f41922973b67f7",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044071504.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me63115a9797014bafe22f30e",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038801908.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M75ce2e05fb91dd7558d03d37",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002187975.7",
+      "decision": "primary_target"
+    }
+  ],
+  "IGF1": [
+    {
+      "model_id": "M7dd0caa0b8fcf98fa5dd94ab",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006277269.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M79b3ddb7bb770c4cb405b40a",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069629927.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M540173c305d144cbc287d0fe",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_005022553.6",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me4f3855f47d609970eedf53c",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008110570.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md7186f459335f22553f93a62",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007072268.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M597715924d378cd3d9c114aa",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015867574.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M856436e56632ef60ee37485e",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087245888.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M691e329e2d1e8a23e88f7351",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026117890.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8cd81eb4aae1953fff487c86",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001004384.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdd3df4c2608046283b171485",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_000618.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M69172d7ade2e7a12ce630444",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015351933.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M650dab867bb86075a9fa0470",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "NM_001303149.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9636f92b0d686a205bc90fdb",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007503333.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M74f77adeaee3c6bdc14a6692",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g134_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1003c02b519ce05ea78f41ea",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044087739.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mbf5317129a3482a6df5c498f",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038781164.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb64ce823491cdcddcac24e76",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002199813.7",
+      "decision": "primary_target"
+    }
+  ],
+  "IGF2": [
+    {
+      "model_id": "M600a5539fab57079fad96419",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_014602322.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M15765e84357c66194d5352f5",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069623941.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mbc6bfa15bce92494a37208d8",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027457601.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7f6c63622f72450296bee812",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008107927.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M353462813067a6cef675d328",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007062965.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6c843087dd2f85a73508f7a4",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015863842.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M85a129f9e3179e5b2331dc33",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_131433.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "Me24904cb0f81474c07dfa543",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_001001815.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M958f33aec739026a5442d8e6",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064513139.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M10ecaebc1433d96d89c2979b",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "g12_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf42e8bbb3d95c18aae24efa1",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001127598.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf3f3f8976dd7d31b9c67f5e6",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006642453.3",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M2f83a05063e3aec6cf54876c",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085224309.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3b891bfa57ef9ec81698b7f0",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g75_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb9ac6a32c68f66929593f03c",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044059402.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mee616f6d390064b53eb67c1b",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038807498.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M13c062662a0a2c8155538216",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "NM_001122966.1",
+      "decision": "primary_target"
+    }
+  ],
+  "IL6ST": [
+    {
+      "model_id": "Md8b4c084b30c16c47167c9b9",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_014594056.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0db5894a9dc4056f4f6b7b4b",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069627294.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf2c41c24dc3a8a156fb412ac",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038170053.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me993b1dba1dfdf0d1b28a5e4",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008102780.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M55bc0d4b88f9ad55753c6d69",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_027828401.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma6a5da11abe1259f018826b7",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015848721.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma8f94c0fd3417d102919ac56",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064502182.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma615e49450d5e8a1148e232a",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015337629.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M301301fbf43ccbddd3ee98b8",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085213904.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0778878ceda7c10ae2425eab",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056824897.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M653478bd6c2ab4a715bb965d",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g58_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0a694f63f4fef63118121d38",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044063780.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc62d37bcb9c70bc5fd416578",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038790942.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mcab3f4daaabcddd797ac45cf",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002187165.6",
+      "decision": "primary_target"
+    }
+  ],
+  "INHBA": [
+    {
+      "model_id": "Mc7bd9e17012082c8a4f361f3",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "NM_001317146.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M48e8db29f6bad8981a680bd6",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_013095239.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M03f23390dd08b91f3fa201fb",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003222335.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0a9ecfbb748ab290ce2b4317",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007058721.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb2cef289bcab006a7f8c974d",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015855015.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2cb2532dca96873dc13d3b05",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064506603.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1bde88a4161d32a9ded0ad91",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001396543.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M50bd65ab7f82da4cdd8defda",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "XM_047420335.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M493d41e72bffc34fd3d13050",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006634487.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma3e28b83da0dddd45b9fb011",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085226703.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me196a577ee095ddb0d694222",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001362700.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mabbd6e03e906053392aff200",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g66_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M11435a80284b2d3136591a7e",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038809931.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4f7174d5b958f5fc9c541751",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_072925941.1",
+      "decision": "primary_target"
+    }
+  ],
+  "INHBB": [
+    {
+      "model_id": "M008f2127179052ee2f884ab0",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_019480633.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9e7872e855ca4ec67e5f47bb",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069616742.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mff1102deaa2622735b2cf13f",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027461734.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf7db83c1905658d738fb8da4",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003214900.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdbe350a06f3841bad78d27ac",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037913067.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc43ace40cce6680c27c780b7",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015868841.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me34784d1a774697ab53eab02",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_131068.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3efc7d5d3d532187f2801b87",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064514720.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf0f8c067051ca0c993113d22",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006636243.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7f12ef1ea4bcaa342db94d40",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085227557.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mfb187fd3f61f53e4be7e8155",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056793746.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M627bfafeab1dcadf991c5f79",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g98_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M728dd22de2f4213c211eb266",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044060571.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8d508a693014fa01a6b4eed7",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038790044.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc9314ee744af913a5a1d2b53",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030277218.4",
+      "decision": "primary_target"
+    }
+  ],
+  "INS": [
+    {
+      "model_id": "Mc5890b4259bbe48fa1e9d113",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_019476689.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M45f9e08d49d1f0525c87c17a",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069625267.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mbd21c968feaa14c40baa3312",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_021272534.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M46447dbc3103fa1ef1c6db86",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003214757.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M588d5a9583120c6f81c8b34b",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007062964.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M204c48ef1b4bb9487d28c828",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085550040.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M16071e1796fd018b76c3f788",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_131056.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M793e32be690f92747cf0605b",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026092712.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma15c6804b888e0782122ea8b",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_205222.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0b73edf92a1e55b0c78a570a",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001291897.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M22b705dbdffcc1fb19d1dda5",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085226104.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M442b565d5d1479aad28c0854",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g76_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1ffdd5e2f43e288b2594325e",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038806124.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Maf2cf8ebc9bdc6a3bff5adc9",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002198933.5",
+      "decision": "primary_target"
+    }
+  ],
+  "KITLG": [
+    {
+      "model_id": "M3c7bc6a57abbb78e0d119e84",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_019480916.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md0ad142d2a2c65c0c472bf70",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069629336.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "Me3e88225ac392bdbb0b1103a",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027451740.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M940bdba8d47a143040ba7ab2",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008110890.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7e748d70be1eb7ddee575def",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_043546423.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma95ba662e05a95eb196ad81a",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015857837.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4902e4a847a69d1b3667feca",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026109546.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1d2cbc0e8d50ee6d4b2ceeff",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015352740.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M52be961a9551ebe9154d4f53",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085222536.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M801fe91d37d982df8749a124",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_016425694.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2cbebf19d715a878f179ee10",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g36_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M21914e29da90d3d21f53a014",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044087862.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M968f96190a4ec4deff4c78e5",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038781283.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "Mce589dc585a04e4cb95b6433",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030260992.4",
+      "decision": "primary_target"
+    }
+  ],
+  "KLF4": [
+    {
+      "model_id": "M8a9838c8f1df9eb497e79769",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059724598.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6c7248387033a04db9266329",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069630818.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mfe6c4de95ea85e8d1f0259a8",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027446785.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8b8abe14307c3d7be22df096",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008115299.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Meef8bf4214c089537f2c7ca8",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037902361.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md91807e00434721b7273fe00",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015849643.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2c6b3dd97419903d6e4d7bd9",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087300015.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mcf3bc268c2f93d2a47dce818",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064501461.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma88e5eef8334a8dbdc1323e4",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_046905543.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M761a0acd22a4d04a86931013",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001314052.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mca4e76a706f8fd5e85cd3b42",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015337256.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M998a2567afbd26a222393eb0",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085213390.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mfe30cc9c8c902ad92c0c7ef4",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056805303.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mee53e6dda44bf1b3e2d6e347",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g58_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M43e307fb4b542633220ac208",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044061012.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M585a395ed7ee0166eee7d7a7",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038804032.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mbe6cb4d16d25bb9b7c02d74f",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030258317.4",
+      "decision": "primary_target"
+    }
+  ],
+  "KLF5": [
+    {
+      "model_id": "Md9e71b49617098b831c87f02",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006278350.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me23bd163d369389f1346c0dd",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069640651.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md2fe942316b77d11e90c926f",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027472988.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2bb213079dd49f6c7b9e0ab2",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008106905.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M47b3e913c1a8087722732f75",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007058775.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb7b10fb9261f81b006e4b441",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015851646.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M56d113a12f3627c89ee8c6a9",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087237344.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M70f3c8e2a967835f7cb637bb",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3d07499987e410de446b53c1",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064504764.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md91c591045b545c2a948349b",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_417013.7",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8ad3074cf69503ca72f944d7",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001730.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mae7e04fbd6065f3a67dae1fa",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006639374.3",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M05985b32a5b2ed88b638c0ce",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085215742.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M872f2169dec8a68dd2300ac6",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056807851.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc8ed9e96fdf90a4484cc2110",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g24_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc23d3c787aa1441223c7bb83",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044071736.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M440d1080394528464ad3af6d",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038818702.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M5ba859c7cc76088088251d39",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_012569716.5",
+      "decision": "primary_target"
+    }
+  ],
+  "LIF": [
+    {
+      "model_id": "Mbede3edefd559fc302423c0e",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006268943.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M73aa5d1ee094b2815674f739",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069619298.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdcf5ca3652edeb87104cf7ec",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027470144.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8e95a005630892890bcefb68",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007068540.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M931dad45a7caf399acee7b7f",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085509540.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma0b802158fdfc5e0891b8840",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026108136.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M90e7ca456a455ea369072e0d",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_069181970.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf2fe640671a344a3c7462ad1",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085238633.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M55b393f05ac47f85dd294c15",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001365167.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf750fba9213fa7428b2bf8e0",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g41_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M86a3d1f2ee62d3079a2871e3",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044068363.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma7de48c90321727a0d221024",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038818052.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mcb46ec385f853e5987aad179",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "g13_t1",
+      "decision": "primary_target"
+    }
+  ],
+  "LIN28A": [
+    {
+      "model_id": "M08660dd30070eb236c279840",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006270206.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M71605583611ee5b7e3d3dda7",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069622855.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M473a5cd519ac9c72102247b9",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038167263.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf22825391506f64150859878",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062962743.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M01ae422af209cd369005208d",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007064803.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M68d14d802bfbf98889c74187",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085518002.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0b009140437308242d7f8d90",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_001301416.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M36e6a0b4c3ee9b0632cc78e7",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087286454.1",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M79e4574ef49ea8d1709ddcd1",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087294141.2",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "Mba31a31ad97e0fcbd802c6f9",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064525046.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me5b8c55616973ff65879e781",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001031774.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mddfc5f3f4dd8465f5e9e90b8",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "XM_011542148.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M5917fe03777209ae95a1d2c9",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085208657.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0512877468d1ba23f74d9cea",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001363432.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb48c971ff018c95014755649",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g16_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M46ae84c0e9a62b1bae758df8",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044089592.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf874cb5149dc372522e8042a",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038818591.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb9b6c4ae9510b20f6251587c",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    }
+  ],
+  "MYC": [
+    {
+      "model_id": "M4dbb0855f66c7f6dd83db234",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059723759.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M25d077876e9672dd97c86783",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069621626.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M09292ba8e73b680f491609d0",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038175084.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M49418ae9407f47b8bd296202",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008108209.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6a483aca6ffbf3a232d2b71f",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "g14_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M188cb12eba57cd125191c62c",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015856313.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7d6fd54e30a43ad711dbf34a",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087309313.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M25e41375587a3dacf4a288b1",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064507864.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Madbd45f19b0e1dd9d3fdc8a8",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001030952.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mfb6b4ffa143a0747b155d11d",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "g12_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M00c73e73179ec4e46ee4bbac",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085221675.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0b345a4529fd5204a4d14a39",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007488315.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M891be066b9fb778a363f5380",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044067030.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M99f339d3a6be6b03f4dc5518",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038810165.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M896e9a3d0f445658aefea203",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_041714068.2",
+      "decision": "primary_target"
+    }
+  ],
+  "NANOG": [
+    {
+      "model_id": "Ma53c2e6e33b3030e478ddd3f",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006267591.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2ce7831f7c3f5f90c8df8154",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027449862.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb749f23022a62f27d7ab07f5",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003216843.4",
+      "decision": "special_case"
+    },
+    {
+      "model_id": "M7d9a9e127a059a61344ab13d",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_027818855.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md42ccd7fb3664650ec1fa628",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015871944.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M11e733341c6a41cbcd209345",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026117790.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md4b20ae2a6a17533bd62426e",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001146142.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma5c3e3f120c30f77636e9120",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_069188085.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mba586f0e1805eadd12048e8e",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_003202609.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M88dd1175fef88e86dcc1dbf0",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007503619.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf22775b564456c8106ee131f",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g3_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M5de43422ac0d0cdc7c7a54db",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002190730.6",
+      "decision": "primary_target"
+    }
+  ],
+  "NANOS3": [
+    {
+      "model_id": "Mde18c18a06695057abd455e5",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062971493.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf78c8981ca09583aa45b6123",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064499257.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma4c77e4fd9f5ce35ba668fed",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015348924.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4749faebaf2ac3ae5d55ca71",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007489086.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3a1a68768eb8dc5ccf2379ae",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038784925.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0bbfd448b674d6c86971b9de",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_072920070.1",
+      "decision": "primary_target"
+    }
+  ],
+  "PDGFRA": [
+    {
+      "model_id": "M3b2c435b5c2941d0e25ddb0c",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006276211.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M90b1da2951318d1fffcf9cdb",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "g66_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M00397ea9e270ca0058bf94ea",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_005012711.6",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M15ee002683549f2c6b139f6d",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008111676.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M172ddf77189e99fc8f3cb8fd",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037897770.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M5e38d3a669edef40db912068",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015862296.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1c9100feec79836703991973",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087296456.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M05c53f651532a0710666c8fb",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064511148.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M641cffd4b01b4f366ca3f2a4",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_015285414.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M23a128765bd40be309b1fd2c",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_001347829.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4662476f54650f301e882bba",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015345908.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M34725b861cd627b3765f2f4e",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085223144.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M10f23b1c6a365d0d3a7d828a",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056802617.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma872d46833758ee606a28b94",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g58_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0a85c15b9fccab8c9a2864df",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044061432.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4266bc954edf44da9fa31c48",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038791170.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md4c1a19f3e906ee6a8ef49ce",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030271078.4",
+      "decision": "primary_target"
+    }
+  ],
+  "POU5F3": [
+    {
+      "model_id": "M372381f452f30385834e7f9c",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059715513.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf12b93037b590ade67d42b19",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069612153.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mfecc4361bc9b91cd5718750d",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027470873.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf532642a0c4c04189f42a18a",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037879841.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1e052e4e63bf05978f05474f",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015878605.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M932013154f424ba95bf329e3",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064523540.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M88a2f2b9609939430e12a771",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_001309372.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M91d6a8bce1fdc60dd90b7838",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015366814.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M95a1703acc96e37cfa412c9e",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085239482.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4de34b21da0c76b8501dc118",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_085338026.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M028b70a38dee20b2d4fe1a9b",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g5_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md820f848c1e911c7eb9c6456",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044057922.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1fb700e813c8481b42718cf2",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038782499.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9e031a73dd7dfa135a702f6e",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030286772.4",
+      "decision": "primary_target"
+    }
+  ],
+  "PRDM1": [
+    {
+      "model_id": "M5818bf1b2695df35885e417a",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_019499929.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1cd45651d135c57bedbdf68d",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069606585.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0324a4682d68f2a71d212d65",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038177115.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M2a4fbe81813abf188568da46",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008120706.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M06b92b323ae68bbef93310fc",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007067009.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6dadc6c22360f83ed0330f6a",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_085543679.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0f6297be6cc2c0bf152f9c73",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064508836.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0655c565385264e20637f972",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "XM_046939153.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0616ed38ee06257559d74835",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085217577.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M93dc9009609c725415f9edad",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_003340474.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M31c802edfe14205ff9ac6f71",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g72_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0a7eb0828b588b27c1c19931",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044065211.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M331682d94a805eddec89814a",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038799251.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0f97a12f0239d4f4d8ebc5ab",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_072926740.1",
+      "decision": "primary_target"
+    }
+  ],
+  "PRDM14": [
+    {
+      "model_id": "Mea54ac102cf48e5b7601e2ff",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "g16_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md5476ba79ad77ba8274fe09a",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069621165.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M23b5f38fea5b99ba6604cdcc",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_038175450.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mad486de0fe5c3a5e18fdc760",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062980278.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M229427fd0e1475113e9077d8",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "g14_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M831a60b4f381eeae96d72433",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015855669.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M582cabfd38ce5d7342bc478e",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087308771.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc729384435955b67ecf3d1d0",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_024504.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M104860d18f79c130a46a31cf",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015353477.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4a730e9a6c53d5110c15a554",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "g11_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7ba998e98818f33f207c7f2b",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001378668.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M53e9e5b7a8792ed82adbdf21",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g44_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md26b1cab8355c0cfbc8cfca7",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044066262.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me782ed62417e9a0ea7ea2599",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038808470.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc6c60b8127dd7f4b143d0ab7",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_041714011.2",
+      "decision": "primary_target"
+    }
+  ],
+  "SOX2": [
+    {
+      "model_id": "M71d14e7800e59192952d5214",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006277180.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md4af66718bc896d5c0b6d1b5",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069618662.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf4b9fec3822c2f3a560686d9",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_072042725.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Maad748beda19080d5b094fdb",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007059069.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me7afbf08e287df6a41b56aeb",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015871804.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M968859a934a9302a7f7f1b0b",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_213118.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4f9f19cb8199d32a5c7e74c6",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026094840.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M53376f554b6bad209cbc9ed1",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_205188.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M22af0a1324a4bfbff0979c7d",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_003106.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mcd88114f701a68f966de0437",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015360888.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mad2ed86158b622a8479484b9",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_010726968.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Ma649548c5d00436e31048c14",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001368783.6",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb3a9dcd1842bee1c43b12511",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g53_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M69a0c7a5ad77451130e5ad47",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044070167.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8de1203cda593c561168a8de",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "g17_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc94f11ee55b2339c70d2b57c",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_072933605.1",
+      "decision": "primary_target"
+    }
+  ],
+  "SOX3": [
+    {
+      "model_id": "M7534a334fdbb5cae3097a25a",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_006274478.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Me45b3d4b6dc4bb91b5356d17",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069612774.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M00ca323e8c22e5643f253c0b",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027465289.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M143961bf7b33cbec7fe69199",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_062963778.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf89b0487d1cea950ca6503f5",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037908813.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1527458f1c57172a7f746069",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "g9_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7415f5fedbf673c1311ddef3",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "NM_001001811.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0aefbe0a7a1ab8c94241d471",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026106033.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1c066d31d570deac06aef595",
+      "species": "Gallus gallus",
+      "assembly": "GCF_016699485.2",
+      "transcript": "NM_204195.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M23335327a48c2a329cb2ee66",
+      "species": "Homo sapiens",
+      "assembly": "GCF_000001405.40",
+      "transcript": "NM_005634.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7cc6ded9c8ed24f9a9e31a48",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_006632889.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M49b08b645e7ea46d5fbdeae1",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_010715423.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M5f7ff976b0c0176de54c0f5f",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_007507371.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8d49443c15b94e56ea698e99",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g35_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M75d8c6de8c9cd9755f981e49",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044057619.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7d9810f33aac73bdb52a3e47",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038775968.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M24dcb499b8ffac3b480e65a6",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_002199626.7",
+      "decision": "primary_target"
+    }
+  ],
+  "TF": [
+    {
+      "model_id": "M54fd2480e85be3e1cf91aa6a",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059730809.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb31e1f3783499786fe22fbd9",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069618062.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc7bb40bbc917e450b83ef375",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_005028068.6",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M40d558abb8b2c7d45ca8a78a",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008106361.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M48125ea963b3d9bf7c93d9a8",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007056961.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3aa26ef92fad048791d9d17f",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015871233.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M869dcdd425d20c2ff08831de",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064517184.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M92ac527bae6006fdd6a219e9",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015361587.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9ff2e9fc35906fc4437e9f11",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "NM_001303207.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb109bde53d4f6f51a3cac5b7",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001364547.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0d9e0db5361b7a14ae8cfb13",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g92_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M3e187ecd6b1e91228ae8549b",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044069618.1",
+      "decision": "primary_target"
+    }
+  ],
+  "TNKS": [
+    {
+      "model_id": "M5fab685ea5a7fe5b5fb1ee55",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059722215.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mdf62515f0c2174d11fc88367",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069626094.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8bb00a43c54dad77e4f79742",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_027455879.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M4cdd1381262e76c1f84370d6",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_008116639.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M591a05f979c15d8f5aa69b87",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_037896522.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M74459a1dbf6b12a57008e123",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015861652.3",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M9760e4d10bb414a4a51315ca",
+      "species": "Danio rerio",
+      "assembly": "GCF_052040795.2",
+      "transcript": "XM_087301061.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mc961430d2724d684fea63d3a",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_026110379.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M0d0062fc84da1ff944e83c19",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015339996.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M574c3696a4e205257ebcb487",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085222639.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6ee2384efa5a245e825d63b5",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_056803480.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1a40053309784e68980a962c",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g65_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md04c8ac1a5d7d6df6a6b810c",
+      "species": "Protopterus annectens",
+      "assembly": "GCF_019279795.1",
+      "transcript": "XM_044060937.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M55a76767cc52bed2c45ce382",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038804500.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M47dfed41117fe57e433cce88",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030271537.4",
+      "decision": "primary_target"
+    }
+  ],
+  "TNKS2": [
+    {
+      "model_id": "M5d57663f2e003199cda84cf3",
+      "species": "Alligator mississippiensis",
+      "assembly": "GCF_030867095.1",
+      "transcript": "XM_059729966.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M6eb42ff1c0c7e7999b29cf47",
+      "species": "Ambystoma mexicanum",
+      "assembly": "GCF_040938575.1",
+      "transcript": "XM_069611332.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1ec2b81c3f95f3603f1160db",
+      "species": "Anas platyrhynchos",
+      "assembly": "GCF_047663525.1",
+      "transcript": "XM_013093938.5",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M39f01d97065a848fbc085784",
+      "species": "Anolis carolinensis",
+      "assembly": "GCF_035594765.1",
+      "transcript": "XM_003223790.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mf32723071dd72e9273fb967b",
+      "species": "Chelonia mydas",
+      "assembly": "GCF_015237465.2",
+      "transcript": "XM_007059407.4",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M8bf65a27241473acf569d983",
+      "species": "Coturnix japonica",
+      "assembly": "GCF_054131305.1",
+      "transcript": "XM_015866891.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb17e2592ab5e9421c2ae18de",
+      "species": "Dromaius novaehollandiae",
+      "assembly": "GCF_036370855.1",
+      "transcript": "XM_064514034.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Md6a1a75baec78495687d6973",
+      "species": "Lepisosteus oculatus",
+      "assembly": "GCF_040954835.1",
+      "transcript": "XM_015346436.2",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Medc53272a45028d0de78b969",
+      "species": "Meleagris gallopavo",
+      "assembly": "GCF_905368555.1",
+      "transcript": "XM_085229196.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M7972df07c33b617e8fbb59d6",
+      "species": "Monodelphis domestica",
+      "assembly": "GCF_027887165.2",
+      "transcript": "XM_001375634.6",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M60130be0142397df1aacf96d",
+      "species": "Pavo cristatus",
+      "assembly": "GCA_045791835.1",
+      "transcript": "g99_t1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "M1d30e71b47cce95b39efb8c5",
+      "species": "Scyliorhinus canicula",
+      "assembly": "GCF_902713615.2",
+      "transcript": "XM_038804500.1",
+      "decision": "primary_target"
+    },
+    {
+      "model_id": "Mb9d3799c27a1109717139b88",
+      "species": "Taeniopygia guttata",
+      "assembly": "GCF_048771995.1",
+      "transcript": "XM_030276086.4",
+      "decision": "primary_target"
+    }
+  ]
+}

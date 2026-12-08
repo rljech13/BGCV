@@ -5,6 +5,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Mf6b4a2ee42ad856c6bc7deba": "Gallus gallus \u00b7 rna-NM_205237.4",
@@ -37,6 +39,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Mc16154d1c0f32b38c09ad4fb": "Gallus gallus \u00b7 rna-XM_040674211.2",
@@ -70,6 +74,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M00d4cd63040e97dae9fe77b4": "Anas platyrhynchos \u00b7 rna-XM_038171360.2 \u00b7 annotation \u00b7 698 aa",
@@ -99,6 +105,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M6462a91cd551f34ef1b9df09": "Gallus gallus \u00b7 rna-XM_040647049.2",
@@ -132,6 +140,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0034a73ec268bf0a34b88b19": "Dromaius novaehollandiae \u00b7 rna-XM_064521724.1 \u00b7 annotation \u00b7 759 aa",
@@ -162,6 +172,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M058c707549ce1f1ef8e3d578": "Gallus gallus \u00b7 rna-XM_004938179.5 \u00b7 annotation \u00b7 420 aa",
@@ -193,6 +205,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M8cd81eb4aae1953fff487c86": "Gallus gallus \u00b7 rna-NM_001004384.3",
@@ -226,6 +240,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M10ecaebc1433d96d89c2979b": "Gallus gallus \u00b7 g12_t1",
@@ -260,6 +276,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0778878ceda7c10ae2425eab": "Monodelphis domestica \u00b7 rna-XM_056824897.2 \u00b7 annotation",
@@ -290,6 +308,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M03f23390dd08b91f3fa201fb": "Anolis carolinensis \u00b7 rna-XM_003222335.4 \u00b7 annotation \u00b7 422 aa",
@@ -320,6 +340,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M008f2127179052ee2f884ab0": "Alligator mississippiensis \u00b7 rna-XM_019480633.2 \u00b7 annotation \u00b7 391 aa",
@@ -350,6 +372,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Ma15c6804b888e0782122ea8b": "Gallus gallus \u00b7 rna-NM_205222.3",
@@ -382,6 +406,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M1d2cbc0e8d50ee6d4b2ceeff": "Lepisosteus oculatus \u00b7 rna-XM_015352740.2 \u00b7 annotation \u00b7 274 aa",
@@ -412,6 +438,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Ma88e5eef8334a8dbdc1323e4": "Gallus gallus \u00b7 rna-XM_046905543.1",
@@ -445,6 +473,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Md91c591045b545c2a948349b": "Gallus gallus \u00b7 rna-XM_417013.7",
@@ -480,6 +510,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M55b393f05ac47f85dd294c15": "Monodelphis domestica \u00b7 rna-XM_001365167.4 \u00b7 annotation",
@@ -509,6 +541,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Me5b8c55616973ff65879e781": "Gallus gallus \u00b7 rna-NM_001031774.2",
@@ -547,6 +581,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "Madbd45f19b0e1dd9d3fdc8a8": "Gallus gallus \u00b7 rna-NM_001030952.2",
@@ -579,6 +615,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M11e733341c6a41cbcd209345": "Dromaius novaehollandiae \u00b7 rna-XM_026117790.2 \u00b7 annotation",
@@ -605,6 +643,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0bbfd448b674d6c86971b9de": "Taeniopygia guttata \u00b7 rna-XM_072920070.1 \u00b7 annotation",
@@ -627,6 +667,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M641cffd4b01b4f366ca3f2a4": "Gallus gallus \u00b7 rna-XM_015285414.4",
@@ -660,6 +702,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M028b70a38dee20b2d4fe1a9b": "Pavo cristatus \u00b7 g5_t1 \u00b7 tiberius",
@@ -688,6 +732,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0324a4682d68f2a71d212d65": "Anas platyrhynchos \u00b7 rna-XM_038177115.2 \u00b7 annotation \u00b7 789 aa",
@@ -717,6 +763,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M104860d18f79c130a46a31cf": "Lepisosteus oculatus \u00b7 rna-XM_015353477.2 \u00b7 annotation \u00b7 614 aa",
@@ -748,6 +796,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M53376f554b6bad209cbc9ed1": "Gallus gallus \u00b7 rna-NM_205188.3",
@@ -780,6 +830,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M00ca323e8c22e5643f253c0b": "Anas platyrhynchos \u00b7 rna-XM_027465289.3 \u00b7 annotation \u00b7 318 aa",
@@ -810,6 +862,8 @@
       "svg": "reviewed-trees/tree-2.svg",
       "newick": "reviewed-trees/tree-2.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-2.svg",
+      "source_newick": "reviewed-trees/source-tree-2.nwk",
       "alignment": "reviewed-trees/alignment-2.faa",
       "labels": {
         "M00ca323e8c22e5643f253c0b": "Anas platyrhynchos \u00b7 rna-XM_027465289.3 \u00b7 annotation \u00b7 318 aa",
@@ -842,6 +896,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": true,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0d9e0db5361b7a14ae8cfb13": "Pavo cristatus \u00b7 g92_t1 \u00b7 tiberius \u00b7 705 aa",
@@ -872,6 +928,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M0d0062fc84da1ff944e83c19": "Lepisosteus oculatus \u00b7 rna-XM_015339996.2 \u00b7 annotation \u00b7 1275 aa",
@@ -903,6 +961,8 @@
       "svg": "reviewed-trees/tree-1.svg",
       "newick": "reviewed-trees/tree-1.nwk",
       "confirmed": false,
+      "source_svg": "reviewed-trees/source-tree-1.svg",
+      "source_newick": "reviewed-trees/source-tree-1.nwk",
       "alignment": "reviewed-trees/alignment-1.faa",
       "labels": {
         "M00eef067ddd6b5693b2194ed": "Danio rerio \u00b7 rna-XM_087252593.1 \u00b7 annotation \u00b7 958 aa",
