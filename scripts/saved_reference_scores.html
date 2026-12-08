@@ -180,12 +180,20 @@ function renderMatrix() {
   }
 }
 function matchDetails(parent, title, score, open) {
-  if (!score.observed_flanks) return;
+  const hasPairs = score.observed_flanks && Array.isArray(score.matched_neighbors);
+  if (!hasPairs && !open) return;
   const details = add(parent, 'details');
   details.open = open;
+  const value = score.S == null ? 'S unavailable' : `S ${number(score.S)} / 25`;
+  add(details, 'summary', title + ' · ' + value);
+  if (!hasPairs) {
+    add(details, 'p', score.S == null ? reason(score) :
+      'The saved score is available. The neighbor-pair breakdown is unavailable in this snapshot.');
+    return;
+  }
   const count = Object.values(score.observed_flanks).reduce((sum,n)=>sum+n,0);
-  add(details, 'summary', `${title}: ${score.matched_neighbors.length} matches among ${count} observed neighbors`);
-  if (!score.matched_neighbors.length) { add(details,'p','No supported pair was found. Synteny = 0.00.'); return; }
+  add(details, 'p', `${score.matched_neighbors.length} supported matches among ${count} observed neighbors`);
+  if (!score.matched_neighbors.length) return;
   const table = add(add(details,'div',undefined,'scroll'),'table');
   const head = add(add(table,'thead'),'tr');
   for (const label of ['Reference neighbor','Target neighbor','Points / 25']) add(head,'th',label).scope = 'col';
@@ -214,11 +222,14 @@ function renderCard(row, showSynteny) {
     if (score.reference_accession) add(th,'span',score.reference_accession,'assembly');
     if (score.total === null) { add(tr,'td',reason(score)).colSpan = Object.keys(componentLabels).length; continue; }
     for (const key of Object.keys(componentLabels)) {
-      const td = add(tr,'td',number(score[key]),key === 'S' ? 'number score-s' : 'number');
+      const td = add(tr,'td',undefined,key === 'S' ? 'number score-s' : 'number');
       td.dataset.component = key;
+      if (key === 'S' && row.model_id && score.S != null)
+        link(td, number(score[key]), `#synteny-score/${encodeURIComponent(row.panel)}/${encodeURIComponent(row.model_id)}`);
+      else td.textContent = number(score[key]);
     }
   }
-  if (showSynteny) add(card,'p','Synteny uses supported neighboring-gene pairs, with the full reference weight budget.');
+  if (showSynteny) add(card,'p','Synteny scores use supported neighboring-gene pairs. Open Stage 2 synteny to explore the prepared loci.');
   for (const [ref,title] of Object.entries(refs)) matchDetails(card,title,row.scores[ref],showSynteny);
   const links = add(card,'nav',undefined,'links');
   links.setAttribute('aria-label','Model evidence');
