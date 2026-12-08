@@ -1,0 +1,240 @@
+{
+  "BMP4": [
+    {
+      "group": "group_90061d31f1768a3d",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "DAZL": [
+    {
+      "group": "group_2731120dc46530f9",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "DDX4": [
+    {
+      "group": "DDX4",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "DND1": [
+    {
+      "group": "group_bd4777afa1577793",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "DNMT3B": [
+    {
+      "group": "DNMT3",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "GSK3B": [
+    {
+      "group": "GSK3B",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "IGF1": [
+    {
+      "group": "group_8052cf8e6d54e241",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "IGF2": [
+    {
+      "group": "group_6c67ed59439b9e85",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "IL6ST": [
+    {
+      "group": "IL6ST",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "INHBA": [
+    {
+      "group": "INHBA",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "INHBB": [
+    {
+      "group": "INHBB",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "INS": [
+    {
+      "group": "group_2e04f6bb390c4082",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "KITLG": [
+    {
+      "group": "KITLG",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "KLF4": [
+    {
+      "group": "group_ef0cd08b94c4f5b7",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "KLF5": [
+    {
+      "group": "group_490f3db24410f842",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "LIF": [
+    {
+      "group": "LIF",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "LIN28A": [
+    {
+      "group": "group_15400fea8bd97360",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "MYC": [
+    {
+      "group": "group_015ffb03d242fb94",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "NANOG": [
+    {
+      "group": "NANOG",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "NANOS3": [
+    {
+      "group": "NANOS3",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "PDGFRA": [
+    {
+      "group": "group_08ef8aede9016df5",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "POU5F3": [
+    {
+      "group": "POU5F3",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "PRDM1": [
+    {
+      "group": "PRDM1",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "PRDM14": [
+    {
+      "group": "PRDM14",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "SOX2": [
+    {
+      "group": "group_2443bdf7be6fb106",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "SOX3": [
+    {
+      "group": "working_sox3_446",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    },
+    {
+      "group": "SOX3",
+      "svg": "reviewed-trees/tree-2.svg",
+      "newick": "reviewed-trees/tree-2.nwk",
+      "confirmed": true
+    }
+  ],
+  "TF": [
+    {
+      "group": "TF",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": true
+    }
+  ],
+  "TNKS": [
+    {
+      "group": "TNKS",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ],
+  "TNKS2": [
+    {
+      "group": "TNKS2",
+      "svg": "reviewed-trees/tree-1.svg",
+      "newick": "reviewed-trees/tree-1.nwk",
+      "confirmed": false
+    }
+  ]
+}

@@ -9,7 +9,7 @@
     if (!response.ok) throw Error('HTTP ' + response.status);
     const html = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
     document.open();
-    document.write(bgcvArticleStyles(html));
+    document.write(bgcvArticleStyles(html).replace('</body>', "\u003cscript src=\"../../../saved-model-tree.js\" data-gene=\"LIN28A\">\u003c/script>\u003c/body>"));
     document.close();
   } catch (error) {
     document.querySelector('[role=status]').textContent = 'Unable to open this saved report. ' + error.message;
