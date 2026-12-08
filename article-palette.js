@@ -1,0 +1,18 @@
+'use strict';
+const bgcvArticleColors={"#125d64": "#7C5B85", "#146b91": "#7C5B85", "#156b70": "#7C5B85", "#183b3c": "#253742", "#1d686b": "#7C5B85", "#203044": "#253742", "#204d73": "#65446E", "#213a3d": "#253742", "#216c69": "#7C5B85", "#233648": "#253742", "#233a3e": "#253742", "#24343d": "#253742", "#243447": "#253742", "#245d9c": "#7C5B85", "#253648": "#253742", "#253c41": "#253742", "#263c50": "#253742", "#285d89": "#7C5B85", "#285f8a": "#7C5B85", "#294145": "#253742", "#2c3e50": "#253742", "#345082": "#7C5B85", "#385eb0": "#7C5B85", "#42596c": "#253742", "#435b60": "#66767B", "#52656a": "#66767B", "#52687a": "#66767B", "#52708c": "#66767B", "#546477": "#66767B", "#556969": "#66767B", "#55716a": "#66767B", "#5a6b7b": "#66767B", "#5c7471": "#66767B", "#5d7870": "#66767B", "#617675": "#66767B", "#637387": "#66767B", "#637487": "#66767B", "#64777a": "#66767B", "#657b7a": "#66767B", "#687b7d": "#66767B", "#729ac0": "#7C5B85", "#7799b6": "#7C5B85", "#81909f": "#A5B1B5", "#89929a": "#A5B1B5", "#8eb4d3": "#7C5B85", "#90aec7": "#7C5B85", "#9cb2b2": "#A5B1B5", "#aabacb": "#A5B1B5", "#b9c5d4": "#D2DCDD", "#bec7d0": "#D2DCDD", "#c5cfdb": "#D2DCDD", "#c7d2dd": "#D2DCDD", "#cbd8d8": "#D2DCDD", "#ccd8e3": "#D2DCDD", "#ccdcd9": "#D2DCDD", "#ccded7": "#DDE7E3", "#cedbd8": "#D2DCDD", "#cfdce6": "#D2DCDD", "#d5dee8": "#D2DCDD", "#d5e0dc": "#D2DCDD", "#d8e4e1": "#D2DCDD", "#d9e0e8": "#D2DCDD", "#d9e3e0": "#D2DCDD", "#dce3eb": "#D2DCDD", "#dce4ec": "#D2DCDD", "#dce5e1": "#D2DCDD", "#dce6e5": "#D2DCDD", "#dceee8": "#DDE7E3", "#dde6e4": "#D2DCDD", "#dfe8e7": "#DDE7E3", "#dff0e8": "#DDE7E3", "#e0e9fc": "#EDE5EF", "#e1f3e9": "#DDE7E3", "#e2eafa": "#F3F5F5", "#e3e8ef": "#D2DCDD", "#e3e9ef": "#D2DCDD", "#e3f1ed": "#DDE7E3", "#e4ecf6": "#EDE5EF", "#e4edeb": "#DDE7E3", "#e4f0df": "#DDE7E3", "#e7ecf2": "#D2DCDD", "#e7edeb": "#DDE7E3", "#e8edf2": "#D2DCDD", "#e9f0f0": "#DDE7E3", "#eaf3fd": "#EDE5EF", "#ecf1ef": "#F3F5F5", "#edf0f3": "#F3F5F5", "#edf1ef": "#F3F5F5", "#edf3f1": "#F3F5F5", "#edf3f8": "#EDE5EF", "#edf4ed": "#DDE7E3", "#edf5f3": "#DDE7E3", "#edf5ff": "#EDE5EF", "#eef1f6": "#F3F5F5", "#eef2f9": "#EDE5EF", "#eef4f3": "#F3F5F5", "#eff3f2": "#DDE7E3", "#f0f5fa": "#EDE5EF", "#f0f6f4": "#DDE7E3", "#f1f5f9": "#F3F5F5", "#f3f6f5": "#F3F5F5", "#f4ecd4": "#F2E8CA", "#f4f7f6": "#F3F5F5", "#f4f7fa": "#F3F5F5", "#f4f7fb": "#F3F5F5", "#f4f9f7": "#F3F5F5", "#f5f7fa": "#F3F5F5", "#f5f8f7": "#F3F5F5", "#f7f8fb": "#F3F5F5", "#f7f9fc": "#F3F5F5", "#f7faf9": "#F3F5F5", "#f8dfdf": "#F2E4E5", "#f8fafc": "#F3F5F5", "#f9e1de": "#F2E4E5", "#f9e6eb": "#F2E4E5", "#f9fbfa": "#F3F5F5", "#fafcfe": "#F3F5F5", "#fbefcd": "#F2E8CA", "#fbefd5": "#F2E8CA", "#fbf0d8": "#F2E8CA", "#fcfefd": "#F3F5F5", "#ffefeb": "#F2E4E5", "#fff0ce": "#F2E8CA", "#fff0cf": "#F2E8CA", "#fff1d4": "#F2E8CA", "#fff3de": "#F2E8CA", "#fff5dc": "#F2E8CA", "#fff5df": "#F2E8CA", "#fff5e4": "#F2E8CA"};
+function bgcvArticleStyles(html) {
+  const css = text => text.replace(/#[0-9a-f]{6}(?![0-9a-f])/gi,
+    color => bgcvArticleColors[color.toLowerCase()] || color);
+  const attributes = text => text.replace(/<[A-Za-z][^<>]*>/g,
+    tag => tag.replace(/(\sstyle\s*=\s*)(['"])(.*?)\2/gis,
+      (_, prefix, quote, value) => prefix + quote + css(value) + quote));
+  let offset = 0;
+  const parts = [];
+  for (const match of html.matchAll(/(<(style|script)\b[^>]*>)(.*?)(<\/\2\s*>)/gis)) {
+    parts.push(attributes(html.slice(offset, match.index)), match[1],
+      match[2].toLowerCase() === 'style' ? css(match[3]) : match[3], match[4]);
+    offset = match.index + match[0].length;
+  }
+  parts.push(attributes(html.slice(offset)));
+  return parts.join('');
+}
