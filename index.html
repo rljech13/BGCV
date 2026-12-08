@@ -6,7 +6,7 @@
 <title>BGCV · Project review</title>
 <style>
 :root{font:15px/1.5 system-ui,sans-serif;color:#253742;background:#F3F5F5;--accent:#7C5B85;--line:#D2DCDD}
-body{margin:0}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
 header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .header-row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .header-row h1{font-size:19px;margin:0}
@@ -19,11 +19,13 @@ select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px
 #continue{margin-left:auto}
 #activity{margin:8px 0 0;color:#66767B}
 #problem{white-space:pre-wrap;color:#8b3531;margin:8px 0 0}
-iframe{width:100%;height:calc(100dvh - 155px);min-height:360px;border:0;display:block}
+iframe{width:100%;height:100%;min-height:220px;border:0;display:block}
 iframe[hidden]{display:none}
 #welcome{padding:30px 24px}
-#study-heatmap{color:var(--accent);font-weight:600}</style>
-<script>window.BGCV_SAVED_DEMO = {"name":"Manuscript study \u00b7 29 genes \u00d7 17 assemblies","targets":{"BMP4":{"loci":"reports/BMP4/loci/report.html","models":"reports/BMP4/models/report.html","score":"reports/score/report.html#assembly/BMP4/GCF_016699485.2"},"DAZL":{"loci":"reports/DAZL/loci/report.html","models":"reports/DAZL/models/report.html","score":"reports/score/report.html#assembly/DAZL/GCF_016699485.2"},"DDX4":{"loci":"reports/DDX4/loci/report.html","models":"reports/DDX4/models/report.html","score":"reports/score/report.html#assembly/DDX4/GCF_016699485.2"},"DND1":{"loci":"reports/DND1/loci/report.html","models":"reports/DND1/models/report.html","score":"reports/score/report.html#assembly/DND1/GCF_016699485.2"},"DNMT3B":{"loci":"reports/DNMT3B/loci/report.html","models":"reports/DNMT3B/models/report.html","score":"reports/score/report.html#assembly/DNMT3B/GCF_016699485.2"},"GSK3B":{"loci":"reports/GSK3B/loci/report.html","models":"reports/GSK3B/models/report.html","score":"reports/score/report.html#assembly/GSK3B/GCF_016699485.2"},"IGF1":{"loci":"reports/IGF1/loci/report.html","models":"reports/IGF1/models/report.html","score":"reports/score/report.html#assembly/IGF1/GCF_016699485.2"},"IGF2":{"loci":"reports/IGF2/loci/report.html","models":"reports/IGF2/models/report.html","score":"reports/score/report.html#assembly/IGF2/GCF_016699485.2"},"IL6ST":{"loci":"reports/IL6ST/loci/report.html","models":"reports/IL6ST/models/report.html","score":"reports/score/report.html#assembly/IL6ST/GCF_016699485.2"},"INHBA":{"loci":"reports/INHBA/loci/report.html","models":"reports/INHBA/models/report.html","score":"reports/score/report.html#assembly/INHBA/GCF_016699485.2"},"INHBB":{"loci":"reports/INHBB/loci/report.html","models":"reports/INHBB/models/report.html","score":"reports/score/report.html#assembly/INHBB/GCF_016699485.2"},"INS":{"loci":"reports/INS/loci/report.html","models":"reports/INS/models/report.html","score":"reports/score/report.html#assembly/INS/GCF_016699485.2"},"KITLG":{"loci":"reports/KITLG/loci/report.html","models":"reports/KITLG/models/report.html","score":"reports/score/report.html#assembly/KITLG/GCF_016699485.2"},"KLF4":{"loci":"reports/KLF4/loci/report.html","models":"reports/KLF4/models/report.html","score":"reports/score/report.html#assembly/KLF4/GCF_016699485.2"},"KLF5":{"loci":"reports/KLF5/loci/report.html","models":"reports/KLF5/models/report.html","score":"reports/score/report.html#assembly/KLF5/GCF_016699485.2"},"LIF":{"loci":"reports/LIF/loci/report.html","models":"reports/LIF/models/report.html","score":"reports/score/report.html#assembly/LIF/GCF_016699485.2"},"LIN28A":{"loci":"reports/LIN28A/loci/report.html","models":"reports/LIN28A/models/report.html","score":"reports/score/report.html#assembly/LIN28A/GCF_016699485.2"},"MYC":{"loci":"reports/MYC/loci/report.html","models":"reports/MYC/models/report.html","score":"reports/score/report.html#assembly/MYC/GCF_016699485.2"},"NANOG":{"loci":"reports/NANOG/loci/report.html","models":"reports/NANOG/models/report.html","score":"reports/score/report.html#assembly/NANOG/GCF_016699485.2"},"NANOS3":{"loci":"reports/NANOS3/loci/report.html","models":"reports/NANOS3/models/report.html","score":"reports/score/report.html#assembly/NANOS3/GCF_016699485.2"},"PDGFRA":{"loci":"reports/PDGFRA/loci/report.html","models":"reports/PDGFRA/models/report.html","score":"reports/score/report.html#assembly/PDGFRA/GCF_016699485.2"},"POU5F3":{"loci":"reports/POU5F3/loci/report.html","models":"reports/POU5F3/models/report.html","score":"reports/score/report.html#assembly/POU5F3/GCF_016699485.2"},"PRDM1":{"loci":"reports/PRDM1/loci/report.html","models":"reports/PRDM1/models/report.html","score":"reports/score/report.html#assembly/PRDM1/GCF_016699485.2"},"PRDM14":{"loci":"reports/PRDM14/loci/report.html","models":"reports/PRDM14/models/report.html","score":"reports/score/report.html#assembly/PRDM14/GCF_016699485.2"},"SOX2":{"loci":"reports/SOX2/loci/report.html","models":"reports/SOX2/models/report.html","score":"reports/score/report.html#assembly/SOX2/GCF_016699485.2"},"SOX3":{"loci":"reports/SOX3/loci/report.html","models":"reports/SOX3/models/report.html","score":"reports/score/report.html#assembly/SOX3/GCF_016699485.2"},"TF":{"loci":"reports/TF/loci/report.html","models":"reports/TF/models/report.html","score":"reports/score/report.html#assembly/TF/GCF_016699485.2"},"TNKS":{"loci":"reports/TNKS/loci/report.html","models":"reports/TNKS/models/report.html","score":"reports/score/report.html#assembly/TNKS/GCF_016699485.2"},"TNKS2":{"loci":"reports/TNKS2/loci/report.html","models":"reports/TNKS2/models/report.html","score":"reports/score/report.html#assembly/TNKS2/GCF_016699485.2"}}};</script></head>
+#stage2-views[hidden]{display:none}
+#stage2-views button[aria-current="page"]{background:#EDE5EF;border-color:var(--accent);font-weight:600}
+</style>
+<script>window.BGCV_SAVED_DEMO = {"name":"Manuscript study \u00b7 29 genes \u00d7 17 assemblies","targets":{"BMP4":{"loci":"reports/BMP4/loci/report.html","models":"reports/BMP4/models/report.html","score":"reports/score/report.html#assembly/BMP4/GCF_016699485.2","synteny":"reports/BMP4/synteny/report.html"},"DAZL":{"loci":"reports/DAZL/loci/report.html","models":"reports/DAZL/models/report.html","score":"reports/score/report.html#assembly/DAZL/GCF_016699485.2","synteny":"reports/DAZL/synteny/report.html"},"DDX4":{"loci":"reports/DDX4/loci/report.html","models":"reports/DDX4/models/report.html","score":"reports/score/report.html#assembly/DDX4/GCF_016699485.2","synteny":"reports/DDX4/synteny/report.html"},"DND1":{"loci":"reports/DND1/loci/report.html","models":"reports/DND1/models/report.html","score":"reports/score/report.html#assembly/DND1/GCF_016699485.2","synteny":"reports/DND1/synteny/report.html"},"DNMT3B":{"loci":"reports/DNMT3B/loci/report.html","models":"reports/DNMT3B/models/report.html","score":"reports/score/report.html#assembly/DNMT3B/GCF_016699485.2","synteny":"reports/DNMT3B/synteny/report.html"},"GSK3B":{"loci":"reports/GSK3B/loci/report.html","models":"reports/GSK3B/models/report.html","score":"reports/score/report.html#assembly/GSK3B/GCF_016699485.2","synteny":"reports/GSK3B/synteny/report.html"},"IGF1":{"loci":"reports/IGF1/loci/report.html","models":"reports/IGF1/models/report.html","score":"reports/score/report.html#assembly/IGF1/GCF_016699485.2","synteny":"reports/IGF1/synteny/report.html"},"IGF2":{"loci":"reports/IGF2/loci/report.html","models":"reports/IGF2/models/report.html","score":"reports/score/report.html#assembly/IGF2/GCF_016699485.2","synteny":"reports/IGF2/synteny/report.html"},"IL6ST":{"loci":"reports/IL6ST/loci/report.html","models":"reports/IL6ST/models/report.html","score":"reports/score/report.html#assembly/IL6ST/GCF_016699485.2","synteny":"reports/IL6ST/synteny/report.html"},"INHBA":{"loci":"reports/INHBA/loci/report.html","models":"reports/INHBA/models/report.html","score":"reports/score/report.html#assembly/INHBA/GCF_016699485.2","synteny":"reports/INHBA/synteny/report.html"},"INHBB":{"loci":"reports/INHBB/loci/report.html","models":"reports/INHBB/models/report.html","score":"reports/score/report.html#assembly/INHBB/GCF_016699485.2","synteny":"reports/INHBB/synteny/report.html"},"INS":{"loci":"reports/INS/loci/report.html","models":"reports/INS/models/report.html","score":"reports/score/report.html#assembly/INS/GCF_016699485.2","synteny":"reports/INS/synteny/report.html"},"KITLG":{"loci":"reports/KITLG/loci/report.html","models":"reports/KITLG/models/report.html","score":"reports/score/report.html#assembly/KITLG/GCF_016699485.2","synteny":"reports/KITLG/synteny/report.html"},"KLF4":{"loci":"reports/KLF4/loci/report.html","models":"reports/KLF4/models/report.html","score":"reports/score/report.html#assembly/KLF4/GCF_016699485.2","synteny":"reports/KLF4/synteny/report.html"},"KLF5":{"loci":"reports/KLF5/loci/report.html","models":"reports/KLF5/models/report.html","score":"reports/score/report.html#assembly/KLF5/GCF_016699485.2","synteny":"reports/KLF5/synteny/report.html"},"LIF":{"loci":"reports/LIF/loci/report.html","models":"reports/LIF/models/report.html","score":"reports/score/report.html#assembly/LIF/GCF_016699485.2","synteny":"reports/LIF/synteny/report.html"},"LIN28A":{"loci":"reports/LIN28A/loci/report.html","models":"reports/LIN28A/models/report.html","score":"reports/score/report.html#assembly/LIN28A/GCF_016699485.2","synteny":"reports/LIN28A/synteny/report.html"},"MYC":{"loci":"reports/MYC/loci/report.html","models":"reports/MYC/models/report.html","score":"reports/score/report.html#assembly/MYC/GCF_016699485.2","synteny":"reports/MYC/synteny/report.html"},"NANOG":{"loci":"reports/NANOG/loci/report.html","models":"reports/NANOG/models/report.html","score":"reports/score/report.html#assembly/NANOG/GCF_016699485.2","synteny":"reports/NANOG/synteny/report.html"},"NANOS3":{"loci":"reports/NANOS3/loci/report.html","models":"reports/NANOS3/models/report.html","score":"reports/score/report.html#assembly/NANOS3/GCF_016699485.2","synteny":"reports/NANOS3/synteny/report.html"},"PDGFRA":{"loci":"reports/PDGFRA/loci/report.html","models":"reports/PDGFRA/models/report.html","score":"reports/score/report.html#assembly/PDGFRA/GCF_016699485.2","synteny":"reports/PDGFRA/synteny/report.html"},"POU5F3":{"loci":"reports/POU5F3/loci/report.html","models":"reports/POU5F3/models/report.html","score":"reports/score/report.html#assembly/POU5F3/GCF_016699485.2","synteny":"reports/POU5F3/synteny/report.html"},"PRDM1":{"loci":"reports/PRDM1/loci/report.html","models":"reports/PRDM1/models/report.html","score":"reports/score/report.html#assembly/PRDM1/GCF_016699485.2","synteny":"reports/PRDM1/synteny/report.html"},"PRDM14":{"loci":"reports/PRDM14/loci/report.html","models":"reports/PRDM14/models/report.html","score":"reports/score/report.html#assembly/PRDM14/GCF_016699485.2","synteny":"reports/PRDM14/synteny/report.html"},"SOX2":{"loci":"reports/SOX2/loci/report.html","models":"reports/SOX2/models/report.html","score":"reports/score/report.html#assembly/SOX2/GCF_016699485.2","synteny":"reports/SOX2/synteny/report.html"},"SOX3":{"loci":"reports/SOX3/loci/report.html","models":"reports/SOX3/models/report.html","score":"reports/score/report.html#assembly/SOX3/GCF_016699485.2","synteny":"reports/SOX3/synteny/report.html"},"TF":{"loci":"reports/TF/loci/report.html","models":"reports/TF/models/report.html","score":"reports/score/report.html#assembly/TF/GCF_016699485.2","synteny":"reports/TF/synteny/report.html"},"TNKS":{"loci":"reports/TNKS/loci/report.html","models":"reports/TNKS/models/report.html","score":"reports/score/report.html#assembly/TNKS/GCF_016699485.2","synteny":"reports/TNKS/synteny/report.html"},"TNKS2":{"loci":"reports/TNKS2/loci/report.html","models":"reports/TNKS2/models/report.html","score":"reports/score/report.html#assembly/TNKS2/GCF_016699485.2","synteny":"reports/TNKS2/synteny/report.html"}}};</script></head>
 <body>
 <header>
 <div class="header-row"><span class="brand">BGCV</span><h1 id="title">Project review</h1>
@@ -32,8 +34,14 @@ iframe[hidden]{display:none}
 <button id="loci" type="button" disabled>1. Candidate loci</button>
 <button id="models" type="button" disabled>2. Model review</button>
 <button id="score" type="button" disabled>3. Evidence and score</button>
-<a href="reports/score/report.html#heatmap" id="study-heatmap">Study heatmap</a>
+<button id="study-heatmap" type="button" hidden>Study heatmap</button>
 <button id="continue" type="button" hidden></button>
+</nav>
+<nav id="stage2-views" aria-label="Model review views" hidden>
+<button data-model-view="models" type="button">Models</button>
+<button data-model-view="alignment" type="button">Alignment</button>
+<button data-model-view="tree" type="button">Tree</button>
+<button data-model-view="synteny" type="button">Synteny</button>
 </nav>
 <p id="activity" role="status" hidden></p>
 <p id="problem" role="alert" hidden></p>
@@ -46,6 +54,8 @@ iframe[hidden]{display:none}
 const $=id=>document.getElementById(id);
 let frame=$('stage');
 const stages=['loci','models','score'];
+const modelViews={models:'',alignment:'#savedAlignment',tree:'#savedModelTree',synteny:''};
+let modelView='models', savedSynteny='';
 const savedActions={loci:['models','Continue to saved model review'],models:['score','Open saved conservation score']};
 const labels={discover:'Searching for candidate loci…',models:'Preparing coding models for the selected loci…',report:'Calculating conservation scores…'};
 let state,view='',frameOrigin='',waiting=false,switching=false,generation=0;
@@ -76,7 +86,15 @@ function canReviewLoci(rows){return !!rows.stage1?.report&&['awaiting_review','r
 function canReview(rows){return ['awaiting_review','awaiting_model_review','reviewed'].includes(rows.stage2?.status)}
 function controls(){
  if(!state)return;
+ $('stage2-views').hidden=!state.saved||view!=='models';
+ $('study-heatmap').hidden=!state.saved||!state.pages.score;
  if(state.saved){
+  for(const button of $('stage2-views').querySelectorAll('button')){
+   const name=button.dataset.modelView;
+   button.disabled=name==='synteny'&&!state.pages.synteny;
+   if(name===modelView)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
+  }
   for(const step of stages)$(step).disabled=!state.pages[step];
   const next=savedActions[view];
   $('continue').hidden=!next||!state.pages[next[0]];
@@ -94,7 +112,55 @@ function controls(){
   else $(step).removeAttribute('aria-current');
  }
 }
+function rememberSavedView(){
+ const address=new URL(location.href);
+ address.searchParams.set('target',state.target);
+ if(view==='loci')address.searchParams.delete('stage');
+ else address.searchParams.set('stage',view);
+ if(view==='models'&&modelView!=='models')address.searchParams.set('view',modelView);
+ else address.searchParams.delete('view');
+ if(address.href!==location.href)history.replaceState(null,'',address);
+}
+function showSavedModel(name){
+ if(!Object.hasOwn(modelViews,name))name='models';
+ const route=name==='synteny'?(savedSynteny||state.pages.synteny):state.pages.models;
+ if(!route)return;
+ modelView=name;
+ show('models',new URL(route,location.href).href.split('#')[0]+modelViews[name]);
+}
+function syncSavedFrame(){
+ if(!state?.saved||!frame.contentDocument)return;
+ const address=new URL(frame.contentDocument.URL);
+ const matches=(route)=>route&&new URL(route,location.href).pathname===address.pathname;
+ if(matches(state.pages.score)){
+  const [kind,panel]=address.hash.slice(1).split('/');
+  if(['panel','assembly','model','synteny-score'].includes(kind)&&state.targets.includes(panel)&&panel!==state.target){
+   state=loadState(panel);$('target').value=panel;savedSynteny='';
+  }
+  view='score';
+ }else if(matches(state.pages.synteny)){
+  view='models';modelView='synteny';savedSynteny=address.href;
+ }else if(matches(state.pages.models)){
+  view='models';
+  modelView=address.hash==='#savedAlignment'?'alignment':
+   ['#savedModelTree','#treeBuildStep'].includes(address.hash)?'tree':'models';
+ }else if(matches(state.pages.loci))view='loci';
+ else return;
+ rememberSavedView();controls();
+}
+function bindSavedFrame(){
+ frame.addEventListener('load',()=>{
+  if(!state?.saved)return;
+  syncSavedFrame();
+  if(frame.contentDocument)frame.contentWindow.addEventListener('hashchange',syncSavedFrame);
+ });
+}
+bindSavedFrame();
 function show(step,address){
+ if(state.saved&&state.pages.synteny&&frame.contentDocument){
+  const current=new URL(frame.contentDocument.URL);
+  if(current.pathname===new URL(state.pages.synteny,location.href).pathname)savedSynteny=current.href;
+ }
  view=step;
  $('welcome').hidden=step!=='find';
  frame.hidden=step==='find';
@@ -102,11 +168,18 @@ function show(step,address){
   frameOrigin=new URL(address,location.href).origin;
   frame.src=address;
  }
+ if(state.saved)rememberSavedView();
  controls();
 }
 async function select(step){
  if(state?.saved){
-  if(state.pages[step])show(step,state.pages[step]);
+  if(step==='models')showSavedModel('models');
+  else if(step==='score'&&view==='models'&&modelView==='synteny'){
+   const address=new URL(state.pages.score,location.href);
+   const selected=frame.contentDocument?.documentElement?.dataset.modelId;
+   if(selected)address.hash='model/'+encodeURIComponent(state.target)+'/'+encodeURIComponent(selected);
+   show('score',address.href);
+  }else if(state.pages[step])show(step,state.pages[step]);
   return;
  }
  if(step==='models'){
@@ -149,8 +222,12 @@ async function applyState(updated){
  picker.value=state.target;
  if(state.saved){
   $('title').textContent=state.name;
-  message('activity','Saved project · opening these stages uses existing results.');
-  await navigate(state.pages[view] ? view : stages.find(step=>state.pages[step]));
+  message('activity','Explore the saved study results.');
+  const params=new URLSearchParams(location.search);
+  const step=view||params.get('stage');
+  if(previous?.target!==state.target)savedSynteny='';
+  if(step==='models'&&state.pages.models)showSavedModel(previous?modelView:params.get('view'));
+  else await navigate(stages.includes(step)&&state.pages[step] ? step : stages.find(step=>state.pages[step]));
   return;
  }
  $('title').textContent=(targets.length>1?state.name:state.rows.stage1.gene)||'Project review';
@@ -175,6 +252,13 @@ async function submit(operation,body){
 }
 for(const step of stages)$(step).addEventListener('click',()=>navigate(step));
 $('continue').addEventListener('click',()=>navigate(savedActions[view][0]));
+for(const button of $('stage2-views').querySelectorAll('button'))
+ button.addEventListener('click',()=>showSavedModel(button.dataset.modelView));
+$('study-heatmap').addEventListener('click',()=>{
+ const address=new URL(state.pages.score,location.href);
+ address.hash='heatmap';
+ show('score',address.href);
+});
 function flushReview(){
  if(state.saved||state.job||!['loci','models'].includes(view))return;
  const source=frame.contentWindow, origin=frameOrigin, id=crypto.randomUUID();
@@ -205,7 +289,7 @@ $('target').addEventListener('change',async()=>{
   history.replaceState(null,'',address);
   const next=frame.cloneNode(false);
   next.removeAttribute('src');next.hidden=true;
-  frame.replaceWith(next);frame=next;frameOrigin='';
+  frame.replaceWith(next);frame=next;frameOrigin='';bindSavedFrame();
   await applyState(updated);
  }catch(error){picker.value=state.target;message('problem',error.message)}
  finally{switching=false;controls()}
