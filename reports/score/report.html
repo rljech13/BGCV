@@ -7,6 +7,7 @@
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#253648;background:#f7f8fb}
 *{box-sizing:border-box} body{margin:0} main{max-width:1130px;margin:auto;padding:clamp(16px,4vw,42px)}
+main.heatmap-view{max-width:1520px;padding-inline:clamp(12px,2vw,32px)}
 h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;margin:0 0 .55rem} h2{margin:0 0 .6rem;font-size:1.23rem}
 p{margin:.3rem 0 .8rem} a{color:#345082;text-underline-offset:.18em} :focus-visible{outline:2px solid #385eb0;outline-offset:3px}
 nav,.filters,.links{display:flex;align-items:center;gap:.7rem 1.25rem;flex-wrap:wrap}
@@ -27,24 +28,24 @@ nav [aria-current=page]{font-weight:750;color:#253648;text-decoration:none}
 .ramp{display:inline-block;width:38px;height:.7em;border:1px solid #d2dcdd;border-radius:2px}
 .ramp.chicken{background:linear-gradient(90deg,#fff,#f2e4e5 24%,#b97578)}
 .ramp.human{background:linear-gradient(90deg,#fff,#f2e8ca 24%,#c8a84c)}
-#overview .scroll{max-height:72dvh;border:1px solid #d2dcdd;border-radius:5px}
-.matrix{min-width:850px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#overview .scroll{max-height:80dvh;border:1px solid #d2dcdd;border-radius:5px}
+.matrix{min-width:1080px;table-layout:fixed;border-collapse:separate;border-spacing:0}
 .matrix th,.matrix td{padding:0;border-bottom:1px solid #fff;border-right:1px solid #fff}
 .matrix thead th{position:sticky;top:0;z-index:2;background:#eff3f2;color:#253742}
-.matrix .row-label{position:sticky;left:0;z-index:1;width:100px;background:#fff;padding:0 .5rem;white-space:nowrap}
+.matrix .row-label{position:sticky;left:0;z-index:1;width:108px;background:#fff;padding:0 .6rem;white-space:nowrap}
 .matrix thead .row-label{z-index:3;background:#eff3f2;vertical-align:bottom;padding-bottom:.45rem}
-.matrix .species-label{height:10.1rem;text-align:center;vertical-align:bottom;white-space:nowrap;font-size:.8rem}
+.matrix .species-label{height:11rem;text-align:center;vertical-align:bottom;white-space:nowrap;font-size:.88rem}
 .species-label i{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500;padding:.45rem 0}
 .matrix .gene-group th{background:#dfe8e7;padding:.25rem .5rem;font-size:.83rem;text-align:left}
 .matrix .gene-group span{position:sticky;left:.5rem}
 .matrix a{color:#131f24}.matrix .row-label a{display:inline-block;padding:.18rem 0;color:#345082}
-.matrix-cell{position:relative;isolation:isolate;display:block;min-height:31px;background:#f3f5f5;text-decoration:none;font-size:.69rem;font-weight:700;font-variant-numeric:tabular-nums}
+.matrix-cell{position:relative;isolation:isolate;display:block;min-height:38px;background:#f3f5f5;text-decoration:none;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
 .matrix-cell:focus-visible{outline:2px solid #385eb0;outline-offset:-2px;z-index:1}
 .matrix-cell:hover::after,.matrix-cell.targeted::after{content:'';position:absolute;inset:1px;border:1.5px solid #253742;pointer-events:none}
 .matrix-cell span{position:absolute;inset:0;line-height:1}
-.matrix-cell .chicken{clip-path:polygon(0 0,100% 0,0 100%);padding:3px 0 0 4px}
-.matrix-cell .human{clip-path:polygon(100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 4px 3px 0}
-.matrix-cell .na{font-size:.58rem}
+.matrix-cell .chicken{clip-path:polygon(0 0,100% 0,0 100%);padding:4px 0 0 5px}
+.matrix-cell .human{clip-path:polygon(100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 5px 4px 0}
+.matrix-cell .na{font-size:.68rem}
 @media(max-width:560px){main{padding:16px}.box{padding:.75rem}th,td{padding:.43rem .35rem}}
 </style>
 </head>
@@ -228,6 +229,7 @@ function renderCard(row, showSynteny) {
 function render() {
   const [view,panelArg,id] = state();
   const showMatrix = !view || view==='heatmap';
+  document.querySelector('main').classList.toggle('heatmap-view',showMatrix);
   document.getElementById('overview').hidden = !showMatrix;
   document.getElementById('gene-view').hidden = showMatrix;
   const heatmapLink = document.getElementById('heatmap-link');
