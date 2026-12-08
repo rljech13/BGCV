@@ -176,10 +176,14 @@ one tab.
    totals used in Figure 2. Use **Download score table** for the full TSV or
    **Stage 2 synteny** to inspect the saved neighborhood.
 
+Open the [study heatmap](https://rljech13.github.io/BGCV/reports/score/report.html#heatmap)
+to compare all genes and assemblies. Select a gene name to open its card or a
+cell to open the score components for that assembly.
+
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
 
-For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo-figure2.zip),
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo-heatmap.zip),
 extract it and run `python3 open-demo.py` from the extracted folder.
 
 <details>

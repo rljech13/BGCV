@@ -57,6 +57,7 @@ def read_source(bundle):
                     extra=tsv(read('reference_scores_cells.tsv')),
                     targeted=tsv(read('figure2_outlined_candidate_scores.tsv')),
                     inventory=tsv(read('panel_assembly_inventory.tsv')),
+                    panel_groups=tsv(read('panel_groups.tsv')),
                     observed=json.loads(read('figure2_observed_window_synteny.json'))['scores'])
 
 
@@ -145,15 +146,28 @@ def export_table(rows):
     return output.getvalue().encode()
 
 
-def export(bundle, site, output):
+def saved_rows(site):
     previous_path = site/'reports'/'score'/'report.bgcv'
-    previous = json.loads(SCORE_DATA.search(gzip.decompress(previous_path.read_bytes()).decode())[2])
+    if previous_path.is_file():
+        return json.loads(SCORE_DATA.search(gzip.decompress(previous_path.read_bytes()).decode())[2])['rows']
+    report = previous_path.with_suffix('.html').read_text()
+    content = re.search(r'^const data = (\{.*\});$', report, re.M)
+    if not content:
+        raise ValueError('Missing saved records in the existing score report')
+    rows = json.loads(content[1])['rows']
+    return [dict(row, transcript=row['model_label'], **row['links']) for row in rows if row['source']=='retained']
+
+
+def export(bundle, site, output):
     source = read_source(bundle)
-    rows = reference_records(source, previous['rows'], site)
+    rows = reference_records(source, saved_rows(site), site)
     counts = {ref: sum(row['scores'][ref]['total'] is not None for row in rows) for ref in REFERENCES}
     table = export_table(rows)
     digest = hashlib.sha256(table).hexdigest()
-    payload = dict(rows=rows, counts=counts, table_sha256=digest)
+    panel_groups = source['panel_groups']
+    if {row['panel'] for row in rows} != {row['panel'] for row in panel_groups}:
+        raise ValueError('Heatmap groups do not cover the score panels')
+    payload = dict(rows=rows, groups=panel_groups, counts=counts, table_sha256=digest)
     template = Path(__file__).with_name('saved_reference_scores.html').read_text()
     write(output/'reports'/'score'/'report.html', template.replace('/* SCORE_DATA */ null', javascript_json(payload), 1))
     write(output/'reports'/'score'/'scores.tsv', table)
@@ -167,7 +181,15 @@ def export(bundle, site, output):
         raise ValueError('Saved demo lacks a manuscript panel')
     state['targets'] = {panel: v for panel, v in state['targets'].items() if panel in panels}
     state['name'] = f'Manuscript study · {len(panels)} genes × {len({row["assembly"] for row in rows})} assemblies'
-    write(output/'index.html', index[:config.start(2)] + javascript_json(state) + index[config.end(2):])
+    index = index[:config.start(2)] + javascript_json(state) + index[config.end(2):]
+    button = '<button id="continue" type="button" hidden></button>'
+    heatmap = '<a href="reports/score/report.html#heatmap" id="study-heatmap">Study heatmap</a>'
+    if 'id="study-heatmap"' not in index:
+        if index.count(button) != 1:
+            raise ValueError('Missing navigation in the saved demo')
+        index = index.replace(button, heatmap + '\n' + button, 1)
+        index = index.replace('</style>', '#study-heatmap{color:var(--accent);font-weight:600}</style>', 1)
+    write(output/'index.html', index)
     print(json.dumps(dict(panels=len(panels), cells=len(rows), counts=counts, table_sha256=digest)))
 
 

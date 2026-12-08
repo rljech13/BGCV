@@ -20,6 +20,31 @@ th,td{padding:.55rem .65rem;border-bottom:1px solid #e3e8ef;text-align:left} the
 .assembly{display:block;font-size:.8rem;color:#546477}.pill{display:inline-block;border-radius:5px;background:#eef1f6;padding:.05rem .4rem;font-size:.81rem}
 summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;font-weight:600;margin-bottom:.35rem}
 .score-s{font-weight:700}.links{margin-top:.8rem}
+[hidden]{display:none!important}
+nav [aria-current=page]{font-weight:750;color:#253648;text-decoration:none}
+.map-legend{display:flex;align-items:center;gap:.45rem 1.1rem;flex-wrap:wrap;color:#546477;font-size:.86rem;margin:.35rem 0 .9rem}
+.legend-key{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.ramp{display:inline-block;width:38px;height:.7em;border:1px solid #d2dcdd;border-radius:2px}
+.ramp.chicken{background:linear-gradient(90deg,#fff,#f2e4e5 24%,#b97578)}
+.ramp.human{background:linear-gradient(90deg,#fff,#f2e8ca 24%,#c8a84c)}
+#overview .scroll{max-height:72dvh;border:1px solid #d2dcdd;border-radius:5px}
+.matrix{min-width:850px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.matrix th,.matrix td{padding:0;border-bottom:1px solid #fff;border-right:1px solid #fff}
+.matrix thead th{position:sticky;top:0;z-index:2;background:#eff3f2;color:#253742}
+.matrix .row-label{position:sticky;left:0;z-index:1;width:100px;background:#fff;padding:0 .5rem;white-space:nowrap}
+.matrix thead .row-label{z-index:3;background:#eff3f2;vertical-align:bottom;padding-bottom:.45rem}
+.matrix .species-label{height:10.1rem;text-align:center;vertical-align:bottom;white-space:nowrap;font-size:.8rem}
+.species-label i{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500;padding:.45rem 0}
+.matrix .gene-group th{background:#dfe8e7;padding:.25rem .5rem;font-size:.83rem;text-align:left}
+.matrix .gene-group span{position:sticky;left:.5rem}
+.matrix a{color:#131f24}.matrix .row-label a{display:inline-block;padding:.18rem 0;color:#345082}
+.matrix-cell{position:relative;isolation:isolate;display:block;min-height:31px;background:#f3f5f5;text-decoration:none;font-size:.69rem;font-weight:700;font-variant-numeric:tabular-nums}
+.matrix-cell:focus-visible{outline:2px solid #385eb0;outline-offset:-2px;z-index:1}
+.matrix-cell:hover::after,.matrix-cell.targeted::after{content:'';position:absolute;inset:1px;border:1.5px solid #253742;pointer-events:none}
+.matrix-cell span{position:absolute;inset:0;line-height:1}
+.matrix-cell .chicken{clip-path:polygon(0 0,100% 0,0 100%);padding:3px 0 0 4px}
+.matrix-cell .human{clip-path:polygon(100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 4px 3px 0}
+.matrix-cell .na{font-size:.58rem}
 @media(max-width:560px){main{padding:16px}.box{padding:.75rem}th,td{padding:.43rem .35rem}}
 </style>
 </head>
@@ -28,8 +53,19 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <header>
 <h1>BGCV conservation scores</h1>
 <p>Chicken and human reference comparisons from manuscript Figure 2.</p>
-<nav aria-label="Resources"><a href="../../index.html">Project review</a><a href="scores.tsv" download>Download score table</a></nav>
+<nav aria-label="Score views"><a id="heatmap-link" href="#heatmap">Study heatmap</a><a id="gene-link" href="#panel/DND1">Gene card</a><a id="project-link" href="../../index.html" target="_top">Project review</a><a href="scores.tsv" download>Download score table</a></nav>
 </header>
+<section class="box" id="overview" aria-labelledby="overview-title" hidden>
+<h2 id="overview-title">Study heatmap</h2>
+<p class="muted" id="study-counts"></p>
+<div class="map-legend">
+<span class="legend-key"><span class="ramp chicken" aria-hidden="true"></span> Chicken (upper left), 0–100</span>
+<span class="legend-key"><span class="ramp human" aria-hidden="true"></span> Human (lower right), 0–100</span>
+<span>R = self-comparison · NA = unavailable · Blank = no scored model · Outline = targeted recovery</span>
+</div>
+<div class="scroll" tabindex="0" aria-label="Scrollable study heatmap"><table class="matrix" id="matrix" aria-labelledby="overview-title"></table></div>
+</section>
+<div id="gene-view" hidden>
 <section class="box filters" aria-label="Select a comparison">
 <label>Gene panel <select id="panel"></select></label>
 <label>Assembly <select id="assembly"></select></label>
@@ -37,10 +73,10 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <section class="box" id="card" aria-live="polite"></section>
 <section class="box" aria-labelledby="results-title">
 <h2 id="results-title">Scores by assembly</h2>
-<p class="muted" id="study-counts"></p>
 <div class="scroll"><table><thead><tr><th scope="col">Species and assembly</th><th scope="col">Model</th><th scope="col" class="number chicken">Chicken / 100</th><th scope="col" class="number human">Human / 100</th></tr></thead><tbody id="results"></tbody></table></div>
 <p class="muted">R marks a reference self-comparison. NA marks an unavailable comparison.</p>
 </section>
+</div>
 </main>
 <script>
 'use strict';
@@ -52,7 +88,12 @@ const panelSelect = document.getElementById('panel');
 const assemblySelect = document.getElementById('assembly');
 const card = document.getElementById('card');
 const panels = [...new Set(data.rows.map(row => row.panel))].sort();
+const assemblies = [...new Map(data.rows.map(row=>[row.assembly,row.species]))];
+const rowsByPanel = new Map(panels.map(panel=>[panel,data.rows.filter(row=>row.panel===panel)]));
+const groupNames = {PGC:'Primordial germ cell–associated genes',Pluri:'Pluripotency-associated genes',Signal:'Signaling-related genes'};
+const ramps = {chicken:['#f2e4e5','#b97578'],human:['#f2e8ca','#c8a84c']};
 const number = value => value.toFixed(2);
+let lastPanel = panels.includes('DND1') ? 'DND1' : panels[0];
 
 function add(parent, tag, text, className) {
   const node = document.createElement(tag);
@@ -73,9 +114,8 @@ function state() {
   try { return location.hash.slice(1).split('/').map(decodeURIComponent); }
   catch { return []; }
 }
-function navigate(row) {
-  location.hash = ['assembly',row.panel,row.assembly].map(encodeURIComponent).join('/');
-}
+const assemblyHash = row => ['assembly',row.panel,row.assembly].map(encodeURIComponent).join('/');
+function navigate(row) { location.hash = assemblyHash(row); }
 function reason(score) {
   if (score.status === 'reference_species_excluded') return 'Reference self-comparison';
   if (score.status === 'no_scored_model') return 'No scored model';
@@ -84,6 +124,59 @@ function reason(score) {
 function displayTotal(score) {
   if (score.total !== null) return String(Math.round(score.total));
   return score.status === 'reference_species_excluded' ? 'R' : 'NA';
+}
+function scoreColor(score, ref) {
+  if (score.total === null) return score.status === 'reference_species_excluded' ? '#fff' : '#d2dcdd';
+  const value = Math.round(score.total);
+  const [light,dark] = ramps[ref];
+  const from = value <= 24 ? '#ffffff' : light;
+  const to = value <= 24 ? light : dark;
+  const weight = value <= 24 ? value / 24 : (value - 24) / 76;
+  return `color-mix(in srgb, ${from} ${(1 - weight) * 100}%, ${to})`;
+}
+function renderMatrix() {
+  const matrix = document.getElementById('matrix');
+  if (matrix.childElementCount) return;
+  const header = add(add(matrix,'thead'),'tr');
+  add(header,'th','Gene','row-label').scope = 'col';
+  for (const [assembly,species] of assemblies) {
+    const label = add(header,'th',undefined,'species-label');
+    label.scope = 'col';
+    label.title = `${species} · ${assembly}`;
+    add(label,'i',species);
+  }
+  for (const group of new Set(data.groups.map(row=>row.group))) {
+    const body = add(matrix,'tbody');
+    const groupHead = add(add(body,'tr',undefined,'gene-group'),'th');
+    groupHead.colSpan = assemblies.length+1;
+    groupHead.scope = 'rowgroup';
+    add(groupHead,'span',groupNames[group] || group);
+    for (const {panel} of data.groups.filter(row=>row.group===group)) {
+      const tr = add(body,'tr');
+      const gene = add(tr,'th',undefined,'row-label');
+      gene.scope = 'row';
+      link(gene,panel,`#panel/${encodeURIComponent(panel)}`);
+      const byAssembly = new Map(rowsByPanel.get(panel).map(row=>[row.assembly,row]));
+      for (const [assembly] of assemblies) {
+        const row = byAssembly.get(assembly);
+        const td = add(tr,'td');
+        const cell = add(td,'a',undefined,row.source==='targeted' ? 'matrix-cell targeted' : 'matrix-cell');
+        cell.href = `#${assemblyHash(row)}`;
+        const parts = [`${row.panel} · ${row.species}`];
+        if (row.source==='unscored') parts.push('No scored model');
+        else for (const [ref,title] of Object.entries(refs)) {
+          const score = row.scores[ref];
+          const display = displayTotal(score);
+          const triangle = add(cell,'span',display,display==='NA' ? `${ref} na` : ref);
+          triangle.style.background = scoreColor(score,ref);
+          triangle.setAttribute('aria-hidden','true');
+          parts.push(`${title}: ${reason(score) || number(score.total)}`);
+        }
+        cell.title = parts.join(' · ');
+        cell.setAttribute('aria-label',cell.title);
+      }
+    }
+  }
 }
 function matchDetails(parent, title, score, open) {
   if (!score.observed_flanks) return;
@@ -134,6 +227,17 @@ function renderCard(row, showSynteny) {
 }
 function render() {
   const [view,panelArg,id] = state();
+  const showMatrix = !view || view==='heatmap';
+  document.getElementById('overview').hidden = !showMatrix;
+  document.getElementById('gene-view').hidden = showMatrix;
+  const heatmapLink = document.getElementById('heatmap-link');
+  const geneLink = document.getElementById('gene-link');
+  (showMatrix ? geneLink : heatmapLink).removeAttribute('aria-current');
+  (showMatrix ? heatmapLink : geneLink).setAttribute('aria-current','page');
+  if (panels.includes(panelArg)) lastPanel = panelArg;
+  geneLink.href = `#panel/${encodeURIComponent(lastPanel)}`;
+  document.getElementById('project-link').href = `../../index.html?target=${encodeURIComponent(lastPanel)}`;
+  if (showMatrix) { renderMatrix(); return; }
   const panel = panels.includes(panelArg) ? panelArg : panelArg ? null : panels[0];
   const results = document.getElementById('results');
   results.replaceChildren();
@@ -144,12 +248,12 @@ function render() {
     add(card,'h2','This gene is outside the current manuscript score set');
     return;
   }
-  const rows = data.rows.filter(row=>row.panel===panel);
+  const rows = rowsByPanel.get(panel);
   const row = rows.find(r=>(view==='model' || view==='synteny-score') ? r.model_id===id : r.assembly===id)
       || rows.find(r=>r.source!=='unscored') || rows[0];
   choices(panelSelect,panels.map(p=>[p,p]),panel);
   choices(assemblySelect,rows.map(r=>[r.assembly,r.species]),row.assembly);
-  if (view==='synteny-score' && id && row.model_id!==id) {
+  if ((view==='synteny-score' || view==='model') && id && row.model_id!==id) {
     card.replaceChildren();
     add(card,'h2','This model has no score in Figure 2');
     add(card,'p','Choose an assembly to inspect the current model for this gene.');
@@ -169,7 +273,6 @@ function render() {
       td.title=reason(measurement) || number(measurement.total);
     }
   }
-  document.querySelector('header a').href = `../../index.html?target=${encodeURIComponent(panel)}`;
 }
 panelSelect.addEventListener('change',()=>{ location.hash = `panel/${encodeURIComponent(panelSelect.value)}`; });
 assemblySelect.addEventListener('change',()=>{
