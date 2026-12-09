@@ -7,4 +7,5 @@ const report=execFileSync('python3',['-c',code,root],{env:{...process.env,PYTHON
 process.stdout.write(execFileSync(process.execPath,['tests/sequential_page_dom.cjs',report],{encoding:'utf8'}));
 const fresh=execFileSync('python3',['tests/prepare_synteny_review.py',path.join(root,'synteny')],{env:{...process.env,PYTHONPATH:'.'},encoding:'utf8'}).trim();
 process.stdout.write(execFileSync(process.execPath,['tests/new_synteny_review_dom.cjs',fresh],{encoding:'utf8'}));
+process.stdout.write(execFileSync(process.execPath,['tests/new_synteny_review_dom.cjs',path.join(root,'synteny','legacy-review','report.html'),'legacy'],{encoding:'utf8'}));
 }finally{fs.rmSync(root,{recursive:true,force:true})}

@@ -16,11 +16,11 @@
     "legacy_controls.txt": "00256bb3301e7d615a8edb3b6e197b320905740e89dd7a9ba13c3a4a383cee0f",
     "synteny_review_page.txt": "ec1e416a244cb0709e44288ddb3c4dc53cffcd22400fbc8e9c946ff5b143275a",
     "review_realign.txt": "0d53703de8f9f650cf5b7541bf6a7aa40e3d3f41061343884145e6f1a036dc03",
-    "stage2_cluster.txt": "840be5366d28c73db01e84620d7ea15334a6c7f216d2e5ac9696b7c4f521fdd8",
+    "stage2_cluster.txt": "803c715bc1e909993c020e8670e06758f937a76bdfb78ae1dd27525d84ff3a2c",
     "alignment_review_steps.txt": "27204a4914344f364b30b94913dcc7e137d74901fcd7f0418087fd1262a4edc6",
-    "stage2_neighborhood.txt": "17483f19d09e1c01eb32a293b5a512e96ac189091c3fa132b089e9c58555760a",
+    "stage2_neighborhood.txt": "e7b7d8a84c76aafd5845eaa8310921333cc6b9798526cd2bc7bd431045213449",
     "stage2_review_queue.txt": "27a6f096c4c4236f75ae58a67bc6d206bb96f3882a46fcdfb5c3d5b1865bf698",
-    "stage2_review.txt": "7713c93adbc240a1ee4ccb695375cd348b2f6490d1279362350102b308aaedc0",
+    "stage2_review.txt": "3b62d1b8e744eb95de7359a77719dbc83b7064ca8e0cc5a85ab6193314777231",
     "link_contrast.css": "c610740b5cdd64b09bd1037ef7bbf6423f6f7715947a92921dee14a5c3ca5a33",
     "legacy_bootstrap.txt": "13903338b3a081a9e358f5a92654a1073c4f8ec0071d009dd03f36cb7d7943ca",
     "interactive_style.txt": "958c8b619ad9d0eddd974aa82b1b3dff92e376f82b82175cdc29ff9d003f94e4",
@@ -32,7 +32,8 @@
   "adaptations": [
     "English interface messages",
     "Hosted legacy pages view saved results; recalculation uses the included current local launcher",
-    "BGCV branding and three public stage labels"
+    "BGCV branding and three public stage labels",
+    "Common single-pass synteny with exact per-step evidence, centered Fit rulers, bounded captions and all-row pair inspection"
   ],
   "shared_assets": [
     "stage2_cluster.txt",

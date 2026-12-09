@@ -9,7 +9,7 @@ function createComparisonPane(root,primary){
   heading.textContent=(primary?'Neighborhood comparison':'Comparison '+root.dataset.comparison)+' · '+locusGeneName(r);
   for(const name of ['region','other'])for(const option of $(name).options){const row=regions.get(option.value);if(row)option.textContent=regionLabel(row)+(name==='other'&&row.genome_id===r.genome_id?' · same assembly':'')}
   for(const check of $('rowChoices').querySelectorAll('input[data-region-id]'))check.nextSibling.textContent=regionLabel(regions.get(check.dataset.regionId));
-  for(const text of root.querySelectorAll('[data-locus-name]')){const row=regions.get(text.dataset.locusName);text.replaceChildren(document.createTextNode(shortLocusGeneName(row)),svgNode('title',{},locusGeneName(row)))}
+  for(const text of root.querySelectorAll('[data-locus-name]')){const row=regions.get(text.dataset.locusName);text.replaceChildren(document.createTextNode(classicCaption(shortLocusGeneName(row),Number(text.dataset.captionWidth)||180)),svgNode('title',{},locusGeneName(row)))}
   for(const text of root.querySelectorAll('[data-locus-heading]')){const row=regions.get(text.dataset.locusHeading);text.textContent=locusGeneName(row)+' · '+speciesName(row)+(text.dataset.sameAssembly==='true'?' · same assembly':'')}
  }
  for(const r of DATA.regions){const o=el('option',regionLabel(r));o.value=r.region_id;$('region').append(o)}
@@ -143,11 +143,12 @@ function comparisonRows(){
  const available=DATA.regions.filter(r=>r.region_id!==selected.region_id).sort((a,b)=>Number(a.genome_id===selected.genome_id)-Number(b.genome_id===selected.genome_id)||regionLabel(a).localeCompare(regionLabel(b)));
  return [selected,...(value==='all'?available:value==='custom'?available.filter(r=>selectedRows.has(r.region_id)):available.filter(r=>r.region_id===value))];
 }
-function correspondenceEdges(a,b,allSources=false){
- const groups=allSources?groupModels:diagramGroups,ga=new Set(groups(a).map(g=>g[0].gene_group)),gb=new Set(groups(b).map(g=>g[0].gene_group)),unique=new Map();
+function correspondenceEdges(a,b,allSources=false,prepared=null){
+ const groups=allSources?groupModels:diagramGroups,ga=prepared?.genes.get(a.region_id)||new Set(groups(a).map(g=>g[0].gene_group)),gb=prepared?.genes.get(b.region_id)||new Set(groups(b).map(g=>g[0].gene_group)),unique=new Map();
  // Keep the saved record orientation intact: the exported pair must still
  // identify the original evidence, even when its endpoints are drawn reversed.
- for(const p of allSources?DATA.neighbor_pairs:diagramPairs()){
+ for(const p of prepared?.pairs||(allSources?DATA.neighbor_pairs:diagramPairs())){
+  if(!prepared&&window.GCFSyntenyReview&&[models.get(p.model_a),models.get(p.model_b)].some(m=>m&&!window.GCFSyntenyReview.modelVisible(m)))continue;
   let from,to;
   if(ga.has(p.gene_a)&&gb.has(p.gene_b)){from=p.gene_a;to=p.gene_b}
   else if(ga.has(p.gene_b)&&gb.has(p.gene_a)){from=p.gene_b;to=p.gene_a}
@@ -157,6 +158,16 @@ function correspondenceEdges(a,b,allSources=false){
  }
  if(a.genome_id===b.genome_id)for(const id of ga)if(gb.has(id))unique.set('control:'+id,{from:id,to:id,key:'control:'+id,kind:'control'});
  return [...unique.values()];
+}
+// The focal row sets the order, not which saved comparisons are available.
+function comparisonEdges(rows,allSources=false){
+ const groups=allSources?groupModels:diagramGroups;
+ // Build source/scope-filtered groups once per row, not for every row pair.
+ // This cache lives for one call, so changing source or review scope is immediate.
+ const prepared={genes:new Map(rows.map(r=>[r.region_id,new Set(groups(r).map(g=>g[0].gene_group))])),pairs:(allSources?DATA.neighbor_pairs:diagramPairs()).filter(p=>!window.GCFSyntenyReview||![models.get(p.model_a),models.get(p.model_b)].some(m=>m&&!window.GCFSyntenyReview.modelVisible(m)))};
+ const edges=[];
+ for(let i=0;i<rows.length-1;i++)for(let j=i+1;j<rows.length;j++)for(const edge of correspondenceEdges(rows[i],rows[j],allSources,prepared))edges.push({...edge,fromRow:i,toRow:j});
+ return edges;
 }
 // Coordinate view: model/CDS geometry always uses one shared base-pair scale.
 function rulerGeneLabel(group){
@@ -417,12 +428,13 @@ function diagramFilterNotice(rows){
  if(m?.cds_blocks?.length){
   const coding=m.cds_blocks.reduce((sum,b)=>sum+b[1]-b[0],0),span=m.end-m.start;
   if(span>coding*10&&span>50000){
-   box.append(el('div',`${m.source==='annotation'?'Annotation':'Tiberius'} model: ${(span/1000).toFixed(1)} kb genomic span, ${(coding/1000).toFixed(3)} kb CDS in ${m.cds_blocks.length} segments. Thin lines include introns; filled blocks are CDS.`));box.hidden=false;
+   box.append(el('div',`${m.source==='annotation'?'Annotation':'Tiberius'} model: ${(span/1000).toFixed(1)} kb genomic span, ${(coding/1000).toFixed(3)} kb CDS in ${m.cds_blocks.length} segments. Arrows show gene spans, including introns.`));box.hidden=false;
   }
  }
- const neighborCount=layout.left.length+layout.right.length,neighborMatches=rows.slice(1).flatMap(other=>correspondenceEdges(r,other)).filter(e=>e.kind==='retained').length;
- if(!neighborCount||!neighborMatches){
-  box.append(el('div',!neighborCount?'No neighboring genes in the displayed window: local synteny cannot be assessed here. Target-protein links are not synteny anchors.':'No retained neighboring-protein matches in this comparison: target-protein links alone do not establish synteny.'));box.hidden=false;
+ const neighborCount=layout.left.length+layout.right.length,neighborMatches=comparisonEdges(rows).filter(e=>e.kind==='retained').length;
+ if(!neighborCount){box.append(el('div','The focused locus has no neighboring genes in the displayed window. Other displayed loci are assessed independently.'));box.hidden=false}
+ if(!neighborMatches){
+  box.append(el('div','No retained neighboring-protein matches in this comparison: target-protein links alone do not establish synteny.'));box.hidden=false;
   if(prior?.neighbors?.length){const wider=el('button','Show broader Stage 1 context');wider.type='button';wider.addEventListener('click',()=>{$('priorContext').open=true;$('priorContext').scrollIntoView({block:'center',behavior:'smooth'})});box.append(wider)}
  }
  if(source==='all')return;
@@ -452,7 +464,7 @@ function compare(){
  $('genomeZoom').disabled=false;
  const rows=comparisonRows(),edges=rows.map((r,i)=>i?correspondenceEdges(rows[0],r):[]);diagramFilterNotice(rows);renderPriorContext(rows[0]);
  $('links').replaceChildren(neighborhoodDiagram(rows,edges));if($('scale').value==='order'){const svg=$('links').querySelector('svg'),box=svg.getAttribute('viewBox').split(' ').map(Number),z=Number($('genomeZoom').value);svg.style.width=box[2]*z+'px';svg.style.height=box[3]*z+'px';svg.style.minWidth='0';svg.style.maxWidth='none'}restoreDiagramFocus(focus,rows[0].region_id);$('pairTable').replaceChildren();
- const proposals=new Map();rows.slice(1).flatMap(r=>correspondenceEdges(rows[0],r,true)).filter(e=>e.evidence?.kind==='neighbor_proposal').forEach(e=>proposals.set(e.key,e.evidence));
+ const proposals=new Map();comparisonEdges(rows,true).filter(e=>e.evidence?.kind==='neighbor_proposal').forEach(e=>proposals.set(e.key,e.evidence));
  if(!proposals.size)$('pairTable').append(el('p','No retained neighboring-gene pair in these rows. This does not establish gene absence.','muted'));
  else $('pairTable').append(table(['Inspect','Gene A','Gene B','Identity','Coverage A / B','Status'],[...proposals.values()].map(p=>{
   const check=el('input');check.type='checkbox';check.dataset.pairKey=pairKey(p);check.checked=!!state.pairs[pairKey(p)];check.setAttribute('aria-label','Inspect pair '+pairKey(p));

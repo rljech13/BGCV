@@ -63,6 +63,18 @@ def prepare(root):
     pool = json.loads((output/'review_data.json').read_text())
     assert pool['source_review_id'] == data['review_id']
     assert pool['review_id'] != data['review_id']
+    # Completed-study rebuilding shares the cluster renderer, but keeps its
+    # own adapted page. Exercise that route too, including its asset inventory.
+    from genecontext.legacy_review import read_payload, render
+    payload = read_payload(source/'report.html')
+    migration = dict(source_review_id=pool['source_review_id'],
+        alignment_review_id=pool['review_id'], original_review_id='previous_review',
+        original_set_id='previous_set', baseline=dict(schema='stage2_draft_v1',
+        review_id=pool['source_review_id'],regions={},models={},pairs={}),
+        members=[],buckets=[],analyses={},default_final=dict(choices={}))
+    legacy = root/'legacy-review'
+    legacy.mkdir()
+    (legacy/'report.html').write_text(render(payload,pool,migration,'Rebuild control'))
     return output/'report.html'
 
 
