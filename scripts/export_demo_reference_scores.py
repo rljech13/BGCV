@@ -169,7 +169,8 @@ def export(bundle, site, output):
         raise ValueError('Heatmap groups do not cover the score panels')
     payload = dict(rows=rows, groups=panel_groups, counts=counts, table_sha256=digest)
     template = Path(__file__).with_name('saved_reference_scores.html').read_text()
-    write(output/'reports'/'score'/'report.html', template.replace('/* SCORE_DATA */ null', javascript_json(payload), 1))
+    score_html = template.replace('/* SCORE_DATA */ null', javascript_json(payload), 1)
+    write(output/'reports'/'score'/'report.html', score_html)
     write(output/'reports'/'score'/'scores.tsv', table)
     index = (site/'index.html').read_text()
     config = re.search(r'(window\.BGCV_SAVED_DEMO\s*=\s*)({.*?})(;\s*</script>)', index)
@@ -181,14 +182,9 @@ def export(bundle, site, output):
         raise ValueError('Saved demo lacks a manuscript panel')
     state['targets'] = {panel: v for panel, v in state['targets'].items() if panel in panels}
     state['name'] = f'Manuscript study · {len(panels)} genes × {len({row["assembly"] for row in rows})} assemblies'
-    index = index[:config.start(2)] + javascript_json(state) + index[config.end(2):]
-    button = '<button id="continue" type="button" hidden></button>'
-    heatmap = '<a href="reports/score/report.html#heatmap" id="study-heatmap">Study heatmap</a>'
-    if 'id="study-heatmap"' not in index:
-        if index.count(button) != 1:
-            raise ValueError('Missing navigation in the saved demo')
-        index = index.replace(button, heatmap + '\n' + button, 1)
-        index = index.replace('</style>', '#study-heatmap{color:var(--accent);font-weight:600}</style>', 1)
+    state['score_revision'] = hashlib.sha256(score_html.encode()).hexdigest()[:12]
+    shell = Path(__file__).resolve().parents[1] / 'portable-review' / 'desktop.html'
+    index = shell.read_text().replace('</head>', f'<script>window.BGCV_SAVED_DEMO = {javascript_json(state)};</script></head>', 1)
     write(output/'index.html', index)
     print(json.dumps(dict(panels=len(panels), cells=len(rows), counts=counts, table_sha256=digest)))
 

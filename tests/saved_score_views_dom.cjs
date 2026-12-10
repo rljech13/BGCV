@@ -39,6 +39,20 @@ const data = {rows, groups: [{panel: 'DND1', group: 'PGC'}], counts: {chicken: 2
   assert.equal(byId('overview').hidden, true);
   assert.equal(byId('score-downloads').open, false);
   window.close();
+  const shell = fs.readFileSync(path.join(__dirname, '../portable-review/desktop.html'), 'utf8');
+  const demo = {
+    name: 'Saved study', score_revision: 'current-score',
+    targets: {DND1: {score: 'reports/score/report.html#assembly/DND1/assembly-b'}},
+  };
+  const study = new JSDOM(shell.replace('</head>', `<script>window.BGCV_SAVED_DEMO = ${JSON.stringify(demo)};</script></head>`), {
+    url: 'https://example.test/?target=DND1&stage=score', runScripts: 'dangerously',
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const scoreAddress = new URL(study.window.document.getElementById('stage').src);
+  assert.equal(scoreAddress.searchParams.get('v'), 'current-score');
+  assert.equal(scoreAddress.hash, '#assembly/DND1/assembly-b');
+  study.window.close();
+
   console.log('The heatmap and cards share one switch and keep the selected comparison.');
 })().catch(error => {
   console.error(error);

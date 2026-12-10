@@ -141,6 +141,15 @@ function showSavedModel(name){
  modelView=name;
  show('models',new URL(route,location.href).href.split('#')[0]+modelViews[name]);
 }
+function savedFrameAddress(address){
+ const url=new URL(address,location.href);
+ const revision=window.BGCV_SAVED_DEMO?.score_revision;
+ if(state?.saved&&state.pages.score&&revision){
+  const score=new URL(state.pages.score,location.href);
+  if(url.origin===score.origin&&url.pathname===score.pathname)url.searchParams.set('v',revision);
+ }
+ return url;
+}
 function syncSavedFrame(){
  if(!state?.saved||!frame.contentDocument)return;
  const address=new URL(frame.contentDocument.URL);
@@ -163,9 +172,15 @@ function syncSavedFrame(){
 }
 function bindSavedFrame(){
  frame.addEventListener('load',()=>{
-  if(!state?.saved)return;
+  const child=frame.contentDocument;
+  if(!state?.saved||!child)return;
+  const url=savedFrameAddress(child.URL);
+  if(url.href!==child.URL){
+   frame.contentWindow.location.replace(url.href);
+   return;
+  }
   syncSavedFrame();
-  if(frame.contentDocument)frame.contentWindow.addEventListener('hashchange',syncSavedFrame);
+  frame.contentWindow.addEventListener('hashchange',syncSavedFrame);
  });
 }
 bindSavedFrame();
@@ -178,8 +193,9 @@ function show(step,address){
  $('welcome').hidden=step!=='find';
  frame.hidden=step==='find';
  if(address){
-  frameOrigin=new URL(address,location.href).origin;
-  frame.src=address;
+  const url=savedFrameAddress(address);
+  frameOrigin=url.origin;
+  frame.src=url.href;
  }
  if(state.saved)rememberSavedView();
  controls();
