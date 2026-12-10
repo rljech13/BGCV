@@ -1,0 +1,191 @@
+{
+  "release": "manuscript-demo-2026-12-10",
+  "code_commit": "ff41420a8a499e74d1f555d5f8a24c022731aa95",
+  "previous_site_commit": "fb8a08f2e85c4d27a04c5132911af70b57752574",
+  "demo_url": "https://rljech13.github.io/BGCV/",
+  "genes": 29,
+  "assemblies": 17,
+  "default_target": "DND1",
+  "score_table_sha256": "b6437b565f5972dec611178bae42d624114d2b1f4d77daf0f1c55227dedf53db",
+  "synteny_panels": {
+    "BMP4": {
+      "payload_sha256": "e0b5d8d8e638ba975f0c798a9b8daa8e952f635f45eb6193351b21c443c66d74",
+      "loci": 16,
+      "models": 1553,
+      "neighbor_pairs": 2561
+    },
+    "DAZL": {
+      "payload_sha256": "867f59a4184a1c9cead5997c1fa76783140de3f196f829e2e6b47b7b83bcd934",
+      "loci": 17,
+      "models": 2397,
+      "neighbor_pairs": 4058
+    },
+    "DDX4": {
+      "payload_sha256": "b5889989165a71a3c90f3ec607e97d6dd6697c5887bd2efbc0569fa96a8342d5",
+      "loci": 13,
+      "models": 1558,
+      "neighbor_pairs": 2316
+    },
+    "DND1": {
+      "payload_sha256": "3570855960109727ded6dc28b4f7bddf6897d1fae9a92564793c3ef7b1248860",
+      "loci": 17,
+      "models": 1658,
+      "neighbor_pairs": 14936
+    },
+    "DNMT3B": {
+      "payload_sha256": "4ef74b8d2ad01bfdee4416a925b42ea8f694069bda9d35c43c0b17f1f92554e3",
+      "loci": 14,
+      "models": 1490,
+      "neighbor_pairs": 2418
+    },
+    "GSK3B": {
+      "payload_sha256": "059bd95967775c74b81d378d930009f593f109066fd2bc40725f48c17a440db5",
+      "loci": 14,
+      "models": 1437,
+      "neighbor_pairs": 2386
+    },
+    "IGF1": {
+      "payload_sha256": "409d9fef6ba254f7beeb5716b2a0fb568e02529fe13b21ba64a763185daaa3e0",
+      "loci": 17,
+      "models": 1950,
+      "neighbor_pairs": 3962
+    },
+    "IGF2": {
+      "payload_sha256": "dde513c1889fc0d1e90bfcc1bd4e2ba1a381f2024ca9632ed66a712b3c0212f6",
+      "loci": 17,
+      "models": 1877,
+      "neighbor_pairs": 3324
+    },
+    "IL6ST": {
+      "payload_sha256": "4abd4d27a3602e7fe8cc11d0e8e1678c171a2bc4054d18adab59b4f9e2f944fb",
+      "loci": 14,
+      "models": 1782,
+      "neighbor_pairs": 2017
+    },
+    "INHBA": {
+      "payload_sha256": "3e8aa1c3c25268aa4191881fad262f3ece696128886bd899b40da9b0964c7653",
+      "loci": 14,
+      "models": 1582,
+      "neighbor_pairs": 2802
+    },
+    "INHBB": {
+      "payload_sha256": "da240aabd46d9335cb2b38428dd4bc3cdcb47a0ae7f08e8930ac46e35313b519",
+      "loci": 15,
+      "models": 1869,
+      "neighbor_pairs": 2800
+    },
+    "INS": {
+      "payload_sha256": "a69c10d48850d95a2c1926985f34eab953e39a89a4c70b74f1cf472267c40856",
+      "loci": 14,
+      "models": 1369,
+      "neighbor_pairs": 2618
+    },
+    "KITLG": {
+      "payload_sha256": "27f2a68383e887a1ce90cf27d2de61a5b8e8fdd4590143574122388e2369ddda",
+      "loci": 14,
+      "models": 1643,
+      "neighbor_pairs": 2856
+    },
+    "KLF4": {
+      "payload_sha256": "28ed923a3e4744798cfd9e0418f5da9edb093079117972e5614030713b05d8ad",
+      "loci": 17,
+      "models": 1923,
+      "neighbor_pairs": 2219
+    },
+    "KLF5": {
+      "payload_sha256": "3533bce2f2e6ffd527d0fe35c9a16d3737d0213fb92ab1bc75b4580353eb8d4e",
+      "loci": 18,
+      "models": 2504,
+      "neighbor_pairs": 3977
+    },
+    "LIF": {
+      "payload_sha256": "1484fd1ff4e7e8b8f968e7bdf262a2f07f07ad6e879276fe21dc14b377e045c9",
+      "loci": 13,
+      "models": 1701,
+      "neighbor_pairs": 1569
+    },
+    "LIN28A": {
+      "payload_sha256": "bce3b596859c76315c62181a84e69943d5e24d19112ba4cf8b99263f83174bc7",
+      "loci": 18,
+      "models": 2108,
+      "neighbor_pairs": 2936
+    },
+    "MYC": {
+      "payload_sha256": "c9d0715f94ad28687186c96959407e7d4a2e181fd25304d4e35c3c51ce83e476",
+      "loci": 15,
+      "models": 2130,
+      "neighbor_pairs": 2788
+    },
+    "NANOG": {
+      "payload_sha256": "721048cd9f3ff8f5a7e57926a28527c847b89c6ed7cca09d6438ea2e7fa0d315",
+      "loci": 12,
+      "models": 121,
+      "neighbor_pairs": 132
+    },
+    "NANOS3": {
+      "payload_sha256": "93fc90fedbd3ec98f2eeb40c2355f757e2748cd01ee67b3180d527d63b5d8ef3",
+      "loci": 6,
+      "models": 434,
+      "neighbor_pairs": 213
+    },
+    "PDGFRA": {
+      "payload_sha256": "1752692adca99e387fcd4df18010ee104b771041775ae1d258c902d2f063c783",
+      "loci": 17,
+      "models": 1941,
+      "neighbor_pairs": 4424
+    },
+    "POU5F3": {
+      "payload_sha256": "5caa55601d73b69325aeab6adc07241cbc4354c7703cfc780ac0f52680953c17",
+      "loci": 14,
+      "models": 472,
+      "neighbor_pairs": 1206
+    },
+    "PRDM1": {
+      "payload_sha256": "cbb535f4d6e9543d46f5e0ba28c411941446a7ad59da6dad530f2cccb7d04242",
+      "loci": 14,
+      "models": 1727,
+      "neighbor_pairs": 2743
+    },
+    "PRDM14": {
+      "payload_sha256": "db04aef212fb09cc28ebdb4c1e5a39eebbd123bdb00328c97ba5e3fb4b083f13",
+      "loci": 15,
+      "models": 2204,
+      "neighbor_pairs": 3704
+    },
+    "SOX2": {
+      "payload_sha256": "563e506d734eabd224ec8982fba987a2bb59d28d022b433b67120d8f4d15389b",
+      "loci": 16,
+      "models": 1936,
+      "neighbor_pairs": 3444
+    },
+    "SOX3": {
+      "payload_sha256": "5d188ab8d605acaa9b0463315e88a4be71a594b40b5711b387f19de883111fd7",
+      "loci": 18,
+      "models": 1979,
+      "neighbor_pairs": 1656
+    },
+    "TF": {
+      "payload_sha256": "c4a7e3cacaf7d7d214d73a532367ed4b3cb3bcadfe84cb06cabb37e6b6cf4515",
+      "loci": 12,
+      "models": 1139,
+      "neighbor_pairs": 1277
+    },
+    "TNKS": {
+      "payload_sha256": "05005371acc35b01725e26ca3ed7498e137bda8395e540db9170a193ef520cca",
+      "loci": 15,
+      "models": 1737,
+      "neighbor_pairs": 1996
+    },
+    "TNKS2": {
+      "payload_sha256": "74557d10caf764f1ab068be504236a5bbbda1d7a3947d1ecbf74fe4217a82415",
+      "loci": 13,
+      "models": 1312,
+      "neighbor_pairs": 2298
+    }
+  },
+  "shared_renderer_sha256": {
+    "stage2_review.txt": "bcbafe06220dd7182cd8bd1de06acf6f69d75e978b89971837ec09e615b9552e",
+    "stage2_neighborhood.txt": "d17a6e9292211d29cc08812e2421a146a4b6bf30be7d1595dc666bdcf1e9f9f9",
+    "stage2_cluster.txt": "803c715bc1e909993c020e8670e06758f937a76bdfb78ae1dd27525d84ff3a2c"
+  }
+}

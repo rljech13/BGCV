@@ -46,7 +46,7 @@ body{background:white} section.comparison-pane{border:0;margin:0;padding:12px} [
  <details id="customRows" hidden><summary>Compared loci</summary><div class="custom-row-actions"><button id="selectAllRows" type="button">Select all</button><button id="clearRows" type="button">Clear</button></div><div id="rowChoices" class="row-choices"></div></details>
  <p id="regionInfo" class="muted"></p>
  <div id="stage1Comment"></div>
- <div class="controls display-controls"><label>Source <select id="modelSource"><option value="all" selected>Annotation + Tiberius</option><option value="annotation">Original annotation</option><option value="tiberius">Tiberius predictions</option></select></label><label>Scale <select id="scale"><option value="shared" selected>Shared kb scale</option><option value="fit">Fit each locus</option></select></label><label>Zoom <select id="genomeZoom"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>Fit</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Neighbors <select id="neighborsShown"><option value="5">Up to 5</option><option value="10" selected>Up to 10</option></select></label></div>
+ <div class="controls display-controls"><label>Source <select id="modelSource"><option value="all" selected>Annotation + Tiberius</option><option value="annotation">Original annotation</option><option value="tiberius">Tiberius predictions</option></select></label><label>Scale <select id="scale"><option value="fit" selected>Fit each locus</option><option value="shared">Shared kb scale</option></select></label><label>Zoom <select id="genomeZoom"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>Fit</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Neighbors <select id="neighborsShown"><option value="5">Up to 5</option><option value="10" selected>Up to 10</option></select></label></div>
  <div id="links" class="scroll"></div>
  <p id="diagramNote" class="muted"></p>
  <details class="diagram-help"><summary>Legend and window details</summary>
@@ -54,7 +54,7 @@ body{background:white} section.comparison-pane{border:0;margin:0;padding:12px} [
  <div id="diagramStatus" class="filter-notice" role="status" hidden></div>
  <p id="diagramExplanation" class="muted"></p><div id="windowDetails" class="muted"></div></details>
  <details id="priorContext" hidden><summary>Broader annotation context from Stage 1</summary><div id="priorContextBody"></div></details>
- <details><summary>Neighbor matches for review</summary><p class="muted">Saved review proposals include all model alternatives shown in the selected loci. The diagram above uses only its selected source; a link there is not a new review decision.</p><div id="pairTable" class="scroll"></div></details>
+ <details><summary>Neighbor matches for review</summary><p class="muted">These saved review proposals use all model alternatives. The diagram above uses only its selected source; a link there is not a new review decision.</p><div id="pairTable" class="scroll"></div></details>
 </section>
 </div>
 <section id='modelInfo' hidden></section><script>
@@ -150,6 +150,7 @@ window.GCFSpeciesOrder={
 })();
 
 // Each instance shares immutable evidence and manual decisions, but owns its UI.
+// Each instance shares immutable evidence and manual decisions, but owns its UI.
 function createComparisonPane(root,primary){
  const $=id=>root.querySelector('[data-control="'+id+'"]');
  const current=()=>regions.get($('region').value);
@@ -160,7 +161,7 @@ function createComparisonPane(root,primary){
   heading.textContent=(primary?'Neighborhood comparison':'Comparison '+root.dataset.comparison)+' · '+locusGeneName(r);
   for(const name of ['region','other'])for(const option of $(name).options){const row=regions.get(option.value);if(row)option.textContent=regionLabel(row)+(name==='other'&&row.genome_id===r.genome_id?' · same assembly':'')}
   for(const check of $('rowChoices').querySelectorAll('input[data-region-id]'))check.nextSibling.textContent=regionLabel(regions.get(check.dataset.regionId));
-  for(const text of root.querySelectorAll('[data-locus-name]')){const row=regions.get(text.dataset.locusName);text.replaceChildren(document.createTextNode(shortLocusGeneName(row)),svgNode('title',{},locusGeneName(row)))}
+  for(const text of root.querySelectorAll('[data-locus-name]')){const row=regions.get(text.dataset.locusName);const reference=!!window.GCFSyntenyReview?.referenceLabel?.(row);text.dataset.referenceRow=String(reference);text.replaceChildren(document.createTextNode(classicCaption((reference?'Ref · ':'')+shortLocusGeneName(row),Number(text.dataset.captionWidth)||180)),svgNode('title',{},locusGeneName(row)))}
   for(const text of root.querySelectorAll('[data-locus-heading]')){const row=regions.get(text.dataset.locusHeading);text.textContent=locusGeneName(row)+' · '+speciesName(row)+(text.dataset.sameAssembly==='true'?' · same assembly':'')}
  }
  const orderedRegions=window.GCFSpeciesOrder?.regions(DATA.regions)||DATA.regions;
@@ -309,12 +310,12 @@ function comparisonRows(){
  const available=window.GCFSpeciesOrder?.afterFocal(allOther,selected)||allOther.sort((a,b)=>Number(a.genome_id===selected.genome_id)-Number(b.genome_id===selected.genome_id)||regionLabel(a).localeCompare(regionLabel(b)));
  return [selected,...(value==='all'?available:value==='custom'?available.filter(r=>selectedRows.has(r.region_id)):available.filter(r=>r.region_id===value))];
 }
-function correspondenceEdges(a,b,allSources=false){
- const groups=allSources?groupModels:diagramGroups,ga=new Set(groups(a).map(g=>g[0].gene_group)),gb=new Set(groups(b).map(g=>g[0].gene_group)),unique=new Map();
+function correspondenceEdges(a,b,allSources=false,prepared=null){
+ const groups=allSources?groupModels:diagramGroups,ga=prepared?.genes.get(a.region_id)||new Set(groups(a).map(g=>g[0].gene_group)),gb=prepared?.genes.get(b.region_id)||new Set(groups(b).map(g=>g[0].gene_group)),unique=new Map();
  // Keep the saved record orientation intact: the exported pair must still
  // identify the original evidence, even when its endpoints are drawn reversed.
- for(const p of allSources?DATA.neighbor_pairs:diagramPairs()){
-  if(window.GCFSyntenyReview&&[models.get(p.model_a),models.get(p.model_b)].some(m=>m&&!window.GCFSyntenyReview.modelVisible(m)))continue;
+ for(const p of prepared?.pairs||(allSources?DATA.neighbor_pairs:diagramPairs())){
+  if(!prepared&&window.GCFSyntenyReview&&[models.get(p.model_a),models.get(p.model_b)].some(m=>m&&!window.GCFSyntenyReview.modelVisible(m)))continue;
   let from,to;
   if(ga.has(p.gene_a)&&gb.has(p.gene_b)){from=p.gene_a;to=p.gene_b}
   else if(ga.has(p.gene_b)&&gb.has(p.gene_a)){from=p.gene_b;to=p.gene_a}
@@ -324,6 +325,16 @@ function correspondenceEdges(a,b,allSources=false){
  }
  if(a.genome_id===b.genome_id)for(const id of ga)if(gb.has(id))unique.set('control:'+id,{from:id,to:id,key:'control:'+id,kind:'control'});
  return [...unique.values()];
+}
+// The focal row sets the order, not which saved comparisons are available.
+function comparisonEdges(rows,allSources=false){
+ const groups=allSources?groupModels:diagramGroups;
+ // Build source/scope-filtered groups once per row, not for every row pair.
+ // This cache lives for one call, so changing source or review scope is immediate.
+ const prepared={genes:new Map(rows.map(r=>[r.region_id,new Set(groups(r).map(g=>g[0].gene_group))])),pairs:(allSources?DATA.neighbor_pairs:diagramPairs()).filter(p=>!window.GCFSyntenyReview||![models.get(p.model_a),models.get(p.model_b)].some(m=>m&&!window.GCFSyntenyReview.modelVisible(m)))};
+ const edges=[];
+ for(let i=0;i<rows.length-1;i++)for(let j=i+1;j<rows.length;j++)for(const edge of correspondenceEdges(rows[i],rows[j],allSources,prepared))edges.push({...edge,fromRow:i,toRow:j});
+ return edges;
 }
 // Coordinate view: model/CDS geometry always uses one shared base-pair scale.
 function rulerGeneLabel(group){
@@ -584,12 +595,13 @@ function diagramFilterNotice(rows){
  if(m?.cds_blocks?.length){
   const coding=m.cds_blocks.reduce((sum,b)=>sum+b[1]-b[0],0),span=m.end-m.start;
   if(span>coding*10&&span>50000){
-   box.append(el('div',`${m.source==='annotation'?'Annotation':'Tiberius'} model: ${(span/1000).toFixed(1)} kb genomic span, ${(coding/1000).toFixed(3)} kb CDS in ${m.cds_blocks.length} segments. Thin lines include introns; filled blocks are CDS.`));box.hidden=false;
+   box.append(el('div',`${m.source==='annotation'?'Annotation':'Tiberius'} model: ${(span/1000).toFixed(1)} kb genomic span, ${(coding/1000).toFixed(3)} kb CDS in ${m.cds_blocks.length} segments. Arrows show gene spans, including introns.`));box.hidden=false;
   }
  }
- const neighborCount=layout.left.length+layout.right.length,neighborMatches=rows.slice(1).flatMap(other=>correspondenceEdges(r,other)).filter(e=>e.kind==='retained').length;
- if(!neighborCount||!neighborMatches){
-  box.append(el('div',!neighborCount?'No neighboring genes in the displayed window: local synteny cannot be assessed here. Target-protein links are not synteny anchors.':'No retained neighboring-protein matches in this comparison: target-protein links alone do not establish synteny.'));box.hidden=false;
+ const neighborCount=layout.left.length+layout.right.length,neighborMatches=comparisonEdges(rows).filter(e=>e.kind==='retained').length;
+ if(!neighborCount){box.append(el('div','The focused locus has no neighboring genes in the displayed window. Other displayed loci are assessed independently.'));box.hidden=false}
+ if(!neighborMatches){
+  box.append(el('div','No retained neighboring-protein matches in this comparison: target-protein links alone do not establish synteny.'));box.hidden=false;
   if(prior?.neighbors?.length){const wider=el('button','Show broader Stage 1 context');wider.type='button';wider.addEventListener('click',()=>{$('priorContext').open=true;$('priorContext').scrollIntoView({block:'center',behavior:'smooth'})});box.append(wider)}
  }
  if(source==='all')return;
@@ -620,10 +632,10 @@ function compare(){
  $('genomeZoom').disabled=false;
  const rows=comparisonRows(),edges=rows.map((r,i)=>i?correspondenceEdges(rows[0],r):[]);diagramFilterNotice(rows);renderPriorContext(rows[0]);
  $('links').replaceChildren(neighborhoodDiagram(rows,edges));if($('scale').value==='order'){const svg=$('links').querySelector('svg'),box=svg.getAttribute('viewBox').split(' ').map(Number),z=Number($('genomeZoom').value);svg.style.width=box[2]*z+'px';svg.style.height=box[3]*z+'px';svg.style.minWidth='0';svg.style.maxWidth='none'}restoreDiagramFocus(focus,rows[0].region_id);$('pairTable').replaceChildren();
- const proposals=new Map();rows.slice(1).flatMap(r=>correspondenceEdges(rows[0],r,true)).filter(e=>e.evidence?.kind==='neighbor_proposal').forEach(e=>proposals.set(e.key,e.evidence));
+ const proposals=new Map();comparisonEdges(rows,true).filter(e=>e.evidence?.kind==='neighbor_proposal').forEach(e=>proposals.set(e.key,e.evidence));
  if(!proposals.size)$('pairTable').append(el('p','No retained neighboring-gene pair in these rows. This does not establish gene absence.','muted'));
  else $('pairTable').append(table(['Inspect','Gene A','Gene B','Identity','Coverage A / B','Status'],[...proposals.values()].map(p=>{
-  const check=el('input');check.type='checkbox';check.disabled=true;check.dataset.pairKey=pairKey(p);check.checked=!!state.pairs[pairKey(p)];check.setAttribute('aria-label','Inspect pair '+pairKey(p));
+  const check=el('input');check.type='checkbox';check.dataset.pairKey=pairKey(p);check.checked=!!state.pairs[pairKey(p)];check.setAttribute('aria-label','Inspect pair '+pairKey(p));
   check.addEventListener('change',()=>{if(check.checked)state.pairs[pairKey(p)]={gene_a:p.gene_a,gene_b:p.gene_b,model_a:p.model_a,model_b:p.model_b,decision:'inspect'};else delete state.pairs[pairKey(p)];persisted();syncPairChecks()});
   const label=id=>{const m=models.get(id);return (m.annotation_name||m.identification.proposed_name||m.original_model)+' · '+speciesName(regions.get(m.region_id))};
   return [check,label(p.model_a),label(p.model_b),pct(p.identity),pct(p.coverage_query)+' / '+pct(p.coverage_subject),p.status];
@@ -640,6 +652,14 @@ function compare(){
 // Cluster overview: one fixed-height row per locus, like the histone figure.
 // Arrows keep true native spans; transcript/exon detail is a separate view.
 function neighborhoodDiagram(rows,edges){return clusterNeighborhoodDiagram(rows,edges)}
+function classicCaption(text,width,size=11){
+ const ctx=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1,1).getContext('2d'):null;
+ if(ctx)ctx.font=`500 ${size}px system-ui`;
+ const measure=value=>ctx?ctx.measureText(value).width:value.length*size*.68;
+ if(measure(text)<=width)return text;
+ let cut=text;while(cut&&measure(cut+'…')>width)cut=cut.slice(0,-1);
+ return cut+'…';
+}
 function clusterGeneSymbol(group){
  const raw=(group.find(m=>m.source==='annotation'&&m.annotation_name)?.annotation_name||groupLabel(group)).split(' / ')[0].trim(),symbol=raw.replace(/\s+family candidate.*$/i,'').replace(/\s*\([^)]*\).*$/,'').trim();
  if(/^LOC\d+$/.test(symbol))return 'LOC…'+symbol.slice(-4);
@@ -664,8 +684,11 @@ function classicRuler(r,left,right){
  const lo=Math.max(w[0],Math.min(0,...spans.map(span=>span[0])));
  const hi=Math.min(w[1],Math.max(0,...spans.map(span=>span[1])));
  const pad=Math.max(1,(hi-lo)*.025);
- const window=[Math.max(w[0],lo-pad),Math.min(w[1],hi+pad)];
- return classicLinearRuler(window,left,right);
+ const visible=[Math.max(w[0],lo-pad),Math.min(w[1],hi+pad)];
+ // Fit keeps zero in one visual column. Clip to the saved DNA window without
+ // moving that column when the two flanks have different lengths.
+ const half=Math.max(1,...visible.map(Math.abs)),ruler=classicLinearRuler([-half,half],left,right);
+ return {...ruler,window:[Math.max(w[0],-half),Math.min(w[1],half)]};
 }
 function classicLinearRuler(window,left,right){
  const span=Math.max(1,window[1]-window[0]);
@@ -684,6 +707,34 @@ function classicNearestNeighbors(region){
   if(!candidates[side]||gap<candidates[side].gap)candidates[side]={gap,name:gene.name||gene.original_gene};
  }
  return {available:features.length>0, sides:region.strand==='-'?candidates.reverse():candidates};
+}
+// Presentation paths only: one predecessor/successor per displayed gene,
+// at most one gene from each row in a path, and an exact saved match per step.
+function singlePassSyntenyChains(candidates){
+ const nodes=new Map(),parent=new Map(),componentRows=new Map(),incoming=new Map(),outgoing=new Map(),alternatives=new Map();
+ const find=id=>{let root=id;while(parent.get(root)!==root)root=parent.get(root);while(id!==root){const next=parent.get(id);parent.set(id,root);id=next}return root};
+ const strength={retained:0,control:0,target:1,unresolved:2};
+ const best=new Map();
+ for(const edge of candidates){
+  if(edge.fromNode.row>=edge.toNode.row)continue;
+  for(const node of [edge.fromNode,edge.toNode])if(!nodes.has(node.id)){nodes.set(node.id,node);parent.set(node.id,node.id);componentRows.set(node.id,new Set([node.row]))}
+  const key=JSON.stringify([edge.fromNode.id,edge.toNode.id]),prior=best.get(key);
+  if(!prior||(strength[edge.kind]??2)<(strength[prior.kind]??2)||(strength[edge.kind]??2)===(strength[prior.kind]??2)&&(edge.evidence?.bitscore||0)>(prior.evidence?.bitscore||0))best.set(key,edge);
+ }
+ const ordered=[...best.values()].sort((a,b)=>(strength[a.kind]??2)-(strength[b.kind]??2)||(a.toNode.row-a.fromNode.row)-(b.toNode.row-b.fromNode.row)||(b.evidence?.bitscore||0)-(a.evidence?.bitscore||0)||a.fromNode.id.localeCompare(b.fromNode.id)||a.toNode.id.localeCompare(b.toNode.id));
+ for(const edge of ordered){
+  const a=edge.fromNode.id,b=edge.toNode.id,ra=find(a),rb=find(b);
+  const overlaps=ra===rb||[...componentRows.get(ra)].some(row=>componentRows.get(rb).has(row));
+  if(outgoing.has(a)||incoming.has(b)||overlaps){for(const id of [a,b])alternatives.set(id,(alternatives.get(id)||0)+1);continue}
+  outgoing.set(a,edge);incoming.set(b,edge);parent.set(rb,ra);componentRows.set(ra,new Set([...componentRows.get(ra),...componentRows.get(rb)]));
+ }
+ const chains=[];
+ for(const node of nodes.values())if(outgoing.has(node.id)&&!incoming.has(node.id)){
+  const chain={nodes:[node],edges:[]};let cursor=node.id;
+  while(outgoing.has(cursor)){const edge=outgoing.get(cursor);chain.edges.push(edge);chain.nodes.push(edge.toNode);cursor=edge.toNode.id}
+  chain.omittedAlternatives=chain.nodes.reduce((n,node)=>n+(alternatives.get(node.id)||0),0);chains.push(chain);
+ }
+ return chains.sort((a,b)=>a.nodes[0].row-b.nodes[0].row||a.nodes[0].position.x-b.nodes[0].position.x||a.nodes[0].id.localeCompare(b.nodes[0].id));
 }
 function clusterNeighborhoodDiagram(rows,edgesByRow){
  const zoom=Number($('genomeZoom').value),viewer=$('links').clientWidth||1100;
@@ -707,22 +758,21 @@ function clusterNeighborhoodDiagram(rows,edgesByRow){
  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,class:'diagram linked-neighborhood cluster-overview',role:'img','aria-label':'Classic gene clusters: one compact row per genome','data-px-per-bp':pxPerBp,'data-row-height':rowHeight,'data-ruler-center':center,'data-coordinate-system':'target-relative-bp-per-row','data-scale-mode':shared?'shared':'classic-focused','data-ruler-left':left,'data-view':'classic'});
  svg.style.width=width+'px';svg.style.maxWidth='none';svg.style.minWidth='0';
  const backdrop=svgNode('g',{}),links=svgNode('g',{'aria-label':'Proposed correspondences'}),foreground=svgNode('g',{}),captions=svgNode('g',{class:'row-captions','pointer-events':'none'});svg.append(backdrop,links,foreground,captions);
+ const defs=svgNode('defs',{}),clip=svgNode('clipPath',{id:root.id+'-cluster-captions',clipPathUnits:'userSpaceOnUse'});clip.append(svgNode('rect',{x:0,y:0,width:left-8,height}));defs.append(clip);svg.prepend(defs);captions.setAttribute('clip-path',`url(#${root.id}-cluster-captions)`);
  backdrop.append(svgNode('rect',{x:0,y:firstY-61,width,height:96,fill:'#eef4f8'}));
- const selected=rows[0],colors=['#729fbd','#78b09e','#c48b79','#ae91b5','#c4ad6a','#6fa9ad'],palette=new Map();
- const matched=new Set(edgesByRow.flatMap((es,i)=>rows[i].genome_id!==selected.genome_id?es.filter(e=>e.kind==='retained').map(e=>e.from):[]));
- groupsByRow[0].filter(g=>matched.has(g[0].gene_group)).forEach((g,i)=>palette.set(g[0].gene_group,colors[i%colors.length]));
+ const selected=rows[0],colors=['#729fbd','#78b09e','#c48b79','#ae91b5','#c4ad6a','#6fa9ad'];
  const positions=[],interactive=[];const ctx=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1,1).getContext('2d'):null;if(ctx)ctx.font='500 12px system-ui';const measure=t=>ctx?ctx.measureText(t).width:t.length*8;
  function register(node,keys){
-  interactive.push({node,keys});
-  const focus=()=>{svg.classList.add('link-focus');for(const item of interactive)item.node.classList.toggle('link-active',item.keys.some(k=>keys.includes(k)))};
+  const item={node,keys};interactive.push(item);
+  const focus=()=>{svg.classList.add('link-focus');for(const other of interactive)other.node.classList.toggle('link-active',other.keys.some(k=>item.keys.includes(k)))};
   const blur=()=>{svg.classList.remove('link-focus');for(const item of interactive)item.node.classList.remove('link-active')};
   for(const event of ['mouseenter','focus'])node.addEventListener(event,focus);for(const event of ['mouseleave','blur'])node.addEventListener(event,blur);
  }
  rows.forEach((r,index)=>{
-  const {bx,window,major,minor,pxPerBp}=rulers[index],y=firstY+index*rowHeight,groups=groupsByRow[index],layout=layouts[index],counts=geneCounts(r),wl=bx(window[0]),wr=bx(window[1]),pos=new Map();pos.byModel=new Map();positions.push(pos);
+  const {bx,window:visibleWindow,major,minor,pxPerBp}=rulers[index],y=firstY+index*rowHeight,groups=groupsByRow[index],layout=layouts[index],counts=geneCounts(r),wl=bx(visibleWindow[0]),wr=bx(visibleWindow[1]),pos=new Map();pos.byModel=new Map();positions.push(pos);
   captions.append(svgNode('rect',{x:0,y:y-61,width:left-8,height:rowHeight,fill:index?'white':'#eef4f8'}));
-  const caption=svgNode('text',{x:16,y:y-2,'font-size':viewer<850?12:15,'font-style':'italic','font-weight':index?400:650,fill:index?'#314957':'#245b75'},viewer<850?speciesName(r).replace(/^(\S)\S+\s/,'$1. '):speciesName(r));
-  caption.append(svgNode('title',{},regionLabel(r)+(index&&r.genome_id===selected.genome_id?' · same-assembly control':'')));captions.append(caption);const geneCaption=svgNode('text',{x:16,y:y-24,'font-size':11,'font-weight':600,fill:'#405766','data-locus-name':r.region_id},shortLocusGeneName(r));geneCaption.append(svgNode('title',{},locusGeneName(r)));captions.append(geneCaption);
+  const caption=svgNode('text',{'pointer-events':'all',x:16,y:y-2,'font-size':viewer<850?12:15,'font-style':'italic','font-weight':index?400:650,fill:index?'#314957':'#245b75'},classicCaption(viewer<850?speciesName(r).replace(/^(\S)\S+\s/,'$1. '):speciesName(r),left-32,viewer<850?12:15));
+  caption.append(svgNode('title',{},regionLabel(r)+(index&&r.genome_id===selected.genome_id?' · same-assembly control':'')));captions.append(caption);const queryReference=!!window.GCFSyntenyReview?.referenceLabel?.(r),geneCaption=svgNode('text',{'pointer-events':'all',x:16,y:y-24,'font-size':11,'font-weight':600,fill:queryReference?'#245b75':'#405766','data-locus-name':r.region_id,'data-reference-row':String(queryReference),'data-caption-width':left-32},classicCaption((queryReference?'Ref · ':'')+shortLocusGeneName(r),left-32));geneCaption.append(svgNode('title',{},locusGeneName(r)+(queryReference?' · '+(window.GCFSyntenyReview.referenceAccessions?.(r)||[]).join(' / '):'')));captions.append(geneCaption);
   const focusBp=fits[index].window[1]-fits[index].window[0];
   const sizeText=focusBp>=1e6?`${(focusBp/1e6).toFixed(2)} Mb context`:`${Math.round(focusBp/1000)} kb context`;
   const size=svgNode('text',{x:16,y:y+17,'font-size':11,fill:'#657b89','pointer-events':'all'},sizeText);
@@ -740,23 +790,23 @@ function clusterNeighborhoodDiagram(rows,edgesByRow){
   const span=svgNode('g',{'data-window-row':index,'aria-label':`${speciesName(r)} displayed window ${r.contig}:${r.window_start}–${r.window_end}`});
   span.append(svgNode('rect',{x:wl,y:y-1,width:wr-wl,height:2,fill:'#d4dfe7'}));backdrop.append(span);
   for(const segment of []){const range=groupRange(r,[segment]);backdrop.append(svgNode('rect',{x:bx(range[0]),y:y-10,width:(range[1]-range[0])*pxPerBp,height:20,fill:'#f4dfdc','data-selected-interval':index,'data-highlight-kind':segment.kind,'data-start':segment.start,'data-end':segment.end}))}
-  for(const [side,x,coord,hidden]of [['left',wl,Math.round((r.anchor_start+r.anchor_end)/2+window[0]*(r.strand==='-'?-1:1)),layout.hiddenLeft],['right',wr,Math.round((r.anchor_start+r.anchor_end)/2+window[1]*(r.strand==='-'?-1:1)),layout.hiddenRight]]){
+  for(const [side,x,coord,hidden]of [['left',wl,Math.round((r.anchor_start+r.anchor_end)/2+visibleWindow[0]*(r.strand==='-'?-1:1)),layout.hiddenLeft],['right',wr,Math.round((r.anchor_start+r.anchor_end)/2+visibleWindow[1]*(r.strand==='-'?-1:1)),layout.hiddenRight]]){
    const cap=svgNode('line',{x1:x,x2:x,y1:y-10,y2:y+10,stroke:'#879eac','stroke-width':1.2,'data-window-edge':side,'data-row':index,'data-coordinate':coord});cap.append(svgNode('title',{},`${r.contig}:${coord} · edge of displayed interval`));foreground.append(cap);
    if(hidden)cap.append(svgNode('title',{},`${hidden} additional groups hidden by the neighbor display limit.`));
   }
 
   // A local ruler uses exactly the same coordinate transform as the arrows.
   // Absolute assembly coordinates remain in edge tooltips, never on this kb axis.
-  const localAxis=svgNode('g',{class:'cluster-row-ruler','data-row':index,'aria-label':`${speciesName(r)}: ${shared?'shared':'independent'} target-relative ruler in kb`,'data-view-start':window[0],'data-view-end':window[1],'data-px-per-bp':pxPerBp,'data-region-id':r.region_id,'data-ruler-center':rulers[index].center}),ay=y+22;
+  const localAxis=svgNode('g',{class:'cluster-row-ruler','data-row':index,'aria-label':`${speciesName(r)}: ${shared?'shared':'independent'} target-relative ruler in kb`,'data-view-start':visibleWindow[0],'data-view-end':visibleWindow[1],'data-px-per-bp':pxPerBp,'data-region-id':r.region_id,'data-ruler-center':rulers[index].center}),ay=y+22;
   localAxis.append(svgNode('line',{x1:wl,x2:wr,y1:ay,y2:ay,stroke:'#b4c2cc','stroke-width':.75}));
-  for(let tick=Math.ceil(window[0]/minor);tick<=Math.floor(window[1]/minor);tick++){
+  for(let tick=Math.ceil(visibleWindow[0]/minor);tick<=Math.floor(visibleWindow[1]/minor);tick++){
    const bp=tick*minor,x=bx(bp),large=tick%5===0;
    localAxis.append(svgNode('line',{x1:x,x2:x,y1:ay,y2:ay+(large?5:3),stroke:'#8a9eaa','stroke-width':.75,'data-ruler-bp':bp,'data-row':index}));
    if(large)localAxis.append(svgNode('text',{x,y:ay+17,'text-anchor':'middle','font-size':10,fill:'#657b89','data-ruler-label':bp},(bp/1000).toLocaleString('en-US')+' kb'));
   }
-  if(shared&&window[0]<=0&&window[1]>=0)backdrop.append(svgNode('line',{x1:bx(0),x2:bx(0),y1:y-44,y2:ay,stroke:'#dcc5c2','stroke-width':1,'stroke-dasharray':'3 3'}));
+  if(shared&&visibleWindow[0]<=0&&visibleWindow[1]>=0)backdrop.append(svgNode('line',{x1:bx(0),x2:bx(0),y1:y-44,y2:ay,stroke:'#dcc5c2','stroke-width':1,'stroke-dasharray':'3 3'}));
   foreground.append(localAxis);
-  const lanes=[[],[]],items=groups.map(group=>{const all=classicStructures(r,group),preferred=all.find(g=>g[0].source==='annotation')||[...all].sort((a,b)=>(b[0].protein_length||0)-(a[0].protein_length||0))[0],range=groupRange(r,preferred||group),cx=bx((Math.max(range[0],window[0])+Math.min(range[1],window[1]))/2),name=clusterGeneSymbol(group),badge=clusterSourceBadge(group);return{group,name,badge,cx,w:measure(name)+badge.length*6+12,range,preferred}}).filter(i=>i.range[1]>=window[0]&&i.range[0]<=window[1]);
+  const lanes=[[],[]],items=groups.map(group=>{const all=classicStructures(r,group),preferred=all.find(g=>g[0].source==='annotation')||[...all].sort((a,b)=>(b[0].protein_length||0)-(a[0].protein_length||0))[0],range=groupRange(r,preferred||group),cx=bx((Math.max(range[0],visibleWindow[0])+Math.min(range[1],visibleWindow[1]))/2),name=clusterGeneSymbol(group),badge=clusterSourceBadge(group);return{group,name,badge,cx,w:measure(name)+badge.length*6+12,range,preferred}}).filter(i=>i.range[1]>=visibleWindow[0]&&i.range[0]<=visibleWindow[1]);
   if(shared&&items.length<groups.length){
    const offscreen=groups.length-items.length;
    const badge=svgNode('text',{x:right-5,y:y+15,'text-anchor':'end','font-size':10,fill:'#657b89',class:'classic-outside-view','data-outside-count':offscreen},`${offscreen} beyond view`);
@@ -768,48 +818,69 @@ function clusterNeighborhoodDiagram(rows,edgesByRow){
    if(item.name&&x0>=left&&x1<=right)for(let lane=0;lane<2;lane++)if(lanes[lane].every(p=>x1<=p[0]||x0>=p[1])){lanes[lane].push([x0,x1]);item.lane=lane;break}
   }
   for(const item of items){const {group,name,w,labelX,cx,lane,badge}=item;
-   const range=groupRange(r,group),x0=bx(Math.max(range[0],window[0])),x1=bx(Math.min(range[1],window[1])),x=(x0+x1)/2,gid=group[0].gene_group,isTarget=group.some(m=>m.overlaps_anchor),matches=index?(edgesByRow[index]||[]).filter(e=>e.to===gid):[],keys=index?[...new Set(matches.map(e=>e.from))]:[gid];
-   const uncertain=index?matches.some(e=>e.kind==='unresolved'):edgesByRow.some(es=>es.some(e=>e.from===gid&&e.kind==='unresolved'));
-   const matchedKey=index?matches.find(e=>e.kind==='retained'&&palette.has(e.from))?.from:gid,color=isTarget?'#c56861':palette.get(matchedKey)||'#a0b4c0';
+   const range=groupRange(r,group),x0=bx(Math.max(range[0],visibleWindow[0])),x1=bx(Math.min(range[1],visibleWindow[1])),x=(x0+x1)/2,gid=group[0].gene_group,isTarget=group.some(m=>m.overlaps_anchor),keys=[index+'|'+gid];
+   const uncertain=false;
+   const color=isTarget?'#c56861':'#a0b4c0';
    const split=false;
-   const structures=classicStructures(r,group),node=svgNode('g',{tabindex:0,class:'gene-arrow inspectable','aria-label':groupLabel(group)+' · '+badge,'data-row':index,'data-gene-group':gid,'data-model-ids':group.map(m=>m.model_id).join(' '),'data-match-type':isTarget?'target':uncertain?'unresolved':palette.has(matchedKey)?'retained':'none'});
+   const structures=classicStructures(r,group),node=svgNode('g',{tabindex:0,class:'gene-arrow inspectable','aria-label':groupLabel(group)+' · '+badge,'data-row':index,'data-gene-group':gid,'data-model-ids':group.map(m=>m.model_id).join(' '),'data-match-type':isTarget?'target':'none'});
    node.append(svgNode('title',{},`${groupLabel(group)} · ${badge}\n${group.map(m=>`${m.source} · ${m.original_model} · ${m.contig}:${m.start}–${m.end} (${m.strand})${m.diagnostic_fragment?' · '+m.filter_reason+' · display only':''}`).join('\n')}\nArrow length is the genomic model span, including introns. Filled and outlined arrows distinguish annotation and Tiberius. All alternative models remain available in the gene card. Click a selected-locus gene for models.`));if(split){node.dataset.splitPrediction='true';node.append(svgNode('title',{},group.some(m=>m.reconstruction?.resolves_boundary_conflict)?'The full reference-backed model is reconstructed from a spliced transcript; raw Tiberius ORFs are retained as fragmentary alternatives.':'Possible split prediction: separate Tiberius ORFs recover one annotated CDS. They are not a validated merged transcript.'))}foreground.append(node);register(node,keys);
    structures.forEach(members=>{
-    const m=members[0],range=groupRange(r,[m]),a=bx(Math.max(range[0],window[0])),b=bx(Math.min(range[1],window[1]));if(b<=a)return;
+    const m=members[0],range=groupRange(r,[m]),a=bx(Math.max(range[0],visibleWindow[0])),b=bx(Math.min(range[1],visibleWindow[1]));if(b<=a)return;
     const source=rulerSourceBadge(members),yy=y+(badge==='A/T'?(source==='T'?1.5:source==='A'?-1.5:0):0),tip=Math.min(5,(b-a)*.4),forward=m.strand===r.strand,half=5;
     const points=!['+','-'].includes(m.strand)?`${a},${yy-half} ${b},${yy-half} ${b},${yy+half} ${a},${yy+half}`:forward?`${a},${yy-half} ${b-tip},${yy-half} ${b},${yy} ${b-tip},${yy+half} ${a},${yy+half}`:`${b},${yy-half} ${a+tip},${yy-half} ${a},${yy} ${a+tip},${yy+half} ${b},${yy+half}`;
-    const shape=svgNode('polygon',{points,class:'gene-span-arrow','data-rendered-bp':Math.min(range[1],window[1])-Math.max(range[0],window[0]),'data-rendered-px':b-a,'data-model-ids':members.map(m=>m.model_id).join(' '),'data-source-badge':source,'data-start':Math.max(m.start,r.window_start),'data-end':Math.min(m.end,r.window_end),fill:m.context_only?'white':color,'fill-opacity':source==='T'?.16:source==='A'?.8:1,stroke:uncertain?'#bc8c35':source==='T'&&!isTarget&&!palette.has(matchedKey)?'#627f90':color,'stroke-width':source==='T'?1.8:1.1,'stroke-dasharray':m.diagnostic_fragment?'3 2':m.context_only?'2 1':'none','data-filtered':!!m.diagnostic_fragment,'data-includes-introns':(m.cds_blocks||[]).length>1});
+    const shape=svgNode('polygon',{points,class:'gene-span-arrow','data-rendered-bp':Math.min(range[1],visibleWindow[1])-Math.max(range[0],visibleWindow[0]),'data-rendered-px':b-a,'data-model-ids':members.map(m=>m.model_id).join(' '),'data-source-badge':source,'data-start':Math.max(m.start,r.window_start),'data-end':Math.min(m.end,r.window_end),fill:m.context_only?'white':color,'fill-opacity':source==='T'?.16:source==='A'?.8:1,stroke:uncertain?'#bc8c35':source==='T'&&!isTarget?'#627f90':color,'stroke-width':source==='T'?1.8:1.1,'stroke-dasharray':m.diagnostic_fragment?'3 2':m.context_only?'2 1':'none','data-filtered':!!m.diagnostic_fragment,'data-includes-introns':(m.cds_blocks||[]).length>1});
     shape.append(svgNode('title',{},members.map(m=>m.source+' '+m.original_model).join(' / ')+` · ${m.start}–${m.end} · ${m.span_origin}`));node.append(shape);for(const original of members)pos.byModel.set(original.model_id,{x:(a+b)/2,x0:a,x1:b,y,name:groupLabel(group)});
-    for(const [side,clipped,cx]of [['left',range[0]<window[0],a],['right',range[1]>window[1],b]])if(clipped){const cut=svgNode('path',{d:`M ${cx-2} ${y+8} l 4 -16`,stroke:'#6b5262','stroke-width':1.2,'data-clipped-gene':side,'data-row':index,'data-gene-group':gid});cut.append(svgNode('title',{},'Model continues outside the DNA window.'));node.append(cut)}
+    for(const [side,clipped,cx]of [['left',range[0]<visibleWindow[0],a],['right',range[1]>visibleWindow[1],b]])if(clipped){const cut=svgNode('path',{d:`M ${cx-2} ${y+8} l 4 -16`,stroke:'#6b5262','stroke-width':1.2,'data-clipped-gene':side,'data-row':index,'data-gene-group':gid});cut.append(svgNode('title',{},'Model continues outside the DNA window.'));node.append(cut)}
    });
    if(lane>=0){const ly=y-20-lane*19,label=svgNode('g',{class:'cluster-gene-label','data-row':index,'data-left':labelX-w/2-3,'data-right':labelX+w/2+3,'data-top':ly-14,'data-bottom':ly+2});
     const text=svgNode('text',{x:labelX,y:ly,'text-anchor':'middle','font-family':'system-ui','font-size':12,'font-weight':500,fill:'#2d4656','paint-order':'stroke',stroke:'white','stroke-width':3,'stroke-linejoin':'round'},name);text.append(svgNode('tspan',{'font-size':10,fill:'#738591'},' '+badge));label.append(text,svgNode('title',{},groupLabel(group)));node.append(label);
    }
    const inspect=()=>inspectReviewGene(r,gid);
    node.addEventListener('click',inspect);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect()}});
-   pos.set(gid,{x:cx,x0:bx(Math.max(item.range[0],window[0])),x1:bx(Math.min(item.range[1],window[1])),y,name:groupLabel(group)});
+   pos.set(gid,{x:cx,x0:bx(Math.max(item.range[0],visibleWindow[0])),x1:bx(Math.min(item.range[1],visibleWindow[1])),y,name:groupLabel(group)});
   }
   if(!layout.anchor.length)foreground.append(svgNode('text',{x:center,y:y+17,'font-size':11,'text-anchor':'middle',fill:'#8d645c','data-match-type':'empty-anchor'},emptyAnchorMessage(r)));
  });
- const rowEdges=rows.map((r,i)=>i?(edgesByRow[i]||[]):groupsByRow[0].map(g=>({from:g[0].gene_group,to:g[0].gene_group,kind:'candidate'})));
- for(let i=1;i<rows.length;i++){
-  const seen=new Set();
-  for(const a of rowEdges[i-1])for(const b of rowEdges[i]){
-   if(a.from!==b.from)continue;const find=(map,edge,other)=>map.byModel.get(edge.evidence?.model_a)||map.byModel.get(edge.evidence?.model_b)||map.byModel.get(other.evidence?.model_a)||map.byModel.get(other.evidence?.model_b)||map.get(edge.to),p=find(positions[i-1],a,b),q=find(positions[i],b,a),key=[a.to,b.to,a.from].join(':');if(!p||!q||seen.has(key))continue;seen.add(key);
-   const kind=a.kind==='unresolved'||b.kind==='unresolved'?'unresolved':a.kind==='control'||b.kind==='control'?'control':a.kind==='target'||b.kind==='target'?'target':'retained',color=kind==='target'?'#c56861':kind==='unresolved'?'#bc8c35':palette.get(a.from)||'#8ca6b8',y0=p.y+7,y1=q.y-7,dy=y1-y0;
-   const path=svgNode('path',{d:`M ${p.x} ${y0} C ${p.x} ${y0+dy*.4}, ${q.x} ${y1-dy*.4}, ${q.x} ${y1}`,fill:'none',stroke:color,'stroke-opacity':.45,'stroke-width':1,'stroke-dasharray':kind==='retained'?'none':kind==='control'?'5 3':'2 3',class:'neighbor-link',tabindex:0,'data-link-kind':kind,'data-candidate-gene':a.from,'data-from-row':i-1,'data-to-row':i});
-   const evidence=[...new Set([a.evidence,b.evidence].filter(Boolean).map(e=>['model_a','model_b'].map(k=>{const m=models.get(e[k]);return speciesName(regions.get(m.region_id))+' '+m.source+' '+m.original_model}).join(' ↔ ')))].join('; ');
-   path.append(svgNode('title',{},`${p.name} ↔ ${q.name} · ${kind==='control'?'same-assembly control':kind==='target'?'target similarity, not a neighbor anchor':kind==='unresolved'?'unresolved assignment':'protein correspondence; orthology unverified'}${evidence?' · Evidence: '+evidence:''}. The curve connects the corresponding gene models.${i>1?' Both rows share a selected-locus correspondence, not a direct pairwise test.':''}`));links.append(path);register(path,[a.from]);
+ // Gather exact displayed matches once, then show nonbranching paths instead
+ // of redrawing every pairwise arc of the same correspondence.
+ const candidates=[];
+ for(const edge of comparisonEdges(rows)){
+   const i=edge.fromRow,j=edge.toRow;
+   const match=edge.evidence,endpoint=(map,region,gene)=>{
+    for(const id of [match?.model_a,match?.model_b])if(models.get(id)?.region_id===region.region_id&&map.byModel.has(id))return map.byModel.get(id);
+    return map.get(gene);
+   },p=endpoint(positions[i],rows[i],edge.from),q=endpoint(positions[j],rows[j],edge.to);
+   if(!p||!q)continue;
+   candidates.push({...edge,fromNode:{id:i+'|'+edge.from,row:i,gene:edge.from,position:p},toNode:{id:j+'|'+edge.to,row:j,gene:edge.to,position:q}});
+ }
+ const chains=singlePassSyntenyChains(candidates);
+ for(const [index,chain]of chains.entries()){
+  const kind=chain.edges.some(e=>e.kind==='unresolved')?'unresolved':chain.edges.some(e=>e.kind==='control')?'control':chain.edges.some(e=>e.kind==='target')?'target':'retained';
+  const gap=chain.edges.some(e=>e.toNode.row>e.fromNode.row+1),color=kind==='target'?'#c56861':kind==='unresolved'?'#bc8c35':colors[index%colors.length];
+  const first=chain.nodes[0].position;let geometry=`M ${first.x} ${first.y+7}`;
+  for(const [step,edge]of chain.edges.entries()){
+   const p=edge.fromNode.position,q=edge.toNode.position,y0=p.y+7,y1=q.y-7,dy=y1-y0;
+   if(step)geometry+=` L ${p.x} ${y0}`;
+   geometry+=` C ${p.x} ${y0+dy*.4}, ${q.x} ${y1-dy*.4}, ${q.x} ${y1}`;
+  }
+  const id='synteny-chain-'+index,path=svgNode('path',{d:geometry,fill:'none',stroke:color,'stroke-opacity':.65,'stroke-width':1.2,'stroke-dasharray':kind==='retained'&&!gap?'none':kind==='control'?'5 3':gap&&kind!=='unresolved'?'4 4':'2 3',class:'neighbor-link synteny-chain',tabindex:0,'data-chain-id':id,'data-link-kind':kind,'data-from-row':chain.nodes[0].row,'data-to-row':chain.nodes.at(-1).row,'data-chain-nodes':JSON.stringify(chain.nodes.map(n=>n.id)),'data-chain-rows':JSON.stringify(chain.nodes.map(n=>n.row)),'data-evidence-keys':JSON.stringify(chain.edges.map(e=>e.key)),'data-model-pairs':JSON.stringify(chain.edges.map(e=>e.evidence?[e.evidence.model_a,e.evidence.model_b]:[])),'data-gap-rows':String(gap),'data-omitted-alternatives':chain.omittedAlternatives});
+  const evidence=chain.edges.map(e=>e.evidence?[e.evidence.model_a,e.evidence.model_b].map(id=>{const m=models.get(id);return speciesName(regions.get(m.region_id))+' '+m.source+' '+m.original_model}).join(' ↔ '):'same-assembly control').join('; ');
+  path.append(svgNode('title',{},`${chain.nodes.map(n=>n.position.name).join(' → ')} · ${kind==='target'?'target similarity, not a neighbor anchor':kind==='unresolved'?'unresolved correspondence':'protein correspondence; orthology unverified'}. One path; every step retains its own saved evidence: ${evidence}.${gap?' Dashed gaps skip rows without an assigned member; no gene in those rows is implied.':''}${chain.omittedAlternatives?' Alternative saved matches remain in the pair details.':''}`));
+  links.append(path);const chainKeys=chain.nodes.map(n=>n.id);register(path,chainKeys);
+  for(const member of chain.nodes){
+   const item=interactive.find(item=>item.node.classList.contains('gene-arrow')&&Number(item.node.dataset.row)===member.row&&item.node.dataset.geneGroup===member.gene);
+   if(!item)continue;item.keys=chainKeys;item.node.dataset.chainId=id;
+   const target=item.node.dataset.matchType==='target',geneColor=target?'#c56861':color;
+   if(!target)item.node.dataset.matchType=kind;
+   for(const shape of item.node.querySelectorAll('.gene-span-arrow')){if(shape.getAttribute('fill')!=='white')shape.setAttribute('fill',geneColor);shape.setAttribute('stroke',geneColor)}
   }
  }
  foreground.append(svgNode('text',{x:(left+right)/2,y:height-10,'text-anchor':'middle','font-size':11,fill:'#657b89'},shared?'Shared kb ruler · targets align at 0 · zoom out for more context':'Each locus has its own kb ruler · hover for gene names'));
  return svg;
 }
 
-
  return {root,render:renderPane,compare,current,settings,restore,comparisonRows,diagramModels,diagramPairs,diagramGroups,neighborhood,anchorHighlights,refreshGeneLabels,refreshReviewScope};
 }
-
 
 const pane = document.getElementById('comparison1');
 for (const node of pane.querySelectorAll('[id]')) node.dataset.control = node.id;
