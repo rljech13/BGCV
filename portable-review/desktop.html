@@ -74,7 +74,7 @@ function loadState(target){
  const demo=window.BGCV_SAVED_DEMO;
  if(!demo)return request(statePath(target));
  const targets=Object.keys(demo.targets).sort();
- if(!Object.hasOwn(demo.targets,target))target=targets[0];
+ if(!Object.hasOwn(demo.targets,target))target=Object.hasOwn(demo.targets,demo.default_target)?demo.default_target:targets[0];
  return {saved:true,name:demo.name,targets,target,pages:demo.targets[target]};
 }
 async function request(path,options){

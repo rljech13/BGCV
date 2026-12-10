@@ -53,6 +53,20 @@ class SavedSyntenyExport(unittest.TestCase):
                 self.assertIn('bgcvSelectSavedSynteny(', page)
                 self.assertTrue((root/'saved-synteny-route.js').is_file())
 
+    def test_current_synteny_renderer_preserves_the_saved_input(self):
+        data = 'const payload={"panel":{"test":"unchanged"}};'
+        old = (
+            '<style>#comparison1{color:black}</style>'
+            '<section id="comparison1"><p>Old controls</p></section>'
+            '<script>' + data + 'function createComparisonPane(){}\n'
+            "const pane = document.getElementById('comparison1');</script>"
+        )
+        page = exporter.use_current_synteny_renderer(old)
+        self.assertIn(data, page)
+        self.assertIn('<option value="fit" selected>Fit each locus', page)
+        self.assertIn('function clusterNeighborhoodDiagram(', page)
+        self.assertIn("const pane = document.getElementById('comparison1');", page)
+
     def test_changed_stage2_cds_or_pair_is_rejected(self):
         for field in ['cds','match','annotation']:
             with self.subTest(field=field),tempfile.TemporaryDirectory() as folder:

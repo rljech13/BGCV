@@ -182,8 +182,10 @@ cell to open the score components for that assembly.
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
 
-For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-07/BGCV-manuscript-demo-heatmap.zip),
-extract it and run `python3 open-demo.py` from the extracted folder.
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-10/BGCV-manuscript-demo.zip),
+extract it and run `python3 open-demo.py` from the extracted folder. The
+[manuscript release](https://github.com/rljech13/BGCV/releases/tag/manuscript-demo-2026-12-10)
+records the code and web snapshot used to package the demo.
 
 <details>
 <summary>Open an existing saved project with Docker</summary>

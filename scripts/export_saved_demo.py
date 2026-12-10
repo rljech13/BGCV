@@ -235,6 +235,38 @@ def model_report(manifest, page, directory, gene):
     write_html(directory / "report.html", write_snapshot(text, MODEL_CSS))
 
 
+def use_current_synteny_renderer(text):
+    """Render the saved evidence with the shared BGCV comparison pane."""
+    assets = Path(__file__).resolve().parents[1] / "genecontext"
+    template = (assets / "stage2_review.txt").read_text()
+    pane_start = '<section id="comparison1"'
+    pane_code = "function createComparisonPane("
+    pane_mount = "const pane = document.getElementById('comparison1');"
+    if pane_start not in text:
+        return text
+
+    def section(html):
+        start = html.index(pane_start)
+        return start, html.index("</section>", start) + len("</section>")
+
+    start, end = section(text)
+    source_start, source_end = section(template)
+    text = text[:start] + template[source_start:source_end] + text[end:]
+    start = text.index(pane_code)
+    end = text.index(pane_mount, start)
+    boundary = template.index("const comparisons=[]")
+    footer = template[template.index("__CLUSTER__") + len("__CLUSTER__"):boundary]
+    comparison = (assets / "stage2_neighborhood.txt").read_text() + "\n"
+    comparison += (assets / "stage2_cluster.txt").read_text() + footer
+    text = text[:start] + comparison + "\n" + text[end:]
+
+    css = template.split("<style>", 1)[1].split("</style>", 1)[0]
+    start = text.index("<style>") + len("<style>")
+    tail = text.find("body{background:white} section.comparison-pane", start, text.index("</style>", start))
+    end = tail if tail >= 0 else text.index("</style>", start)
+    return recolor_html(text[:start] + css + "\n" + text[end:])
+
+
 def stage2_synteny_reports(data, manifest, genes, reports):
     """Export native models and matches verified against the Stage 2 checkpoint."""
     total_models = total_pairs = 0
@@ -320,7 +352,7 @@ updateScoreLink();
 </script>'''.replace('PANEL', javascript_json(gene), 1)
         text = text.replace('</html>', tail+'</html>', 1)
         directory = reports/gene/'synteny'
-        write_html(directory/'report.html', text)
+        write_html(directory/'report.html', use_current_synteny_renderer(text))
         write(directory/'provenance.json', json.dumps(provenance, indent=2)+'\n')
         total_models += len(context['models']); total_pairs += len(context['neighbor_pairs'])
     write(reports.parent / "saved-synteny-route.js",
@@ -620,7 +652,11 @@ def export(args):
                            site / "reports" / "score", args.asset_root)
     shell = Path(__file__).resolve().parents[1] / "portable-review" / "desktop.html"
     template = shell.read_text(encoding="utf-8")
-    state = javascript_json({"name": project["name"], "targets": pages})
+    demo = {"name": project["name"], "targets": pages}
+    default = project.get("default_target")
+    if isinstance(default, str) and default in pages:
+        demo["default_target"] = default
+    state = javascript_json(demo)
     write(site / "index.html", template.replace(
         "</head>", f"<script>window.BGCV_SAVED_DEMO = {state};</script></head>", 1
     ))
