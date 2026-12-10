@@ -4,19 +4,34 @@ const path = require('node:path');
 const {JSDOM} = require('jsdom');
 
 const template = fs.readFileSync(path.join(__dirname, '../scripts/saved_reference_scores.html'), 'utf8');
+const alignmentView = fs.readFileSync(path.join(__dirname, '../scripts/saved_alignment_view.js'), 'utf8');
 const score = {B: 10, A: 15, S: 20, D: 5, total: 50, status: 'scored'};
 const rows = ['assembly-a', 'assembly-b'].map((assembly, i) => ({
   panel: 'DND1', assembly, species: 'Species ' + (i + 1), model_id: 'model-' + i,
-  model_label: 'model-' + i, source: 'retained', links: {},
+  model_label: 'model-' + i, source: 'retained', links: i ? {
+    alignment_fasta: 'assets/alignment.faa', structure_preview: 'assets/preview.jpg',
+    structure_link: 'assets/viewer.html',
+  } : {},
   scores: {chicken: score, human: score},
 }));
 const data = {rows, groups: [{panel: 'DND1', group: 'PGC'}], counts: {chicken: 2, human: 2}};
 
 (async () => {
-  const dom = new JSDOM(template.replace('/* SCORE_DATA */ null', JSON.stringify(data)), {
+  const report = template.replace('/* SAVED_ALIGNMENT_VIEW */', alignmentView)
+    .replace('/* SCORE_DATA */ null', JSON.stringify(data));
+  const dom = new JSDOM(report, {
     url: 'https://example.test/reports/score/report.html#assembly/DND1/assembly-b',
     runScripts: 'dangerously',
-    beforeParse(window) { window.scrollTo = () => {}; },
+    beforeParse(window) {
+      window.scrollTo = () => {};
+      window.fetch = async url => {
+        if (url.endsWith('saved-model-trees.json')) {
+          return {ok: true, json: async () => ({DND1: [{svg:'tree.svg',newick:'tree.nwk', labels:{'model-1':'Species 2'}}]})};
+        }
+        assert.equal(url, 'assets/alignment.faa');
+        return {ok: true, text: async () => '>model-1\nAAA\n>model-0\nATA\n'};
+      };
+    },
   });
   const {window} = dom;
   const doc = window.document;
@@ -36,6 +51,28 @@ const data = {rows, groups: [{panel: 'DND1', group: 'PGC'}], counts: {chicken: 2
   await switchView('gene-link');
   assert.equal(byId('assembly').value, 'assembly-b');
   assert.match(byId('card').textContent, /Species 2/);
+  assert.equal(byId('card').querySelector('[data-component="total"]').textContent, '50.00/100');
+  assert.equal(byId('card').querySelector('[data-component="A"]').textContent, '15.00/25');
+  assert.equal(byId('card').querySelector('.tree-scroll img').getAttribute('src'), '../DND1/models/tree.svg');
+  assert.equal(byId('card').querySelector('.structure-preview img').getAttribute('src'), 'assets/preview.jpg');
+  const button = byId('card').querySelector('.card-evidence button');
+  assert.equal(byId('card').querySelector('.structure-viewer'), null);
+  button.click();
+  assert.equal(byId('card').querySelector('.structure-viewer').getAttribute('src'), 'assets/viewer.html');
+  button.click();
+  const details = [...doc.querySelectorAll('#card details')].find(section => section.querySelector('summary').textContent === 'Protein alignment');
+  details.open = true;
+  await new Promise(resolve => window.setTimeout(resolve, 10));
+  assert.match(details.querySelector('.selected-alignment-row').textContent, /Species 2.*AAA/);
+  assert.equal(details.querySelector('.saved-alignment mark').textContent, 'T');
+  await switchView('heatmap-link');
+  const otherCard = doc.querySelector('#matrix .matrix-cell');
+  const changed = new Promise(resolve => window.addEventListener('hashchange', resolve, {once: true}));
+  otherCard.click();
+  await changed;
+  assert.equal(byId('card').querySelector('.structure-viewer'), null);
+  assert.match(byId('card').textContent, /No saved protein alignment/);
+  assert.match(byId('card').textContent, /No saved structure/);
   assert.equal(byId('overview').hidden, true);
   assert.equal(byId('score-downloads').open, false);
   window.close();

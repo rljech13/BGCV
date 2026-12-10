@@ -31,6 +31,23 @@ th,td{padding:.55rem .65rem;border-bottom:1px solid #D2DCDD;text-align:left} the
 .assembly{display:block;font-size:.8rem;color:#66767B}.pill{display:inline-block;border-radius:5px;background:#F3F5F5;padding:.05rem .4rem;font-size:.81rem}
 summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;font-weight:600;margin-bottom:.35rem}
 .score-s{font-weight:700}.links{margin-top:.8rem}
+.reference-score{border:1px solid #D2DCDD;border-radius:8px;overflow:hidden;margin:.75rem 0}
+.reference-score header{display:flex;justify-content:space-between;gap:.4rem 1rem;align-items:center;flex-wrap:wrap;padding:.55rem .75rem}
+.reference-score h3{margin:0;font-size:.98rem}.reference-score .total{font-size:1.16rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reference-score p{margin:0;padding:.5rem .75rem}.score-components{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem 1rem;margin:0;padding:.65rem .75rem}
+.score-components dt{font-size:.78rem;color:#516269}.score-components dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.card-evidence{display:grid;gap:.7rem;margin-top:.9rem}.card-evidence>details{min-width:0;margin:0;border:1px solid #D2DCDD;border-radius:8px;padding:.4rem .75rem .6rem}
+.card-evidence summary{color:#674670;margin:.3rem 0}.card-evidence figure{margin:.5rem 0}.card-evidence figure img{display:block;max-width:100%;height:auto;margin:auto}
+.card-evidence .tree-scroll{margin:.5rem 0;overflow:auto}.tree-scroll img{min-width:690px;width:100%;max-width:1000px}
+.structure-preview img{max-height:350px;object-fit:contain}.structure-viewer{width:100%;height:460px;border:1px solid #D2DCDD;border-radius:6px;margin-top:.5rem}
+.card-evidence button,.saved-alignment-controls input{font:inherit;color:inherit;background:white;border:1px solid #D2DCDD;border-radius:6px;padding:.25rem .5rem}
+.card-evidence button{cursor:pointer;color:#674670}.saved-alignment-controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.55rem 0}
+.saved-alignment-controls select,.saved-alignment-controls input{width:min(100%,16rem)}
+.saved-alignment{max-height:55vh;overflow:auto;border:1px solid #D2DCDD}.saved-alignment>div{display:flex;min-width:max-content;border-bottom:1px solid #D2DCDD}
+.saved-alignment span{position:sticky;left:0;flex:0 0 min(250px,37vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}
+.saved-alignment code{padding:3px 8px;white-space:pre}.saved-alignment mark{background:#F2E8CA;color:inherit}
+.saved-alignment .selected-alignment-row>span{font-weight:700;background:#EDE5EF}
+@media(max-width:375px){.score-components{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [hidden]{display:none!important}
 .map-legend{display:flex;align-items:center;gap:.45rem 1.1rem;flex-wrap:wrap;color:#66767B;font-size:.86rem;margin:.35rem 0 .9rem}
 .legend-key{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
@@ -54,7 +71,7 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 .matrix-cell span{position:absolute;inset:0;line-height:1}
 .matrix-cell .chicken{clip-path:polygon(0 0,100% 0,0 100%);padding:4px 0 0 5px}
 .matrix-cell .human{clip-path:polygon(100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 5px 4px 0}
-.matrix-cell .na{font-size:.68rem}
+.matrix-cell .na,.matrix-cell .partial{font-size:.68rem}
 @media(max-width:560px){main{padding:12px}.box{padding:.75rem}th,td{padding:.43rem .35rem}}
 </style>
 </head>
@@ -65,7 +82,7 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 </nav>
 <div class="score-utilities">
 <a id="project-link" href="../../index.html" target="_top" hidden>Back to study</a>
-<details id="score-downloads"><summary>Downloads</summary><div class="score-file-list"><a href="scores.tsv" download>Score table (TSV)</a></div></details>
+<details id="score-downloads"><summary>Downloads</summary><div class="score-file-list"><a href="scores.tsv" download>Score table (TSV)</a><a href="Figure_2.pdf" download>Figure 2 (PDF)</a><a href="figure2_comparison_coverage.tsv" download>Coverage table (TSV)</a></div></details>
 </div>
 </header>
 <main>
@@ -76,9 +93,15 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <div class="map-legend">
 <span class="legend-key"><span class="ramp chicken" aria-hidden="true"></span> Chicken (upper left), 0–100</span>
 <span class="legend-key"><span class="ramp human" aria-hidden="true"></span> Human (lower right), 0–100</span>
-<span>R = self-comparison · NA = unavailable · Blank = no scored model · Outline = targeted recovery</span>
+<span>R = self-comparison · NA = unavailable · Blank = no scored model · Outline = targeted candidate · Pale /50 = partial B+A</span>
 </div>
 <div class="scroll" tabindex="0" aria-label="Scrollable study heatmap"><table class="matrix" id="matrix" aria-labelledby="overview-title"></table></div>
+</section>
+<section id="alternate-nanos3" class="box" aria-labelledby="alternate-title" hidden>
+<h2 id="alternate-title">NANOS3 candidates from alternate assemblies</h2>
+<p class="muted">These comparisons use assemblies outside the 17-assembly matrix. B and A contribute up to 50 points.</p>
+<div class="scroll"><table id="alternate-scores"><thead><tr><th scope="col">Candidate</th><th scope="col">Scored assembly</th><th scope="col">Coding model</th><th scope="col" class="number">Chicken B+A</th><th scope="col" class="number">Human B+A</th></tr></thead><tbody></tbody></table></div>
+<p><a href="figure2_nanos3_alternate_assemblies.tsv" download>Download alternate-assembly scores</a></p>
 </section>
 <div id="gene-view" hidden>
 <section class="box filters" aria-label="Select a comparison">
@@ -88,17 +111,18 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <section class="box" id="card" aria-live="polite"></section>
 <section class="box" aria-labelledby="results-title">
 <h2 id="results-title">Scores by assembly</h2>
-<div class="scroll"><table><thead><tr><th scope="col">Species and assembly</th><th scope="col">Model</th><th scope="col" class="number chicken">Chicken / 100</th><th scope="col" class="number human">Human / 100</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th scope="col">Species and assembly</th><th scope="col">Model</th><th scope="col" class="number chicken">Chicken</th><th scope="col" class="number human">Human</th></tr></thead><tbody id="results"></tbody></table></div>
 <p class="muted">R marks a reference self-comparison. NA marks an unavailable comparison.</p>
 </section>
 </div>
 </main>
 <script>
 'use strict';
+/* SAVED_ALIGNMENT_VIEW */
 const data = /* SCORE_DATA */ null;
 const refs = {chicken: 'Chicken', human: 'Human'};
-const sourceLabels = {retained:'Reviewed model', reference:'Reference sequence', targeted:'Targeted recovery', unscored:'No scored model'};
-const componentLabels = {B:'Sequence / 25', A:'Alignment / 25', S:'Synteny / 25', D:'Structure / 25', total:'Total / 100'};
+const sourceLabels = {retained:'Reviewed model', reference:'Reference sequence', targeted:'Targeted recovery', partial_candidate:'Provisional candidate', unscored:'No scored model'};
+const componentLabels = {B:'Sequence (B)', A:'Alignment (A)', S:'Synteny (S)', D:'Structure (D)'};
 const panelSelect = document.getElementById('panel');
 const assemblySelect = document.getElementById('assembly');
 const card = document.getElementById('card');
@@ -138,13 +162,16 @@ function navigate(row) { location.hash = assemblyHash(row); }
 function reason(score) {
   if (score.status === 'reference_species_excluded') return 'Reference self-comparison';
   if (score.status === 'no_scored_model') return 'No scored model';
+  if (score.status === 'partial_B_A') return number(score.partial) + ' / ' + score.assessed_max + ' · B+A; synteny and structure unassessed';
   return score.status === 'scored' ? '' : score.status.replaceAll('_',' ');
 }
 function displayTotal(score) {
+  if (score.partial !== undefined) return Math.round(score.partial) + '/' + score.assessed_max;
   if (score.total !== null) return String(Math.round(score.total));
   return score.status === 'reference_species_excluded' ? 'R' : 'NA';
 }
 function scoreColor(score, ref) {
+  if (score.partial !== undefined) return '#eaf0f3';
   if (score.total === null) return score.status === 'reference_species_excluded' ? '#fff' : '#d2dcdd';
   const value = Math.round(score.total);
   const [light,dark] = ramps[ref];
@@ -179,14 +206,14 @@ function renderMatrix() {
       for (const [assembly] of assemblies) {
         const row = byAssembly.get(assembly);
         const td = add(tr,'td');
-        const cell = add(td,'a',undefined,row.source==='targeted' ? 'matrix-cell targeted' : 'matrix-cell');
+        const cell = add(td,'a',undefined,['targeted','partial_candidate'].includes(row.source) ? 'matrix-cell targeted' : 'matrix-cell');
         cell.href = `#${assemblyHash(row)}`;
         const parts = [`${row.panel} · ${row.species}`];
         if (row.source==='unscored') parts.push('No scored model');
         else for (const [ref,title] of Object.entries(refs)) {
           const score = row.scores[ref];
           const display = displayTotal(score);
-          const triangle = add(cell,'span',display,display==='NA' ? `${ref} na` : ref);
+          const triangle = add(cell,'span',display,display==='NA' ? ref + ' na' : score.partial!==undefined ? ref + ' partial' : ref);
           triangle.style.background = scoreColor(score,ref);
           triangle.setAttribute('aria-hidden','true');
           parts.push(`${title}: ${reason(score) || number(score.total)}`);
@@ -221,82 +248,186 @@ function matchDetails(parent, title, score, open) {
     add(row,'td',pair.source_gene); add(row,'td',pair.target_gene); add(row,'td',number(25*pair.weight),'number');
   }
 }
-function addReviewedTree(parent, panel) {
+function getReviewedTrees() {
+  reviewedTreeIndex ||= readEvidence('../../saved-model-trees.json')
+    .then(response => response.json()).catch(error => { reviewedTreeIndex = undefined; throw error; });
+  return reviewedTreeIndex;
+}
+async function readEvidence(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error('HTTP ' + response.status);
+  return response;
+}
+function download(parent, title, url) {
+  link(parent, title, url);
+  parent.lastElementChild.download = '';
+}
+function addReviewedTree(parent, row) {
   const details = add(parent,'details');
+  details.open = true;
   add(details,'summary','Gene tree · final review');
-  details.addEventListener('toggle', async () => {
-    if (!details.open || details.dataset.loaded) return;
-    details.dataset.loaded = 'true';
-    const status = add(details,'p','Opening the saved review tree…');
+  const content = add(details,'div');
+  const status = add(content,'p','Opening the saved review tree…','muted');
+  getReviewedTrees().then(index => {
+    const entries = index[row.panel] || [];
+    const matched = entries.filter(entry => Object.hasOwn(entry.labels || {}, row.model_id));
+    const trees = matched.length ? matched : entries;
+    if (!trees.length) {
+      status.textContent = 'No final review tree is available for this gene.';
+      return;
+    }
+    status.remove();
+    const base = '../' + encodeURIComponent(row.panel) + '/models/';
+    for (const entry of trees) {
+      const figure = add(content,'figure');
+      const caption = add(figure,'figcaption');
+      const label = entry.confirmed ? 'Confirmed in the final review' : 'Reviewed · confirmation not recorded';
+      add(caption,'p',(trees.length > 1 ? entry.group + ' · ' : '') + label,'muted');
+      const scroll = add(figure,'div',undefined,'tree-scroll');
+      scroll.tabIndex = 0;
+      scroll.setAttribute('aria-label','Scrollable gene tree');
+      const image = add(scroll,'img');
+      image.alt = row.panel + ' gene tree from the final review';
+      image.src = base + entry.svg;
+      image.addEventListener('error',() => scroll.replaceWith(add(figure,'p','Unable to display the saved tree image.')),{once:true});
+      download(figure,'Download reviewed Newick',base+entry.newick);
+    }
+  }).catch(() => { status.textContent = 'Unable to load the saved review tree.'; });
+}
+function addStructure(parent, row) {
+  const {structure_link: viewer, structure_preview: preview} = row.links;
+  const details = add(parent,'details');
+  details.open = true;
+  add(details,'summary','Protein structure');
+  if (!viewer && !preview) {
+    add(details,'p','No saved structure is available for this model.','muted');
+    return;
+  }
+  if (preview) {
+    const figure = add(details,'figure',undefined,'structure-preview');
+    const image = add(figure,'img');
+    image.loading = 'lazy';
+    image.alt = 'Predicted protein structure of ' + row.panel + ' · ' + row.species;
+    image.src = preview;
+    image.addEventListener('error',() => image.replaceWith(add(figure,'p','Unable to display the saved structure image.')),{once:true});
+    const caption = row.structure_preview_mode === 'pLDDT' ? 'Prediction confidence (pLDDT)' :
+      row.structure_preview_mode === 'similarity' ? 'Structural comparison · Cα deviation' : '';
+    if (caption) add(figure,'figcaption',caption,'muted');
+  }
+  if (viewer) {
+    const button = add(details,'button','Open interactive 3D');
+    button.type = 'button';
+    button.setAttribute('aria-expanded','false');
+    let frame;
+    button.addEventListener('click',() => {
+      if (frame) {
+        frame.remove();
+        frame = undefined;
+      } else {
+        frame = add(details,'iframe',undefined,'structure-viewer');
+        frame.title = 'Interactive protein structure · ' + row.panel + ' · ' + row.species;
+        frame.src = viewer;
+      }
+      button.setAttribute('aria-expanded',String(Boolean(frame)));
+      button.textContent = frame ? 'Close interactive 3D' : 'Open interactive 3D';
+    });
+  }
+}
+function addAlignment(parent, row) {
+  const details = add(parent,'details');
+  add(details,'summary','Protein alignment');
+  if (!row.links.alignment_fasta) {
+    add(details,'p','No saved protein alignment is available for this model.','muted');
+    return;
+  }
+  const content = add(details,'div');
+  download(content,'Download alignment FASTA',row.links.alignment_fasta);
+  let requested = false;
+  details.addEventListener('toggle',async () => {
+    if (!details.open || requested) return;
+    requested = true;
+    const status = add(content,'p','Opening the saved protein alignment…','muted');
+    status.setAttribute('role','status');
     try {
-      reviewedTreeIndex ||= fetch('../../saved-model-trees.json').then(response => {
-        if (!response.ok) throw Error('HTTP ' + response.status);
-        return response.json();
-      }).catch(error => { reviewedTreeIndex = undefined; throw error; });
-      const entries = (await reviewedTreeIndex)[panel] || [];
-      if (!entries.length) {
-        status.textContent = 'No final review tree is available for this gene.';
-        return;
-      }
-      status.remove();
-      const base = '../' + encodeURIComponent(panel) + '/models/';
-      for (const entry of entries) {
-        const figure = add(details,'figure');
-        figure.style.cssText = 'margin:12px 0;overflow:auto';
-        const caption = add(figure,'figcaption');
-        const label = entry.confirmed ? 'Confirmed in the final review.' : 'Reviewed; confirmation not recorded.';
-        add(caption,'p',(entries.length > 1 ? entry.group + ' · ' : '') + label);
-        link(caption,'Download reviewed Newick',base+entry.newick);
-        caption.lastElementChild.download = '';
-        const image = add(figure,'img');
-        image.alt = panel + ' gene tree from the final review';
-        image.style.cssText = 'width:100%;min-width:650px';
-        image.src = base + entry.svg;
-      }
-    } catch (error) {
-      delete details.dataset.loaded;
-      status.textContent = 'Unable to open the saved review tree. ' + error.message;
+      const labels = Object.fromEntries(rowsByPanel.get(row.panel).filter(entry=>entry.model_id).map(entry=>
+        [entry.model_id,[entry.species,entry.model_label].filter(Boolean).join(' · ')]));
+      const trees = getReviewedTrees().then(index=>index[row.panel] || []).catch(()=>[]);
+      const fasta = readEvidence(row.links.alignment_fasta).then(response=>response.text());
+      const [entries, text] = await Promise.all([trees,fasta]);
+      for (const entry of entries) for (const [id,label] of Object.entries(entry.labels || {})) labels[id] ||= label;
+      viewSavedProteinAlignment(content,status,text,labels,row.model_id);
+    } catch {
+      requested = false;
+      status.textContent = 'Unable to open the saved protein alignment. Close and reopen to retry.';
+      details.addEventListener('toggle',() => { if (!details.open) status.remove(); },{once:true});
     }
   });
+}
+function addReferenceScore(parent, row, ref, title) {
+  const score = row.scores[ref];
+  const section = add(parent,'section',undefined,'reference-score');
+  section.dataset.reference = ref;
+  const header = add(section,'header',undefined,ref);
+  const name = add(header,'h3',title + ' reference');
+  if (score.reference_accession) add(name,'span',score.reference_accession,'assembly');
+  if (score.total === null && score.partial === undefined) {
+    add(section,'p',reason(score),'muted');
+    return;
+  }
+  const total = score.total === null ? number(score.partial) + '/' + score.assessed_max : number(score.total) + '/100';
+  add(header,'strong',total,'total').dataset.component = 'total';
+  const components = add(section,'dl',undefined,'score-components');
+  for (const [key,label] of Object.entries(componentLabels)) {
+    const item = add(components,'div');
+    add(item,'dt',label);
+    const value = add(item,'dd');
+    value.dataset.component = key;
+    const points = score[key] == null ? 'NA' : number(score[key]) + '/25';
+    if (key === 'S' && row.model_id && score.S != null)
+      link(value,points,`#synteny-score/${encodeURIComponent(row.panel)}/${encodeURIComponent(row.model_id)}`);
+    else value.textContent = points;
+  }
+  if (score.partial !== undefined) add(section,'p','Partial score · synteny and structure unassessed','muted');
 }
 function renderCard(row, showSynteny) {
   card.replaceChildren();
   card.dataset.modelId = row.model_id;
   add(card,'h2',`${row.panel} · ${row.species}`);
   add(card,'p',[row.assembly,sourceLabels[row.source],row.model_label].filter(Boolean).join(' · '),'muted');
-  if (row.source === 'unscored') add(card,'p',row.review_status);
-  const scores = add(add(card,'div',undefined,'scroll'),'table');
-  const head = add(add(scores,'thead'),'tr');
-  for (const label of ['Reference',...Object.values(componentLabels)]) add(head,'th',label).scope = 'col';
-  const body = add(scores,'tbody');
-  for (const [ref,title] of Object.entries(refs)) {
-    const score = row.scores[ref];
-    const tr = add(body,'tr');
-    tr.dataset.reference = ref;
-    const th = add(tr,'th',title,ref);
-    th.scope = 'row';
-    if (score.reference_accession) add(th,'span',score.reference_accession,'assembly');
-    if (score.total === null) { add(tr,'td',reason(score)).colSpan = Object.keys(componentLabels).length; continue; }
-    for (const key of Object.keys(componentLabels)) {
-      const td = add(tr,'td',undefined,key === 'S' ? 'number score-s' : 'number');
-      td.dataset.component = key;
-      if (key === 'S' && row.model_id && score.S != null)
-        link(td, number(score[key]), `#synteny-score/${encodeURIComponent(row.panel)}/${encodeURIComponent(row.model_id)}`);
-      else td.textContent = number(score[key]);
-    }
-  }
+  if (['unscored','partial_candidate'].includes(row.source)) add(card,'p',row.review_status);
+  for (const [ref,title] of Object.entries(refs)) addReferenceScore(card,row,ref,title);
   if (showSynteny) add(card,'p','Synteny scores use supported neighboring-gene pairs. Open Stage 2 synteny to explore the prepared loci.');
   for (const [ref,title] of Object.entries(refs)) matchDetails(card,title,row.scores[ref],showSynteny);
-  addReviewedTree(card,row.panel);
+  const evidence = add(card,'div',undefined,'card-evidence');
+  addAlignment(evidence,row);
+  addReviewedTree(evidence,row);
+  addStructure(evidence,row);
   const links = add(card,'nav',undefined,'links');
   links.setAttribute('aria-label','Model evidence');
-  for (const [key,label] of Object.entries({review:'Saved model review',stage2:'Stage 2 synteny',protein_fasta:'Protein FASTA',cds_fasta:'CDS FASTA',alignment_fasta:'Protein alignment',structure_link:'Saved structure'})) {
+  for (const [key,label] of Object.entries({review:'Saved model review',stage2:'Stage 2 synteny',protein_fasta:'Protein FASTA',cds_fasta:'CDS FASTA'}))
     link(links,label,row.links[key]);
-  }
 }
 function render() {
   const [view,panelArg,id] = state();
   const showMatrix = !view || view==='heatmap';
+  const alternates = document.getElementById('alternate-nanos3');
+  alternates.hidden = !data.alternate_nanos3?.length || !(showMatrix || panelArg === 'NANOS3');
+  const alternateBody = alternates.querySelector('tbody');
+  if (!alternates.hidden && !alternateBody.childElementCount) {
+    const models = new Map();
+    for (const score of data.alternate_nanos3 || []) {
+      if (!models.has(score.model_id)) models.set(score.model_id,{...score,scores:{}});
+      models.get(score.model_id).scores[score.reference] = score.earned;
+    }
+    for (const model of models.values()) {
+      const tr = add(alternateBody,'tr');
+      add(tr,'th',model.label).scope='row';
+      const assembly = add(tr,'td');
+      link(assembly,model.scored_assembly,'https://www.ncbi.nlm.nih.gov/datasets/genome/' + model.scored_assembly + '/');
+      add(tr,'td',model.protein_aa + ' aa, ' + model.candidate_status);
+      for (const side of Object.keys(refs)) add(tr,'td',number(Number(model.scores[side])) + '/50','number');
+    }
+  }
   document.querySelector('main').classList.toggle('heatmap-view',showMatrix);
   document.getElementById('overview').hidden = !showMatrix;
   document.getElementById('gene-view').hidden = showMatrix;
@@ -342,7 +473,7 @@ function render() {
     add(add(tr,'td'),'span',sourceLabels[entry.source],'pill');
     for (const ref of Object.keys(refs)) {
       const measurement=entry.scores[ref];
-      const td=add(tr,'td',displayTotal(measurement),`number ${ref}`);
+      const td=add(tr,'td',measurement.total === null ? displayTotal(measurement) : number(measurement.total),`number ${ref}`);
       td.title=reason(measurement) || number(measurement.total);
     }
   }
@@ -352,7 +483,14 @@ assemblySelect.addEventListener('change',()=>{
   const row=data.rows.find(r=>r.panel===panelSelect.value && r.assembly===assemblySelect.value);
   if (row) navigate(row);
 });
-document.getElementById('study-counts').textContent=`${data.counts.chicken} comparisons to chicken · ${data.counts.human} comparisons to human`;
+const coverage = data.coverage;
+document.getElementById('study-counts').textContent = coverage ? [
+  coverage.matrix_status.full + ' full scores',
+  coverage.matrix_status.partial + ' partial',
+  coverage.applicable_without_any_score + ' applicable comparisons without a score',
+  coverage.matrix_status.not_applicable + ' not applicable',
+  coverage.matrix_status.self + ' self-comparisons'
+].join(' · ') : `${data.counts.chicken} comparisons to chicken · ${data.counts.human} comparisons to human`;
 document.documentElement.dataset.scoreTableSha256=data.table_sha256;
 window.addEventListener('hashchange',()=>{
   document.getElementById('score-downloads').open = false;

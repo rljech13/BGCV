@@ -17,7 +17,7 @@ from export_saved_demo import SCORE_DATA, javascript_json, write
 
 REFERENCES = ('chicken', 'human')
 COMPONENTS = ('B', 'A', 'S', 'D')
-ASSETS = ('protein_fasta', 'cds_fasta', 'alignment_fasta', 'structure_link')
+ASSETS = ('protein_fasta', 'cds_fasta', 'alignment_fasta', 'structure_link', 'structure_preview')
 
 
 def tsv(data):
@@ -96,6 +96,8 @@ def reference_records(source, saved, site):
                 raise ValueError(f'Cannot bind saved review to {key}')
             record.update(source='retained', model_label=saved_model.get('transcript') or row['model_id'])
             record['links'] = {k: saved_model[k] for k in ASSETS if saved_model.get(k)}
+            if record['links'].get('structure_preview'):
+                record['structure_preview_mode'] = saved_model.get('structure_preview_mode', '')
             record['links'].update(stage2= f'../{panel}/synteny/report.html?model={row["model_id"]}',
                                    review=f'../{panel}/models/report.html')
         if extra:
@@ -146,15 +148,23 @@ def export_table(rows):
     return output.getvalue().encode()
 
 
-def saved_rows(site):
-    previous_path = site/'reports'/'score'/'report.bgcv'
-    if previous_path.is_file():
-        return json.loads(SCORE_DATA.search(gzip.decompress(previous_path.read_bytes()).decode())[2])['rows']
-    report = previous_path.with_suffix('.html').read_text()
+def archived_rows(path):
+    return json.loads(SCORE_DATA.search(gzip.decompress(path.read_bytes()).decode())[2])['rows']
+
+
+def saved_payload(site):
+    report = (site/'reports'/'score'/'report.html').read_text()
     content = re.search(r'^const data = (\{.*\});$', report, re.M)
     if not content:
         raise ValueError('Missing saved records in the existing score report')
-    rows = json.loads(content[1])['rows']
+    return json.loads(content[1])
+
+
+def saved_rows(site):
+    previous_path = site/'reports'/'score'/'report.bgcv'
+    if previous_path.is_file():
+        return archived_rows(previous_path)
+    rows = saved_payload(site)['rows']
     return [dict(row, transcript=row['model_label'], **row['links']) for row in rows if row['source']=='retained']
 
 
@@ -168,15 +178,43 @@ def export(bundle, site, output):
     if {row['panel'] for row in rows} != {row['panel'] for row in panel_groups}:
         raise ValueError('Heatmap groups do not cover the score panels')
     payload = dict(rows=rows, groups=panel_groups, counts=counts, table_sha256=digest)
-    template = Path(__file__).with_name('saved_reference_scores.html').read_text()
-    score_html = template.replace('/* SCORE_DATA */ null', javascript_json(payload), 1)
-    write(output/'reports'/'score'/'report.html', score_html)
+    write_score_view(site, output, payload)
     write(output/'reports'/'score'/'scores.tsv', table)
+    print(json.dumps(dict(panels=len(panel_groups), cells=len(rows), counts=counts, table_sha256=digest)))
+
+
+def refresh_score_layout(site, output, evidence):
+    """Update the saved viewer and recover verified preview links without recomputing scores."""
+    payload = saved_payload(site)
+    archive = {row['model_id']: row for row in archived_rows(evidence) if row.get('structure_preview')}
+    for row in payload['rows']:
+        original = archive.get(row['model_id'])
+        if not original:
+            continue
+        links = row['links']
+        if (not links.get('structure_link') or links['structure_link'] != original['structure_link']
+                or any(row[key] != original[key] for key in ('panel', 'species', 'assembly'))):
+            raise ValueError(f'Cannot bind the archived structure to {row["model_id"]}')
+        preview = original['structure_preview']
+        if not (site/'reports'/'score'/preview).is_file():
+            raise ValueError('Missing archived structure preview: ' + preview)
+        links['structure_preview'] = preview
+        row['structure_preview_mode'] = original.get('structure_preview_mode', '')
+    write_score_view(site, output, payload)
+
+
+def write_score_view(site, output, payload):
+    template = Path(__file__).with_name('saved_reference_scores.html').read_text()
+    alignment_view = Path(__file__).with_name('saved_alignment_view.js').read_text()
+    score_html = template.replace('/* SAVED_ALIGNMENT_VIEW */', alignment_view, 1)
+    score_html = score_html.replace('/* SCORE_DATA */ null', javascript_json(payload), 1)
+    write(output/'reports'/'score'/'report.html', score_html)
     index = (site/'index.html').read_text()
     config = re.search(r'(window\.BGCV_SAVED_DEMO\s*=\s*)({.*?})(;\s*</script>)', index)
     if not config:
         raise ValueError('Missing saved-demo configuration on the landing page')
     state = json.loads(config[2])
+    rows = payload['rows']
     panels = {row['panel'] for row in rows}
     if not panels <= state['targets'].keys():
         raise ValueError('Saved demo lacks a manuscript panel')
@@ -186,7 +224,6 @@ def export(bundle, site, output):
     shell = Path(__file__).resolve().parents[1] / 'portable-review' / 'desktop.html'
     index = shell.read_text().replace('</head>', f'<script>window.BGCV_SAVED_DEMO = {javascript_json(state)};</script></head>', 1)
     write(output/'index.html', index)
-    print(json.dumps(dict(panels=len(panels), cells=len(rows), counts=counts, table_sha256=digest)))
 
 
 if __name__ == '__main__':
