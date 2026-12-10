@@ -175,6 +175,7 @@ one tab.
    totals used in Figure 2. Open **Gene tree · final review** for the reviewed
    tree and **Download score table** for the full TSV.
 
+Use **Heatmap** and **Gene cards** to switch views without leaving Stage 3.
 Open the [study heatmap](https://rljech13.github.io/BGCV/reports/score/report.html#heatmap)
 to compare all genes and assemblies. Select a gene name to open its card or a
 cell to open the score components for that assembly.
@@ -182,9 +183,9 @@ cell to open the score components for that assembly.
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
 
-For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-10/BGCV-manuscript-demo.zip),
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-10-r2/BGCV-manuscript-demo.zip),
 extract it and run `python3 open-demo.py` from the extracted folder. The
-[manuscript release](https://github.com/rljech13/BGCV/releases/tag/manuscript-demo-2026-12-10)
+[manuscript release](https://github.com/rljech13/BGCV/releases/tag/manuscript-demo-2026-12-10-r2)
 records the code and web snapshot used to package the demo.
 
 <details>

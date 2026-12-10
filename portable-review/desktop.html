@@ -34,7 +34,6 @@ iframe[hidden]{display:none}
 <button id="loci" type="button" disabled>1. Candidate-locus discovery</button>
 <button id="models" type="button" disabled>2. Coding models and context</button>
 <button id="score" type="button" disabled>3. Evidence and scoring</button>
-<button id="study-heatmap" type="button" hidden>Study heatmap</button>
 <button id="continue" type="button" hidden></button>
 </nav>
 <nav id="stage2-views" aria-label="Model review views" hidden>
@@ -100,8 +99,9 @@ function savedNext(){
 function controls(){
  if(!state)return;
  $('stage2-views').hidden=!state.saved||view!=='models';
- $('study-heatmap').hidden=!state.saved||!state.pages.score;
  if(state.saved){
+  $('target-picker').hidden=view==='score';
+  message('activity',view==='score'?'':'Saved manuscript study');
   for(const button of $('stage2-views').querySelectorAll('button')){
    const name=button.dataset.modelView;
    button.disabled=name==='synteny'&&!state.pages.synteny;
@@ -230,7 +230,6 @@ async function applyState(updated){
  picker.value=state.target;
  if(state.saved){
   $('title').textContent=state.name;
-  message('activity','Saved manuscript study');
   const params=new URLSearchParams(location.search);
   const step=view||params.get('stage');
   if(previous?.target!==state.target)savedSynteny='';
@@ -267,11 +266,6 @@ $('continue').addEventListener('click',()=>{
 });
 for(const button of $('stage2-views').querySelectorAll('button'))
  button.addEventListener('click',()=>showSavedModel(button.dataset.modelView));
-$('study-heatmap').addEventListener('click',()=>{
- const address=new URL(state.pages.score,location.href);
- address.hash='heatmap';
- show('score',address.href);
-});
 function flushReview(){
  if(state.saved||state.job||!['loci','models'].includes(view))return;
  const source=frame.contentWindow, origin=frameOrigin, id=crypto.randomUUID();
