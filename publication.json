@@ -6,7 +6,7 @@
   "genes": 29,
   "assemblies": 17,
   "default_target": "DND1",
-  "score_table_sha256": "b6437b565f5972dec611178bae42d624114d2b1f4d77daf0f1c55227dedf53db",
+  "score_table_sha256": "5527d0466f32f433d6a11b3d8200b0955cd1efd443b6fc93b43c8222867de991",
   "synteny_panels": {
     "BMP4": {
       "payload_sha256": "e0b5d8d8e638ba975f0c798a9b8daa8e952f635f45eb6193351b21c443c66d74",
@@ -187,5 +187,24 @@
     "stage2_review.txt": "bcbafe06220dd7182cd8bd1de06acf6f69d75e978b89971837ec09e615b9552e",
     "stage2_neighborhood.txt": "d17a6e9292211d29cc08812e2421a146a4b6bf30be7d1595dc666bdcf1e9f9f9",
     "stage2_cluster.txt": "803c715bc1e909993c020e8670e06758f937a76bdfb78ae1dd27525d84ff3a2c"
+  },
+  "score_snapshot": {
+    "date": "2026-12-10",
+    "code_commit": "d620c7340bfc7203f4936fa819b3a14b9976bc24",
+    "report_revision": "1273b712d98e",
+    "direction_status_counts": {
+      "full": 882,
+      "self": 57,
+      "empty": 10,
+      "partial": 18,
+      "not_applicable": 18,
+      "unavailable_reference": 1
+    },
+    "figure_sha256": {
+      "Figure_2.pdf": "57cb8a50284f485ea2a0172e35dee078c8dad7327206b9849def042f51fc8074",
+      "Figure_2.svg": "0f356e6f643c5eeec5bdaa2d450b6d39e51e5cd1617ed93d63dcc4f5887f2fdf",
+      "Figure_2_manuscript.png": "357602c4015890cb747513b25092316599f7494725b9c6299df65aed18fa8955"
+    },
+    "comparison_table_sha256": "ffd9dc1e8a56b63d3d68b32fddf23f71ea7c83ebb616294bb9a08436b19292c7"
   }
 }

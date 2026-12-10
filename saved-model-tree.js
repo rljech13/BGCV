@@ -1,3 +1,5 @@
+const savedProteinPalette = {"A":"#8bc4b4","C":"#0893fe","D":"#5fa505","E":"#dbb501","F":"#f74fa8","G":"#00d382","H":"#ff5701","I":"#9abaf3","K":"#fea527","L":"#cda5dc","M":"#f5a1b8","N":"#b5c206","P":"#10d631","Q":"#bf8527","R":"#fc9502","S":"#7e9d59","T":"#00a29c","V":"#87c0e4","W":"#fe08fb","Y":"#ff4e7a"};
+
 // Render an existing FASTA alignment with horizontal scrolling and row comparison.
 function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId) {
   const element = (tag, text) => {
@@ -23,6 +25,8 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
   const filters = element('div');
   filters.className = 'saved-alignment-controls';
   filters.append(filter, comparison);
+  const legend = element('p','GeCoS Blossom · colours identify amino acids. Underlines mark substitutions relative to the selected row.');
+  legend.className = 'muted';
   if (selected !== -1) comparison.value = selected;
   const table = element('div');
   table.className = 'saved-alignment';
@@ -37,16 +41,17 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
       const label = element('span', row.name);
       label.title = row.name;
       const code = element('code');
-      if (!reference) code.textContent = row.sequence;
-      else {
-        let start = 0;
-        for (let end = 1; end <= row.sequence.length; end++) {
-          const different = row.sequence[start] !== reference[start];
-          if (end < row.sequence.length && (row.sequence[end] !== reference[end]) === different) continue;
-          const run = row.sequence.slice(start, end);
-          code.append(different ? element('mark', run) : document.createTextNode(run));
-          start = end;
+      for (let offset = 0; offset < row.sequence.length; offset++) {
+        const residue = row.sequence[offset];
+        const colour = savedProteinPalette[residue.toUpperCase()];
+        if (!colour) {
+          code.append(document.createTextNode(residue));
+          continue;
         }
+        const differs = reference && savedProteinPalette[reference[offset]?.toUpperCase()] && residue !== reference[offset];
+        const cell = element(differs ? 'mark' : 'span', residue);
+        cell.style.cssText = `background:${colour};color:#111;${differs ? 'text-decoration:underline' : ''}`;
+        code.append(cell);
       }
       line.append(label, code);
       return line;
@@ -55,9 +60,10 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
   }
   filter.addEventListener('input', redraw);
   comparison.addEventListener('change', redraw);
-  view.append(filters, table);
+  view.append(filters, legend, table);
   redraw();
 }
+
 // Explore the reviewed alignment and tree alongside the saved coding models.
 (() => {
   const source = document.currentScript;
@@ -176,7 +182,7 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
     '.saved-alignment-controls select{max-width:100%}' +
     '.saved-alignment{max-height:55vh;overflow:auto;border:1px solid #D2DCDD}' +
     '.saved-alignment>div{display:flex;min-width:max-content;border-bottom:1px solid #D2DCDD}' +
-    '.saved-alignment span{position:sticky;left:0;flex:0 0 min(260px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}' +
+    '.saved-alignment>div>span{position:sticky;left:0;flex:0 0 min(260px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}' +
     '.saved-alignment code{padding:3px 8px;white-space:pre}' +
     '.saved-alignment mark{background:#F2E8CA;color:inherit}'
   ));
