@@ -1,7 +1,7 @@
 {
-  "release": "manuscript-demo-2026-12-10-r2",
-  "code_commit": "ad66195bcbc20fb99292ee4650722807dca629ce",
-  "previous_site_commit": "21f6d506e95d781f921a71353171bcda1a1817f8",
+  "release": "manuscript-demo-2026-12-10-r3",
+  "code_commit": "5d13ef9dcae940d9ae2f4a7ddcc82c4b07a1ae52",
+  "previous_site_commit": "cba6df4263b5f4786e6410acaa45edc2f58ef309",
   "demo_url": "https://rljech13.github.io/BGCV/",
   "genes": 29,
   "assemblies": 17,
@@ -190,8 +190,8 @@
   },
   "score_snapshot": {
     "date": "2026-12-10",
-    "code_commit": "d620c7340bfc7203f4936fa819b3a14b9976bc24",
-    "report_revision": "1273b712d98e",
+    "code_commit": "5d13ef9dcae940d9ae2f4a7ddcc82c4b07a1ae52",
+    "report_revision": "0261c3a5ed32",
     "direction_status_counts": {
       "full": 882,
       "self": 57,
