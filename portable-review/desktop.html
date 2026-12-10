@@ -54,7 +54,7 @@ const $=id=>document.getElementById(id);
 let frame=$('stage');
 const stages=['loci','models','score'];
 const modelViews={models:'',alignment:'#savedAlignment',tree:'#savedModelTree',synteny:''};
-let modelView='models', savedSynteny='';
+let modelView='models', savedSynteny='', scoreView='';
 const savedModelActions={
  models:['alignment','Next: protein alignment'],
  alignment:['tree','Next: gene tree'],
@@ -131,6 +131,7 @@ function rememberSavedView(){
  if(view==='loci')address.searchParams.delete('stage');
  else address.searchParams.set('stage',view);
  if(view==='models'&&modelView!=='models')address.searchParams.set('view',modelView);
+ else if(view==='score'&&scoreView==='heatmap')address.searchParams.set('view','heatmap');
  else address.searchParams.delete('view');
  if(address.href!==location.href)history.replaceState(null,'',address);
 }
@@ -156,6 +157,7 @@ function syncSavedFrame(){
  const matches=(route)=>route&&new URL(route,location.href).pathname===address.pathname;
  if(matches(state.pages.score)){
   const [kind,panel]=address.hash.slice(1).split('/');
+  scoreView=kind==='heatmap'?'heatmap':'';
   if(['panel','assembly','model','synteny-score'].includes(kind)&&state.targets.includes(panel)&&panel!==state.target){
    state=loadState(panel);$('target').value=panel;savedSynteny='';
   }
@@ -194,6 +196,7 @@ function show(step,address){
  frame.hidden=step==='find';
  if(address){
   const url=savedFrameAddress(address);
+  if(step==='score')scoreView=url.hash==='#heatmap'?'heatmap':'';
   frameOrigin=url.origin;
   frame.src=url.href;
  }
@@ -250,6 +253,10 @@ async function applyState(updated){
   const step=view||params.get('stage');
   if(previous?.target!==state.target)savedSynteny='';
   if(step==='models'&&state.pages.models)showSavedModel(previous?modelView:params.get('view'));
+  else if(step==='score'&&state.pages.score&&(previous?scoreView==='heatmap':params.get('view')==='heatmap')){
+   const url=new URL(state.pages.score,location.href);
+   url.hash='heatmap';show('score',url.href);
+  }
   else await navigate(stages.includes(step)&&state.pages[step] ? step : stages.find(step=>state.pages[step]));
   return;
  }

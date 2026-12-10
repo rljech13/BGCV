@@ -116,7 +116,7 @@
     '.saved-alignment-controls select{max-width:100%}' +
     '.saved-alignment{max-height:55vh;overflow:auto;border:1px solid #D2DCDD}' +
     '.saved-alignment>div{display:flex;min-width:max-content;border-bottom:1px solid #D2DCDD}' +
-    '.saved-alignment span{position:sticky;left:0;flex:0 0 min(260px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}' +
+    '.saved-alignment>div>span{position:sticky;left:0;flex:0 0 min(260px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#F3F5F5;padding:3px 8px}' +
     '.saved-alignment code{padding:3px 8px;white-space:pre}' +
     '.saved-alignment mark{background:#F2E8CA;color:inherit}'
   ));

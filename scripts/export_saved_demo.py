@@ -18,6 +18,7 @@ from zipfile import ZipFile
 # This exporter also runs directly from a source checkout.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from genecontext.article_palette import recolor_html
+from genecontext.alignment_blossom import BLOSSOM
 
 
 SCORE_DATA = re.compile(r'(<script id="stage4-data"[^>]*>)(.*?)(</script>)', re.S)
@@ -52,6 +53,11 @@ LOCI_CSS = (
 def javascript_json(value):
     return (json.dumps(value, ensure_ascii=True, separators=(",", ":"))
             .replace("<", r"\u003c").replace("&", r"\u0026"))
+
+
+def saved_alignment_script():
+    implementation = Path(__file__).with_name("saved_alignment_view.js").read_text()
+    return implementation.replace("/* BLOSSOM_PALETTE */ null", javascript_json(BLOSSOM), 1)
 
 
 def write(path, content):
@@ -183,7 +189,7 @@ def export_reviewed_trees(data, genes, site):
             entry.update(alignment=alignment_path, labels=tree.get("alignment_labels", {}))
         panels[gene].append(entry)
     write(site / "saved-model-trees.json", json.dumps(panels, indent=2) + "\n")
-    alignment_view = Path(__file__).with_name("saved_alignment_view.js").read_text()
+    alignment_view = saved_alignment_script()
     tree_view = Path(__file__).with_name("saved_model_tree.js").read_text()
     write(site / "saved-model-tree.js", alignment_view + "\n" + tree_view)
     return sum(map(len, panels.values()))

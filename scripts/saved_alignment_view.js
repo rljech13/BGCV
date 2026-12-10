@@ -1,3 +1,5 @@
+const savedProteinPalette = /* BLOSSOM_PALETTE */ null;
+
 // Render an existing FASTA alignment with horizontal scrolling and row comparison.
 function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId) {
   const element = (tag, text) => {
@@ -23,6 +25,8 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
   const filters = element('div');
   filters.className = 'saved-alignment-controls';
   filters.append(filter, comparison);
+  const legend = element('p','GeCoS Blossom · colours identify amino acids. Underlines mark substitutions relative to the selected row.');
+  legend.className = 'muted';
   if (selected !== -1) comparison.value = selected;
   const table = element('div');
   table.className = 'saved-alignment';
@@ -37,16 +41,17 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
       const label = element('span', row.name);
       label.title = row.name;
       const code = element('code');
-      if (!reference) code.textContent = row.sequence;
-      else {
-        let start = 0;
-        for (let end = 1; end <= row.sequence.length; end++) {
-          const different = row.sequence[start] !== reference[start];
-          if (end < row.sequence.length && (row.sequence[end] !== reference[end]) === different) continue;
-          const run = row.sequence.slice(start, end);
-          code.append(different ? element('mark', run) : document.createTextNode(run));
-          start = end;
+      for (let offset = 0; offset < row.sequence.length; offset++) {
+        const residue = row.sequence[offset];
+        const colour = savedProteinPalette[residue.toUpperCase()];
+        if (!colour) {
+          code.append(document.createTextNode(residue));
+          continue;
         }
+        const differs = reference && savedProteinPalette[reference[offset]?.toUpperCase()] && residue !== reference[offset];
+        const cell = element(differs ? 'mark' : 'span', residue);
+        cell.style.cssText = `background:${colour};color:#111;${differs ? 'text-decoration:underline' : ''}`;
+        code.append(cell);
       }
       line.append(label, code);
       return line;
@@ -55,6 +60,6 @@ function viewSavedProteinAlignment(view, status, fasta, labels = {}, selectedId)
   }
   filter.addEventListener('input', redraw);
   comparison.addEventListener('change', redraw);
-  view.append(filters, table);
+  view.append(filters, legend, table);
   redraw();
 }

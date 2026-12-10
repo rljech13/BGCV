@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
-from export_saved_demo import SCORE_DATA, javascript_json, write
+from export_saved_demo import SCORE_DATA, javascript_json, saved_alignment_script, write
 
 
 REFERENCES = ('chicken', 'human')
@@ -139,12 +139,18 @@ def reference_records(source, saved, site):
 
 def export_table(rows):
     fields = ['panel', 'species', 'assembly', 'group', 'model_id', 'model_label', 'source']
+    score_columns = ('reference_accession', *COMPONENTS, 'total', 'status')
+    supplemental_fields = ['model_assembly_or_source', 'model_status']
     output = io.StringIO()
     writer = csv.writer(output, delimiter='\t', lineterminator='\n')
-    writer.writerow(fields + [f'{r}_{k}' for r in REFERENCES for k in ('reference_accession', *COMPONENTS, 'total', 'status')])
+    writer.writerow(fields + [f'{r}_{k}' for r in REFERENCES for k in score_columns]
+                    + [f'{r}_{k}' for r in REFERENCES for k in ('partial', 'assessed_max')]
+                    + supplemental_fields)
     for row in rows:
-        writer.writerow([row[k] for k in fields] + [row['scores'][r].get(k) for r in REFERENCES
-                         for k in ('reference_accession', *COMPONENTS, 'total', 'status')])
+        writer.writerow([row[k] for k in fields] + [row['scores'][r].get(k) for r in REFERENCES for k in score_columns]
+                        + [value for r in REFERENCES for value in (row['scores'][r].get('partial'),
+                            row['scores'][r].get('assessed_max', 100 if row['scores'][r]['total'] is not None else None))]
+                        + [row.get(k) for k in supplemental_fields])
     return output.getvalue().encode()
 
 
@@ -205,8 +211,9 @@ def refresh_score_layout(site, output, evidence):
 
 def write_score_view(site, output, payload):
     template = Path(__file__).with_name('saved_reference_scores.html').read_text()
-    alignment_view = Path(__file__).with_name('saved_alignment_view.js').read_text()
-    score_html = template.replace('/* SAVED_ALIGNMENT_VIEW */', alignment_view, 1)
+    tree_view = Path(__file__).with_name('saved_tree_view.js').read_text()
+    score_html = template.replace('/* SAVED_ALIGNMENT_VIEW */', saved_alignment_script(), 1)
+    score_html = score_html.replace('/* SAVED_TREE_VIEW */', tree_view, 1)
     score_html = score_html.replace('/* SCORE_DATA */ null', javascript_json(payload), 1)
     write(output/'reports'/'score'/'report.html', score_html)
     index = (site/'index.html').read_text()
