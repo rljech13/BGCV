@@ -1,7 +1,7 @@
 {
-  "release": "manuscript-demo-2026-12-10",
-  "code_commit": "ff41420a8a499e74d1f555d5f8a24c022731aa95",
-  "previous_site_commit": "fb8a08f2e85c4d27a04c5132911af70b57752574",
+  "release": "manuscript-demo-2026-12-10-r2",
+  "code_commit": "ad66195bcbc20fb99292ee4650722807dca629ce",
+  "previous_site_commit": "21f6d506e95d781f921a71353171bcda1a1817f8",
   "demo_url": "https://rljech13.github.io/BGCV/",
   "genes": 29,
   "assemblies": 17,
