@@ -5,14 +5,18 @@ function viewSavedTree(figure, row, entry, base) {
     versions.source = {svg: entry.source_svg, newick: entry.source_newick};
 
   const tools = add(figure,'div',undefined,'tree-controls');
-  const control = text => add(tools,'label',text);
-  const version = add(control('Tree'),'select');
+  const control = (text, tag) => {
+    const input = add(add(tools,'label',text),tag);
+    input.setAttribute('aria-label',text);
+    return input;
+  };
+  const version = control('Tree','select');
   version.add(new Option('Saved review version','reviewed'));
   if (versions.source) version.add(new Option('Unrooted source','source'));
-  const tip = add(control('Find tip'),'select');
-  const zoom = add(control('Zoom'),'select');
+  const tip = control('Find tip','select');
+  const zoom = control('Zoom','select');
   for (const percent of [100,125,150,200]) zoom.add(new Option(percent + '%',percent));
-  const support = add(control('Branch support'),'input');
+  const support = control('Branch support','input');
   support.type = 'checkbox';
   support.checked = true;
   const frame = add(figure,'div',undefined,'tree-scroll');
