@@ -1,11 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BGCV · Stage 3 · Evidence and conservation</title>
 <style>
 :root{color-scheme:light;--ink:#253742;--muted:#66767B;--line:#D2DCDD;--accent:#7C5B85}*{box-sizing:border-box}body{margin:0;background:#F3F5F5;color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1440px;margin:36px auto;padding:0 24px}h1{font-size:30px;letter-spacing:-.7px;margin:5px 0}h2{font-size:18px;margin:0}p{margin:8px 0}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}.muted,small{color:var(--muted)}small{font-size:12px}.notice{padding:12px 16px;background:#F2E8CA;border-left:3px solid #d6a03b;border-radius:4px;margin:20px 0}.toolbar{display:flex;align-items:center;gap:14px;margin:24px 0 12px;flex-wrap:wrap}input,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px;background:white;color:var(--ink)}input{width:240px}.spacer{flex:1}.panel{background:white;border:1px solid var(--line);border-radius:9px;margin:18px 0;overflow:hidden}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:500;background:#F3F5F5;white-space:nowrap}th,td{padding:13px 14px;border-bottom:1px solid #F3F5F5;vertical-align:top}tr:last-child td{border:0}td.species{min-width:155px;font-style:italic}td.model{min-width:240px}td.basis{width:22%;min-width:190px}.ok{color:#246d58}.review{color:#996717}.conflict{color:#a54c3e}.status{font-weight:600}code{font:11px ui-monospace,monospace;overflow-wrap:anywhere}.locus{font-size:11px;color:var(--muted);white-space:nowrap}.metric{font-variant-numeric:tabular-nums}summary{cursor:pointer;color:var(--accent)}details>summary{list-style-position:outside;margin-left:15px}details p,details li{font-size:12px}details ul{padding-left:17px}details.block{padding:16px 20px}.block>summary{font-size:15px;font-weight:600}.block .content{margin-top:16px}.tree{width:100%;min-width:650px;display:block}.downloads{display:flex;gap:18px;flex-wrap:wrap}.tag{font:10px system-ui;background:#F3F5F5;border-radius:3px;padding:2px 5px;color:#66767B}.count{color:var(--muted);font-size:13px}footer{margin:28px 0;font-size:12px;color:var(--muted);max-width:1050px}#empty{padding:20px;display:none}@media(max-width:800px){main{padding:0 12px;margin-top:20px}h1{font-size:25px}}
+/* SCORE_VIEWS_CSS */
+[hidden]{display:none!important}.score-tabs{display:flex;gap:5px;margin:12px 0}.score-tabs a{padding:.32rem .75rem;border:1px solid var(--line);border-radius:6px;background:white}
+.score-tabs [aria-current]{color:white;background:var(--accent);border-color:var(--accent)}
+#modelCard{padding:16px;margin-bottom:12px}#modelCard h2{margin:0}#assemblyPick{display:flex;align-items:center;gap:.6rem;margin-bottom:10px}#assemblyPick select{max-width:min(70vw,420px)}
+#modelCard .links{display:flex;gap:.5rem 1rem;flex-wrap:wrap;margin:.5rem 0}
+.project-score-tone{background:#EDE5EF}
 </style><meta name="application-name" content="BGCV"></head><body><main>
 <div class="eyebrow">Stage 3 · Evidence report</div><h1 id="title">Candidate dossier</h1><p class="muted">Which model represents the target gene, and what supports that choice?</p><div id="notice"></div>
 <div class="toolbar"><select id="group" aria-label="Gene"></select><input id="search" type="search" placeholder="Find species or model" aria-label="Find species or model"><span class="spacer"></span><span id="counts" class="count"></span><a href="final_table.tsv" download>Table TSV ↓</a><a href="conservation_scores.tsv" download>Scores TSV ↓</a><a href="primary_targets.proteins.faa" download>Proteins ↓</a><a href="primary_targets.cds.fna" download>CDS ↓</a></div>
-<section class="panel"><div class="scroll"><table id="primary"><thead><tr><th>Organism</th><th>Selected model / locus</th><th>Conservation score</th><th>Target identity</th><th>Coding model</th><th>Tree review</th><th>Structure evidence</th><th>Basis of choice</th></tr></thead><tbody></tbody></table><div id="empty">No primary representative assigned in this view.</div></div></section>
-<section id="scoreHeatmap" class="panel" style="padding:16px"></section>
+<nav class="score-tabs" aria-label="Score views"><a id="heatmapTab" href="#heatmap">Heatmap</a><a id="cardTab" href="#gene-cards" aria-current="page">Gene cards</a></nav>
+<section id="scoreHeatmap" class="panel" style="padding:16px" hidden></section>
+<div id="geneCards">
+<label id="assemblyPick">Model <select id="modelPick" aria-label="Model"></select></label>
+<section class="panel" id="modelCard"></section>
+<details class="panel block"><summary>Scores by assembly</summary><div class="scroll"><table id="primary"><thead><tr><th>Organism</th><th>Selected model / locus</th><th>Conservation score</th><th>Target identity</th><th>Coding model</th><th>Tree review</th><th>Structure evidence</th><th>Basis of choice</th></tr></thead><tbody></tbody></table><div id="empty">No primary representative assigned in this view.</div></div></details>
+</div>
 <div id="trees"></div>
 <details class="panel block" id="exclusions" hidden><summary>Excluded models <span id="exclusionCount" class="count"></span></summary><div class="content"><p><a href="excluded_models.tsv" download>Download model exclusions · TSV</a></p><div id="excludedModels"></div></div></details>
 <details class="panel block" id="cases"><summary>Separate cases <span id="caseCount" class="count"></span></summary><div class="content scroll"><p class="muted">Additional copies and unresolved assignments retain their original identity and selection notes.</p><p><a href="special_cases.tsv" download>Cases TSV ↓</a> · <a href="special_cases.proteins.faa" download>Proteins ↓</a> · <a href="special_cases.cds.fna" download>CDS ↓</a></p><table><thead><tr><th>Organism</th><th>Model / locus</th><th>Conservation score</th><th>Target identity</th><th>Coding model</th><th>Tree review</th><th>Structure evidence</th><th>Basis of choice</th></tr></thead><tbody></tbody></table></div></details>
@@ -13,6 +24,10 @@
 <section id="automaticSynteny" class="panel" style="padding:16px" hidden></section>
 </main><script>
 const DATA=__DATA__;
+const SCORE_EVIDENCE=/* SCORE_EVIDENCE */ null;
+/* SCORE_ALIGNMENT_VIEW */
+/* SCORE_TREE_VIEW */
+/* PROJECT_CARD_VIEW */
 if (DATA.conservation?.standard_fingerprint) {
   document.querySelector('#score-method').innerHTML = 'Sequence similarity, weighted alignment occupancy, neighborhood conservation against the original query genomes, and whole-chain structural similarity each contribute up to 25 points. An exact full-sequence reference match receives 25 structural points by reference identity. The score is the sum of the available contributions. The heatmap shows one score per model. An asterisk marks an unavailable component. The assessed maximum and availability reasons are exported. <a href="conservation_scores.json">Exact score inputs and provenance</a>.';
 }
@@ -61,7 +76,8 @@ function scoreHeatmap(rows){
  const tbody=document.createElement('tbody');
  for(const gene of genes){const tr=document.createElement('tr'),name=document.createElement('th');name.textContent=models.find(r=>r.group===gene).gene;tr.append(name);
   for(const genome of genomes){const td=document.createElement('td'),r=cells.get(JSON.stringify([gene,genome]));td.style.textAlign='center';
-   const p=r?.score_profile;if(!p||p.earned==null){td.textContent='NA';td.style.background='#eee';td.title=p?(p.reason||'No measured conservation components'):'No selected primary model'}
+   const p=r?.score_profile;if(!p||p.earned==null){td.style.background='#eee';td.title=r?(p?.reason||'No measured conservation components'):'No selected primary model';
+    if(r){const link=document.createElement('a');link.href='#model_'+encodeURIComponent(r.model_id);link.textContent='NA';td.append(link)}else td.textContent='NA';}
    else{const link=document.createElement('a');link.href='#model_'+encodeURIComponent(r.model_id);link.textContent=p.label;link.style.color=p.earned>60?'white':'#3d2038';
     const t=Math.max(0,Math.min(1,p.earned/100)),start=[250,246,250],end=[89,31,79];td.style.background='rgb('+start.map((x,i)=>Math.round(x+(end[i]-x)*t)).join(',')+')';
     td.title=r.species+' · '+r.original_model+' · '+p.earned.toFixed(2)+' points; assessed maximum '+p.assessed_max;td.append(link)}tr.append(td);
@@ -115,18 +131,28 @@ function row(r){
 }
 function render(){const gid=group.value,q=document.querySelector('#search').value.toLowerCase();const rows=DATA.rows.filter(r=>(!gid||r.group===gid)&&[modelCode(r.model_id),r.species,r.original_model,r.gene,r.copy_identity].join(' ').toLowerCase().includes(q));const main=rows.filter(r=>r.classification==='primary_target'),cases=rows.filter(r=>r.classification==='special_case');document.querySelector('#primary tbody').innerHTML=main.map(row).join('');document.querySelector('#empty').style.display=main.length?'none':'block';document.querySelector('#cases tbody').innerHTML=cases.map(row).join('');document.querySelector('#cases').hidden=!cases.length;document.querySelector('#caseCount').textContent='('+cases.length+')';document.querySelector('#counts').textContent=main.length+' primary'+(cases.length?' · '+cases.length+' separate':'');
 scoreHeatmap(rows);
+if(SCORE_EVIDENCE) refreshProjectCards(rows);
 document.querySelector('#trees').innerHTML=DATA.trees.filter(t=>!gid||t.group===gid).map(t=>'<details class="panel block"><summary>'+esc(t.gene)+' gene tree <span class="count">'+(t.status==='computed'?t.leaves.filter(l=>l.included).length+' unique proteins':'not computed')+'</span></summary><div class="content">'+(t.status==='computed'?'<p class="muted">'+(t.rooting==='outgroup'?'Outgroup-rooted: '+esc(t.root_basis):'Unrooted; display orientation is arbitrary.')+' UFBoot support on branches.</p>'+(t.review_panel && location.protocol!=='file:'?'':'<div class="scroll"><img class="tree" src="'+esc(t.folder)+'/tree.svg" alt="'+esc(t.gene)+' protein gene tree"></div>'):'<p>'+esc(t.reason)+'</p>')+'<p class="muted">'+(t.competitor_references?'Named competitor references included; copy assignment still requires review.':'No additional named paralog panel supplied; this tree cannot exclude unsampled related copies.')+' Duplication/loss history not reconstructed.</p>'+reviewComments(t)+(t.review_panel?'<iframe data-tree-review title="Saved tree and outgroup review" src="TREE_REVIEW.html?embed=1&panel='+encodeURIComponent(t.review_panel)+'&group='+encodeURIComponent(t.group)+(linked?'&review_token='+encodeURIComponent(navigation.get('review_token')):'')+'" style="width:100%;height:1150px;border:0"></iframe>':'')+(t.placement?'<p><a href="'+esc(t.placement.file)+'">Automatic model placement · JSON</a></p>':'')+'<p>'+link(t.folder+'/proteins.aligned.faa','Full alignment')+' · '+(t.used_alignment?link(t.folder+'/'+t.used_alignment,'Tree input FASTA')+' · ':'')+(t.status==='computed'?link(t.folder+'/ml.treefile','Newick')+' · ':'')+'<a href="'+esc(t.folder)+'/evidence.json">Leaf aliases, mask and rooting basis</a></p></div></details>').join('');}
 group.addEventListener('change',render);document.querySelector('#search').addEventListener('input',render);render();
 const focused=DATA.rows.find(r=>r.model_id===navigation.get('model'));
 if(focused){
  group.value=focused.group;
  render();
- const selected=[...document.querySelectorAll('tr[data-model-id]')].find(row=>row.dataset.modelId===focused.model_id);
- if(selected){
-  if(focused.classification==='special_case')document.getElementById('cases').open=true;
-  selected.style.outline='2px solid #216c69';
-  requestAnimationFrame(()=>selected.scrollIntoView({block:'center'}));
+ if(SCORE_EVIDENCE) showProjectScoreView('#model_'+encodeURIComponent(focused.model_id));
+ else {
+  const selected=document.getElementById('model_'+focused.model_id);
+  if(selected){
+   if(focused.classification==='special_case')document.getElementById('cases').open=true;
+   selected.style.outline='2px solid #216c69';
+   requestAnimationFrame(()=>selected.scrollIntoView({block:'center'}));
+  }
  }
+} else if(SCORE_EVIDENCE) showProjectScoreView(location.hash);
+if(SCORE_EVIDENCE){
+ document.getElementById('modelPick').addEventListener('change',event=>{
+  location.hash='model_'+encodeURIComponent(event.target.value);
+ });
+ window.addEventListener('hashchange',()=>showProjectScoreView(location.hash));
 }
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin || event.data?.type!=='gcf-tree-review-preview' || ![...document.querySelectorAll('iframe[data-tree-review]')].some(f=>f.contentWindow===event.source))return;
@@ -135,6 +161,10 @@ window.addEventListener('message',event=>{
   r.tree_placement=v.placement;r.tree_score=null;r.tree_reviewed=v.approved;
   const tr=[...document.querySelectorAll('tr[data-model-id]')].find(t=>t.dataset.modelId===r.model_id);
   if(tr){const temp=document.createElement('tbody');temp.innerHTML=row(r);tr.querySelector('[data-column="tree-review"]').innerHTML=temp.firstElementChild.querySelector('[data-column="tree-review"]').innerHTML;}
+  if(SCORE_EVIDENCE && r.model_id===document.getElementById('modelPick').value){
+   const badge=document.querySelector('#modelCard .tree-status');
+   if(badge) setProjectTreeStatus(badge,r);
+  }
  }
 });
 </script></body></html>

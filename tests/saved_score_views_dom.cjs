@@ -5,10 +5,10 @@ const path = require('node:path');
 const {JSDOM} = require('jsdom');
 
 const template = fs.readFileSync(path.join(__dirname, '../scripts/saved_reference_scores.html'), 'utf8');
-const alignmentView = execFileSync('python3', ['-c', 'from scripts.export_saved_demo import saved_alignment_script; print(saved_alignment_script())'], {
+const alignmentView = execFileSync('python3', ['-c', 'from genecontext.report_views import score_alignment_script; print(score_alignment_script())'], {
   cwd: path.join(__dirname, '..'), encoding: 'utf8', env: {...process.env, PYTHONPATH: 'scripts'},
 });
-const treeView = fs.readFileSync(path.join(__dirname, '../scripts/saved_tree_view.js'), 'utf8');
+const treeView = fs.readFileSync(path.join(__dirname, '../genecontext/score_tree_view.js'), 'utf8');
 const score = {B: 10, A: 15, S: 20, D: 5, total: 50, status: 'scored'};
 const rows = ['assembly-a', 'assembly-b'].map((assembly, i) => ({
   panel: 'DND1', assembly, species: 'Species ' + (i + 1), model_id: 'model-' + i,

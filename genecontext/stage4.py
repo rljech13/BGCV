@@ -280,8 +280,8 @@ def run(args):
         if all(p.is_file() for p in vendor_files()):
             payload['structure_viewer']=write_viewer(root,payload)
             dump(root/'evidence.json',payload)
-    text=json.dumps(payload,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
-    (root/'report.html').write_text(Path(__file__).with_name('stage4_report.txt').read_text().replace('__DATA__',text))
+    from .report_views import view_source_hashes, write_dossier_report
+    write_dossier_report(root, payload)
     (root/'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Stage 3</title><p><a href="report.html">Open Stage 3 evidence report</a></p><p>Extract the whole folder. Opens offline in a modern browser.</p></html>')
     dump(root/'manifest.json',dict(stage='stage4_prototype',status='completed',created=now(),
         biological_approval_asserted=False,preview=bool(pending),source_manifest_sha256=sha256(source/'manifest.json'),
@@ -290,7 +290,7 @@ def run(args):
         extra_reference_panel_sha256=sha256(args.reference_panel) if args.reference_panel else None,
         structures_catalogue_sha256=sha256(args.structures) if args.structures else None,
         counts=payload['counts'],elapsed_seconds=time.perf_counter()-started,commands=runner.commands,
-        source_code_sha256={n:sha256(Path(__file__).with_name(n)) if n.endswith('.txt') else sha256(Path(importlib.import_module('genecontext.'+n[:-3]).__file__)) for n in ['stage4.py','conservation.py','synteny_projection.py','synteny_auto.py','synteny_inputs.py','synteny_score.py','species_frame.py','structure_approval.py','alphafold_db.py','af3_requests.py','stage4_phylogeny.py','tree_placement.py','stage4_structure.py','stage4_report.txt','stage4_viewer.py','stage4_viewer.txt','stage4_similarity.py','stage3_finalization.py','sequence.py','tools.py','cli.py']},
+        source_code_sha256={**view_source_hashes(), **{n:sha256(Path(__file__).with_name(n)) if n.endswith('.txt') else sha256(Path(importlib.import_module('genecontext.'+n[:-3]).__file__)) for n in ['stage4.py','conservation.py','synteny_projection.py','synteny_auto.py','synteny_inputs.py','synteny_score.py','species_frame.py','structure_approval.py','alphafold_db.py','af3_requests.py','stage4_phylogeny.py','tree_placement.py','stage4_structure.py','stage4_report.txt','stage4_viewer.py','stage4_viewer.txt','stage4_similarity.py','stage3_finalization.py','sequence.py','tools.py','cli.py']}},
         parameters=dict(tree=args.tree,bootstrap=args.bootstrap,occupancy=args.occupancy,threads=args.threads,
             seed=42,structure_plddt_threshold=70,structure_provider=getattr(args,'structure_provider',None) or 'none',
             structure_limit=getattr(args,'structure_limit',3)),limitations=payload['limitations']))

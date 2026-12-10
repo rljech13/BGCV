@@ -42,13 +42,14 @@ def publish(root, data, source, operation):
             with old.open('w', newline='') as handle:
                 writer = csv.DictWriter(handle, fieldnames=fields, delimiter='\t');writer.writeheader();writer.writerows(rows)
     dump(root/'evidence.json', data)
-    text = json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
-    (root/'report.html').write_text(Path(__file__).with_name('stage4_report.txt').read_text().replace('__DATA__',text))
+    from .report_views import view_source_hashes, write_dossier_report
+    write_dossier_report(root, data)
     (root/'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Stage 3</title><p><a href="report.html">Stage 3 evidence report</a> · <a href="TREE_REVIEW.html">Tree review</a></p><p>Run python3 START_REVIEW.py for interactive tree/outgroup review.</p>')
     old = json.loads((root/'manifest.json').read_text())
     old.update(created=now(), tree_review_operation=operation, tree_placement_method=METHOD,
                source_stage4_seal_sha256=sha256(Path(source)/'seal.json'), biological_approval_asserted=False,
-               tree_review_code_sha256={name:sha256(Path(__file__).with_name(name)) for name in ['tree_placement.py','tree_review_apply.py','tree_review.py','tree_review_service.py']})
+               tree_review_code_sha256={**view_source_hashes(), **{name:sha256(Path(__file__).with_name(name)) for name in
+                   ['tree_placement.py','tree_review_apply.py','tree_review.py','tree_review_service.py']}})
     dump(root/'manifest.json', old)
     dump(root/'seal.json', {str(p.relative_to(root)):sha256(p) for p in root.rglob('*') if p.is_file() and p.name!='seal.json' and not any(x.startswith('.') for x in p.relative_to(root).parts)})
 

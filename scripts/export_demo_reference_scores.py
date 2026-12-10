@@ -12,7 +12,8 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
-from export_saved_demo import SCORE_DATA, javascript_json, saved_alignment_script, write
+from export_saved_demo import SCORE_DATA, javascript_json, write
+from genecontext.report_views import score_alignment_script, score_tree_script, score_views_css
 
 
 REFERENCES = ('chicken', 'human')
@@ -211,9 +212,9 @@ def refresh_score_layout(site, output, evidence):
 
 def write_score_view(site, output, payload):
     template = Path(__file__).with_name('saved_reference_scores.html').read_text()
-    tree_view = Path(__file__).with_name('saved_tree_view.js').read_text()
-    score_html = template.replace('/* SAVED_ALIGNMENT_VIEW */', saved_alignment_script(), 1)
-    score_html = score_html.replace('/* SAVED_TREE_VIEW */', tree_view, 1)
+    score_html = template.replace('/* SCORE_VIEWS_CSS */', score_views_css(), 1)
+    score_html = score_html.replace('/* SAVED_ALIGNMENT_VIEW */', score_alignment_script(), 1)
+    score_html = score_html.replace('/* SAVED_TREE_VIEW */', score_tree_script(), 1)
     score_html = score_html.replace('/* SCORE_DATA */ null', javascript_json(payload), 1)
     write(output/'reports'/'score'/'report.html', score_html)
     index = (site/'index.html').read_text()

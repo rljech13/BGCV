@@ -81,6 +81,15 @@ async function main(logPath) {
       const score = Number.parseFloat(label);
       assert.ok(score >= 0 && score <= 100, `Expected a displayed BGCV score, got ${label}`);
     }
+    const card = iframe.locator('#modelCard');
+    await card.locator('.score-components').waitFor();
+    assert.equal(await card.locator('[data-component]').count(), 4);
+    await card.getByText('Protein alignment', {exact:true}).click();
+    await card.locator('.saved-alignment .selected-alignment-row').waitFor();
+    await iframe.getByRole('link', {name:'Heatmap', exact:true}).click();
+    await iframe.locator('#scoreHeatmap a').last().click();
+    await card.locator('.score-components').waitFor();
+    assert.equal(await iframe.getByRole('link', {name:'Gene cards',exact:true}).getAttribute('aria-current'),'page');
     assert.deepEqual(stages, ['discover', 'models', 'report']);
     assert.deepEqual(downloads, [], 'The browser must not download the intermediate decisions');
     assert.equal(extraTabs.length, 0, 'The workflow must stay in the original tab');

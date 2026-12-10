@@ -27,4 +27,4 @@ bgcv = "genecontext.cli:main"
 packages = ["bgcv", "genecontext"]
 
 [tool.setuptools.package-data]
-genecontext = ["*.txt", "*.tsv", "*.html", "*.js", "vendor/*.js", "vendor/*.txt", "vendor/*.json", "vendor/review/*.txt", "vendor/review/build.json", "vendor/review/review-*", "vendor/legacy_review/*"]
+genecontext = ["*.css", "*.txt", "*.tsv", "*.html", "*.js", "vendor/*.js", "vendor/*.txt", "vendor/*.json", "vendor/review/*.txt", "vendor/review/build.json", "vendor/review/review-*", "vendor/legacy_review/*"]

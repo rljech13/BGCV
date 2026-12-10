@@ -110,10 +110,12 @@ the saved decisions and reports. Use **Scores TSV ↓** to export the result.
 For the whole study, use **Current primary model scores · TSV** in
 `work/my-study/project-report.html`.
 
-Expand **Four components** to see the contributions from sequence, alignment,
-synteny and structure. Each can contribute up to 25 points. An asterisk
-marks a score with unavailable components. **Assessed maximum** shows how
-many points were available from the measured components.
+Use **Heatmap** for the overview and select a cell to open its **Gene card**.
+The card shows the four contributions (up to 25 points each) and the assessed
+maximum. Open **Protein alignment** for the GeCoS Blossom view. A saved tree
+has its review status, zoom, tip search and downloads. If exact structure
+coordinates are available, the card shows a backbone preview and opens the
+interactive viewer. An asterisk in the heatmap marks a partial score.
 
 <details>
 <summary>See the search, review and score screens</summary>
@@ -126,7 +128,7 @@ many points were available from the measured components.
 
 ![Stage 2 final model roles after reviewing synteny](docs/images/bgcv-stage-2-synteny.jpg)
 
-![Stage 3 dossier with conservation scores, the component breakdown and Scores TSV](docs/images/bgcv-stage-3.jpg)
+![Stage 3 PTGS2 gene card with component scores and the protein alignment](docs/images/bgcv-stage-3.jpg)
 
 </details>
 
@@ -171,21 +173,21 @@ one tab.
 3. **Stage 3 · Evidence and scoring.** Select **Gallus gallus** under **Assembly**.
    The DND1 card shows the reviewed model XM_040647049.2 and its score of
    **48.17 / 100** against the human reference. The two reference rows show
-   the components separately, and the assembly table reports the rounded
-   totals used in Figure 2. Open **Gene tree · final review** for the reviewed
-   tree and **Download score table** for the full TSV.
+   the components separately. Open **Protein alignment**, **Gene tree · final
+   review** or **Protein structure** to inspect the saved evidence. **Downloads**
+   contains the score TSV and Figure 2 PDF.
 
 Use **Heatmap** and **Gene cards** to switch views without leaving Stage 3.
-Open the [study heatmap](https://rljech13.github.io/BGCV/reports/score/report.html#heatmap)
+Open the [study heatmap](https://rljech13.github.io/BGCV/?target=DND1&stage=score&view=heatmap)
 to compare all genes and assemblies. Select a gene name to open its card or a
 cell to open the score components for that assembly.
 
 The demo is a read-only snapshot of the paper's analysis, including any missing
 measurements. [How the score and its components are interpreted](docs/CONSERVATION_SCORE.md)
 
-For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-10-r2/BGCV-manuscript-demo.zip),
+For offline use, [download the demo ZIP](https://github.com/rljech13/BGCV/releases/download/manuscript-demo-2026-12-10-r3/BGCV-manuscript-demo.zip),
 extract it and run `python3 open-demo.py` from the extracted folder. The
-[manuscript release](https://github.com/rljech13/BGCV/releases/tag/manuscript-demo-2026-12-10-r2)
+[manuscript release](https://github.com/rljech13/BGCV/releases/tag/manuscript-demo-2026-12-10-r3)
 records the code and web snapshot used to package the demo.
 
 <details>

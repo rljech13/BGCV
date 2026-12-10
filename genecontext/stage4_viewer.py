@@ -25,6 +25,32 @@ def label_for(data,sid):
     return sid,'Reference'
 
 
+def backbone_preview(path, atoms, confidence):
+    """Project the saved C-alpha coordinates onto their widest coordinate plane."""
+    points = [tuple(float(atom['line'][start:start+8]) for start in (30,38,46)) for atom in atoms]
+    lower = [min(axis) for axis in zip(*points)]
+    ranges = [max(axis)-low for axis,low in zip(zip(*points),lower)]
+    x,y,depth = sorted(range(3),key=ranges.__getitem__,reverse=True)
+    scale = min(320/max(ranges[x],1),200/max(ranges[y],1))
+    projection = [(180+(p[x]-lower[x]-ranges[x]/2)*scale,120-(p[y]-lower[y]-ranges[y]/2)*scale) for p in points]
+
+    def color(atom):
+        if not confidence:
+            return '#60868b'
+        plddt = atom['confidence']
+        return '#0053d6' if plddt>=90 else '#65cbf3' if plddt>=70 else '#ffdb13' if plddt>=50 else '#ff7d45'
+
+    lines = []
+    for i in sorted(range(1,len(points)),key=lambda i:(points[i][depth]+points[i-1][depth])/2):
+        a,b = projection[i-1],projection[i]
+        lines.append(f'<path d="M{a[0]:.2f},{a[1]:.2f} L{b[0]:.2f},{b[1]:.2f}" stroke="{color(atoms[i])}"/>')
+    if len(points)==1:
+        lines.append(f'<circle cx="180" cy="120" r="2" fill="{color(atoms[0])}"/>')
+    path.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240">'
+                    '<title>Protein C-alpha backbone</title><g fill="none" stroke-width="2" stroke-linecap="round">'
+                    +''.join(lines)+'</g></svg>',encoding='utf-8')
+
+
 def write_viewer(root,data):
     root=Path(root); files=vendor_files()
     if not all(p.is_file() for p in files):raise ValueError('Missing pinned local 3Dmol bundle; install the viewer assets first')
@@ -34,6 +60,7 @@ def write_viewer(root,data):
         if name != '3Dmol-source.json' and sha256(path)!=vendor['sha256'].get(name):
             raise ValueError('3Dmol asset hash mismatch: '+name)
     (root/'vendor').mkdir(exist_ok=True)
+    (root/'structures').mkdir(exist_ok=True)
     for path in files:shutil.copyfile(path,root/'vendor'/path.name)
     entries=[];by_hash={};aliases={}
     # Prefer native selected models as representatives over identical query aliases.
@@ -46,13 +73,15 @@ def write_viewer(root,data):
         if hashlib.sha256(''.join(a['aa'] for a in atoms).encode()).hexdigest()!=key:raise ValueError('Viewer sequence differs: '+sid)
         entry=by_hash.get(key)
         if not entry:
+            preview = Path('structures')/(key+'.backbone.svg')
+            backbone_preview(root/preview,atoms,s.get('confidence_kind')=='pLDDT')
             entry=dict(id=sid,label=label,kind=kind,source=s['source'],accession=s.get('accession',''),
                 file=str(path.relative_to(root)),pdb=path.read_text(),length=s['full_length'],
                 coordinate_scope=s.get('coordinate_scope','CA_trace'),
-                confidence=s.get('confidence_kind','not_available'),aliases=[])
+                confidence=s.get('confidence_kind','not_available'),preview=preview.as_posix(),aliases=[])
             entries.append(entry);by_hash[key]=entry
         entry['aliases'].append(dict(id=sid,label=label,kind=kind))
-        aliases[sid]=entry['id'];s['viewer_file']='structure_viewer.html'
+        aliases[sid]=entry['id'];s['viewer_file']='structure_viewer.html';s['preview_file']=entry['preview']
     payload=dict(entries=entries,aliases=aliases,library=dict(name='3Dmol.js',version=vendor['version']),
         comparisons=data.get('structure_similarity',[]),
         defaults={r['model_id']:r['structure_match']['reference_id'] for r in data['rows'] if r.get('structure_match')},
@@ -103,13 +132,13 @@ def attach(args):
         geometry=build_similarity(root,data,args.usalign)
     data['structure_viewer']=write_viewer(root,data)
     dump(root/'evidence.json',data)
-    text=json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c').replace('&','\\u0026')
-    (root/'report.html').write_text(Path(__file__).with_name('stage4_report.txt').read_text().replace('__DATA__',text))
+    from .report_views import view_source_hashes, write_dossier_report
+    write_dossier_report(root, data)
     shutil.copyfile(source/'manifest.json',root/'source.stage4.manifest.json')
     dump(root/'manifest.json',dict(stage='stage4_viewer_presentation',status='completed',created=now(),
         source_manifest_sha256=sha256(source/'manifest.json'),source_seal_sha256=sha256(source/'seal.json'),
         structures_catalogue_sha256=sha256(args.structures) if args.structures else None,
-        source_code_sha256={n:sha256(Path(__file__).with_name(n)) for n in ['stage4_viewer.py','stage4_viewer.txt','stage4_report.txt','stage4_similarity.py']},
+        source_code_sha256={**view_source_hashes(), **{n:sha256(Path(__file__).with_name(n)) for n in ['stage4_viewer.py','stage4_viewer.txt','stage4_report.txt','stage4_similarity.py']}},
         viewer=data['structure_viewer'],elapsed_seconds=time.perf_counter()-started,
         scientific_recalculation=bool(geometry),structural_geometry=geometry,tree_or_sequence_recalculation=False,inherited_structure_similarity=bool(data.get('structure_similarity') and not geometry),biological_approval_asserted=False,preview=data['preview']))
     dump(root/'seal.json',{str(p.relative_to(root)):sha256(p) for p in root.rglob('*') if p.is_file() and p.name!='seal.json'})

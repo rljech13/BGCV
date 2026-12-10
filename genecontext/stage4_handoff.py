@@ -413,12 +413,12 @@ def run(args):
         if all(p.is_file() for p in vendor_files()):
             payload['structure_viewer']=write_viewer(root,payload)
     dump(root/'evidence.json',payload)
-    text=json.dumps(payload,ensure_ascii=True,separators=(',',':')).replace('<',chr(92)+'u003c').replace('&',chr(92)+'u0026')
-    (root/'report.html').write_text(Path(__file__).with_name('stage4_report.txt').read_text().replace('__DATA__',text).replace('Evidence JSON</a> ·', 'Evidence JSON</a> · <a href="synteny.review.json">Reviewed synteny</a> ·'))
+    from .report_views import view_source_hashes, write_dossier_report
+    write_dossier_report(root, payload)
     (root/'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Stage 3</title><p><a href="report.html">Open Stage 3 evidence report</a></p></html>')
     dump(root/'manifest.json',dict(stage='stage4_prototype',status='completed',created=now(),
         source_review_id=data['source_review_id'],alignment_review_id=data['alignment_review_id'],
-        source_code_sha256={n:sha256(Path(__file__).with_name(n)) for n in ('stage4_handoff.py','conservation.py','synteny_projection.py','synteny_auto.py','synteny_inputs.py','synteny_score.py','species_frame.py','tree_placement.py','stage4_report.txt','stage4_structure.py','stage4_similarity.py','stage4_viewer.py','tree_views.py')},
+        source_code_sha256={**view_source_hashes(), **{n:sha256(Path(__file__).with_name(n)) for n in ('stage4_handoff.py','conservation.py','synteny_projection.py','synteny_auto.py','synteny_inputs.py','synteny_score.py','species_frame.py','tree_placement.py','stage4_report.txt','stage4_structure.py','stage4_similarity.py','stage4_viewer.py','tree_views.py')}},
         biological_approval_asserted=False,source_handoff_sha256=sha256(args.handoff),counts=counts,commands=runner.commands))
     dump(root/'seal.json',{str(p.relative_to(root)):sha256(p) for p in root.rglob('*') if p.is_file()})
     print(json.dumps(dict(report=str(root/'report.html'),counts=counts)))
