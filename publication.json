@@ -1,12 +1,12 @@
 {
-  "release": "manuscript-demo-2026-12-10-r3",
+  "release": "manuscript-demo-2026-12-11",
   "code_commit": "5d13ef9dcae940d9ae2f4a7ddcc82c4b07a1ae52",
-  "previous_site_commit": "cba6df4263b5f4786e6410acaa45edc2f58ef309",
+  "previous_site_commit": "35c15a8f7d290e71c2fb5820a06da12743b12582",
   "demo_url": "https://rljech13.github.io/BGCV/",
   "genes": 29,
   "assemblies": 17,
   "default_target": "DND1",
-  "score_table_sha256": "5527d0466f32f433d6a11b3d8200b0955cd1efd443b6fc93b43c8222867de991",
+  "score_table_sha256": "15b21918a18f35a6cd127b7d181d9edc7ea43b1f7afe51733397b405819bfe65",
   "synteny_panels": {
     "BMP4": {
       "payload_sha256": "e0b5d8d8e638ba975f0c798a9b8daa8e952f635f45eb6193351b21c443c66d74",
@@ -206,5 +206,24 @@
       "Figure_2_manuscript.png": "357602c4015890cb747513b25092316599f7494725b9c6299df65aed18fa8955"
     },
     "comparison_table_sha256": "ffd9dc1e8a56b63d3d68b32fddf23f71ea7c83ebb616294bb9a08436b19292c7"
+  },
+  "figure_revision": "2026-12-11",
+  "figure2_sha256": "0da42e6a9b3fa58708d747cd2c0d56c0f13b64e91f77abbacb355b31948c30a9",
+  "directed_comparisons": {
+    "full": 900,
+    "self": 57,
+    "empty": 10,
+    "not_applicable": 18,
+    "unavailable_reference": 1,
+    "partial": 0
+  },
+  "full_scores_by_reference": {
+    "chicken": 457,
+    "human": 443
+  },
+  "nanos3_study_data": "reports/score/nanos3.html",
+  "nanos3_data_sha256": {
+    "nanos3_peafowl_alignment.tsv": "0337d4751a714e2a5d77caec59bb7407bae4638b39a7c6fbda5e7a5febaa076f",
+    "nanos3_scores_by_reference.tsv": "98b23e0597580f21813103e2a39516c4c606ba056362860b2364948884f2c63a"
   }
 }

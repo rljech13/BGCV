@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANOS3 study data · BGCV</title>
+<style>
+:root {font-family:system-ui,sans-serif;color:#253742;background:#f5f7f7}
+body {margin:0} main {max-width:1080px;margin:auto;padding:1.25rem}
+nav {display:flex;flex-wrap:wrap;gap:.9rem} a {color:#674670}
+h1 {font-size:1.65rem} h2 {font-size:1.2rem} h3 {font-size:1rem}
+section {margin:1.2rem 0;padding:1rem 1.2rem;background:#fff;border:1px solid #d2dcdd;border-radius:8px}
+.table-scroll {overflow:auto} table {width:100%;border-collapse:collapse}
+th,td {border-bottom:1px solid #dde7e3;vertical-align:top;padding:.45rem .65rem;text-align:left;white-space:pre-line}
+thead th {background:#eaf0ee;font-weight:650} tbody th {font-weight:550}
+.number {text-align:right;font-variant-numeric:tabular-nums}
+#chicken thead th {background:#f1e5ed} #human thead th {background:#f2e8ca}
+:focus-visible {outline:2px solid #674670;outline-offset:2px}
+@media(max-width:620px) {main {padding:.7rem} section {padding:.7rem} th,td {padding:.35rem .45rem}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Study navigation">
+<a href="report.html#panel/NANOS3">NANOS3 gene cards</a>
+<a href="report.html#heatmap">Figure 2 heatmap</a>
+</nav>
+<h1><i>NANOS3</i> study data</h1>
+<section id="peafowl" aria-labelledby="alignment-title">
+<h2 id="alignment-title">Peafowl–chicken protein alignment</h2>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Peafowl candidate</th><th scope="col">Chicken reference</th><th scope="col">Aligned spans</th><th scope="col">BLASTP identity</th></tr></thead><tbody>
+<tr><th scope="row">GCA_965225075.1 (984 aa)</th><td>XP_046760719.1 (475 aa)</td><td>Peafowl 26–352 (33.2%)
+Chicken 159–469 (65.5%)</td><td>196/345 (56.8%)
+E = 6.59 × 10⁻⁸²</td></tr>
+</tbody></table></div>
+<p>Coordinates refer to amino-acid positions. The peafowl translation start and complete mature transcript remain unverified.</p>
+<p><a href="nanos3_peafowl_alignment.tsv" download>Download alignment summary (TSV)</a></p>
+</section>
+<section id="scores" aria-labelledby="scores-title">
+<h2 id="scores-title">Reference-specific scores</h2>
+<p>These 34 comparisons across 17 species include 30 complete scores, two omitted self-comparisons and two unresolved comparisons for Japanese quail. B, A, S and D denote sequence similarity, alignment coverage, synteny and structural similarity. Complete totals are out of 100. The TSV provides full precision, accessions and model identifiers.</p>
+<h3>Relative to chicken · XP_046760719.1</h3>
+<div id="chicken"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Species</th><th scope="col">Scored assembly or source</th><th scope="col">B</th><th scope="col">A</th><th scope="col">S</th><th scope="col">D</th><th scope="col">Total</th><th scope="col">Assessment</th></tr></thead><tbody>
+<tr><th scope="row">Anas platyrhynchos</th><td>GCA_037218355.1</td><td class="number">2.47</td><td class="number">8.24</td><td class="number">0.65</td><td class="number">1.23</td><td class="number">12.59</td><td>Complete</td></tr>
+<tr><th scope="row">Coturnix japonica</th><td>GCF_054131305.1</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td>Unresolved</td></tr>
+<tr><th scope="row">Dromaius novaehollandiae</th><td>GCF_036370855.1</td><td class="number">2.47</td><td class="number">10.75</td><td class="number">2.85</td><td class="number">0.65</td><td class="number">16.73</td><td>Complete</td></tr>
+<tr><th scope="row">Gallus gallus</th><td>GCF_016699485.2</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">R</td><td>Self omitted</td></tr>
+<tr><th scope="row">Meleagris gallopavo</th><td>local_CLR_contig_74775</td><td class="number">1.37</td><td class="number">4.81</td><td class="number">0.00</td><td class="number">0.35</td><td class="number">6.53</td><td>Complete</td></tr>
+<tr><th scope="row">Pavo cristatus</th><td>GCA_965225075.1</td><td class="number">2.67</td><td class="number">4.22</td><td class="number">2.61</td><td class="number">0.34</td><td class="number">9.83</td><td>Complete</td></tr>
+<tr><th scope="row">Taeniopygia guttata</th><td>GCF_048771995.1</td><td class="number">2.24</td><td class="number">7.07</td><td class="number">2.84</td><td class="number">1.34</td><td class="number">13.49</td><td>Complete</td></tr>
+<tr><th scope="row">Alligator mississippiensis</th><td>GCF_030867095.1</td><td class="number">2.26</td><td class="number">11.59</td><td class="number">2.65</td><td class="number">0.68</td><td class="number">17.19</td><td>Complete</td></tr>
+<tr><th scope="row">Anolis carolinensis</th><td>GCF_035594765.1</td><td class="number">2.21</td><td class="number">11.54</td><td class="number">0.00</td><td class="number">0.61</td><td class="number">14.36</td><td>Complete</td></tr>
+<tr><th scope="row">Chelonia mydas</th><td>GCF_015237465.2</td><td class="number">2.32</td><td class="number">10.45</td><td class="number">2.98</td><td class="number">0.66</td><td class="number">16.41</td><td>Complete</td></tr>
+<tr><th scope="row">Homo sapiens</th><td>GCF_000001405.40</td><td class="number">3.53</td><td class="number">13.43</td><td class="number">2.84</td><td class="number">0.61</td><td class="number">20.41</td><td>Complete</td></tr>
+<tr><th scope="row">Monodelphis domestica</th><td>GCF_027887165.2</td><td class="number">2.42</td><td class="number">11.92</td><td class="number">3.04</td><td class="number">0.69</td><td class="number">18.06</td><td>Complete</td></tr>
+<tr><th scope="row">Ambystoma mexicanum</th><td>GCF_040938575.1</td><td class="number">2.21</td><td class="number">12.98</td><td class="number">0.00</td><td class="number">0.57</td><td class="number">15.76</td><td>Complete</td></tr>
+<tr><th scope="row">Danio rerio</th><td>GCF_052040795.2</td><td class="number">1.89</td><td class="number">12.43</td><td class="number">1.14</td><td class="number">0.86</td><td class="number">16.33</td><td>Complete</td></tr>
+<tr><th scope="row">Lepisosteus oculatus</th><td>GCF_040954835.1</td><td class="number">1.53</td><td class="number">12.19</td><td class="number">1.56</td><td class="number">0.62</td><td class="number">15.90</td><td>Complete</td></tr>
+<tr><th scope="row">Protopterus annectens</th><td>GCF_019279795.1</td><td class="number">2.47</td><td class="number">13.06</td><td class="number">0.00</td><td class="number">0.75</td><td class="number">16.28</td><td>Complete</td></tr>
+<tr><th scope="row">Scyliorhinus canicula</th><td>GCF_902713615.2</td><td class="number">1.89</td><td class="number">12.59</td><td class="number">0.00</td><td class="number">0.72</td><td class="number">15.21</td><td>Complete</td></tr>
+</tbody></table></div></div>
+<h3>Relative to human · NP_001092092.1</h3>
+<div id="human"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Species</th><th scope="col">Scored assembly or source</th><th scope="col">B</th><th scope="col">A</th><th scope="col">S</th><th scope="col">D</th><th scope="col">Total</th><th scope="col">Assessment</th></tr></thead><tbody>
+<tr><th scope="row">Anas platyrhynchos</th><td>GCA_037218355.1</td><td class="number">2.42</td><td class="number">8.24</td><td class="number">3.78</td><td class="number">0.74</td><td class="number">15.19</td><td>Complete</td></tr>
+<tr><th scope="row">Coturnix japonica</th><td>GCF_054131305.1</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td>Unresolved</td></tr>
+<tr><th scope="row">Dromaius novaehollandiae</th><td>GCF_036370855.1</td><td class="number">6.25</td><td class="number">10.75</td><td class="number">6.83</td><td class="number">3.37</td><td class="number">27.20</td><td>Complete</td></tr>
+<tr><th scope="row">Gallus gallus</th><td>GCF_016699485.2</td><td class="number">2.53</td><td class="number">7.78</td><td class="number">2.83</td><td class="number">0.61</td><td class="number">13.75</td><td>Complete</td></tr>
+<tr><th scope="row">Meleagris gallopavo</th><td>local_CLR_contig_74775</td><td class="number">1.17</td><td class="number">4.81</td><td class="number">0.00</td><td class="number">0.13</td><td class="number">6.11</td><td>Complete</td></tr>
+<tr><th scope="row">Pavo cristatus</th><td>GCA_965225075.1</td><td class="number">1.17</td><td class="number">4.22</td><td class="number">3.01</td><td class="number">0.16</td><td class="number">8.56</td><td>Complete</td></tr>
+<tr><th scope="row">Taeniopygia guttata</th><td>GCF_048771995.1</td><td class="number">2.29</td><td class="number">7.07</td><td class="number">7.04</td><td class="number">0.73</td><td class="number">17.13</td><td>Complete</td></tr>
+<tr><th scope="row">Alligator mississippiensis</th><td>GCF_030867095.1</td><td class="number">9.19</td><td class="number">11.59</td><td class="number">10.02</td><td class="number">3.98</td><td class="number">34.78</td><td>Complete</td></tr>
+<tr><th scope="row">Anolis carolinensis</th><td>GCF_035594765.1</td><td class="number">7.33</td><td class="number">11.54</td><td class="number">8.62</td><td class="number">4.20</td><td class="number">31.70</td><td>Complete</td></tr>
+<tr><th scope="row">Chelonia mydas</th><td>GCF_015237465.2</td><td class="number">8.98</td><td class="number">10.45</td><td class="number">14.50</td><td class="number">4.43</td><td class="number">38.37</td><td>Complete</td></tr>
+<tr><th scope="row">Homo sapiens</th><td>GCF_000001405.40</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">—</td><td class="number">R</td><td>Self omitted</td></tr>
+<tr><th scope="row">Monodelphis domestica</th><td>GCF_027887165.2</td><td class="number">8.33</td><td class="number">11.92</td><td class="number">17.54</td><td class="number">3.51</td><td class="number">41.30</td><td>Complete</td></tr>
+<tr><th scope="row">Ambystoma mexicanum</th><td>GCF_040938575.1</td><td class="number">9.51</td><td class="number">12.98</td><td class="number">0.00</td><td class="number">3.72</td><td class="number">26.21</td><td>Complete</td></tr>
+<tr><th scope="row">Danio rerio</th><td>GCF_052040795.2</td><td class="number">7.81</td><td class="number">12.43</td><td class="number">1.62</td><td class="number">4.44</td><td class="number">26.31</td><td>Complete</td></tr>
+<tr><th scope="row">Lepisosteus oculatus</th><td>GCF_040954835.1</td><td class="number">5.41</td><td class="number">12.19</td><td class="number">2.70</td><td class="number">2.92</td><td class="number">23.22</td><td>Complete</td></tr>
+<tr><th scope="row">Protopterus annectens</th><td>GCF_019279795.1</td><td class="number">9.12</td><td class="number">13.06</td><td class="number">0.00</td><td class="number">4.24</td><td class="number">26.42</td><td>Complete</td></tr>
+<tr><th scope="row">Scyliorhinus canicula</th><td>GCF_902713615.2</td><td class="number">6.22</td><td class="number">12.59</td><td class="number">0.00</td><td class="number">3.66</td><td class="number">22.47</td><td>Complete</td></tr>
+</tbody></table></div></div>
+<p>R marks an omitted self-comparison. A dash marks an unreported value. The mallard–chicken synteny score includes 0.65 points for the manually reviewed DCAF15 match.</p>
+<p><a href="nanos3_scores_by_reference.tsv" download>Download all NANOS3 comparisons (TSV)</a></p>
+</section>
+</main>
+</body>
+</html>

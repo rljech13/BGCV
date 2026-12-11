@@ -1,0 +1,4 @@
+Peafowl candidate	Chicken reference	Aligned spans	BLASTP identity
+GCA_965225075.1 (984 aa)	XP_046760719.1 (475 aa)	"Peafowl 26–352 (33.2%)
+Chicken 159–469 (65.5%)"	"196/345 (56.8%)
+E = 6.59 × 10⁻⁸²"
