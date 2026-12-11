@@ -186,3 +186,29 @@ controls: `--synteny-cache`, `--synteny-offline`, and either `--synteny-frame` o
 none` explicitly disables S. `synteny-auto --models selected_models.tsv --genomes
 genomes.tsv --out new_folder` performs the same calculation without rebuilding
 Stage 3. See `docs/SYNTENY_SCORE.md` for input columns and interpretation.
+
+### Shared score heatmap
+
+```sh
+bgcv heatmap --input results/stage3/evidence.json --out results/heatmap
+```
+
+The same renderer is included automatically in generated Stage 3 dossiers and
+`project report`. It writes preloaded offline HTML, SVG, TSV, normalized JSON,
+a source/input manifest and checksums. It never starts sequence, synteny, tree
+or structure calculations. `--lang ru` changes labels only.
+
+Species/assemblies are columns; gene groups and their retained copies are rows.
+Every model remains a separate cell, including separate cases. Copy slots are
+stable display positions, not inferred orthology. The total colour scale is
+always 0–100, including partial totals; components use their fixed 0–25 budgets.
+NA and no selected model have distinct displays. Component switching changes
+only the view. The cell's tooltip and card retain missing-component reasons.
+
+Adapters for existing score grids may supply `schema: bgcv_score_heatmap_input_v1`
+with an `entries` array: `row_id`, `row_label`, `column_id`, `column_label`,
+`model_id`, `model_label`, `role`, `value`, `components` (B/A/S/D points or null),
+`missing`, `reasons`, `reference`, `assessed_max` and `href`. Optional `rows` and
+`columns` are ordered ID/label pairs. `value` is the existing total, not a
+normalized or recalculated score. Duplicate model identities in the same cell,
+nonfinite/out-of-budget values and unsafe links are rejected.

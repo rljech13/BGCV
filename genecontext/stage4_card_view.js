@@ -31,7 +31,7 @@ function addProjectComponents(box, row) {
   if (profile?.earned == null) {
     add(header,'strong','NA','total');
   } else {
-    add(header,'strong',Number(profile.earned).toFixed(2) + '/' + profile.assessed_max,'total');
+    add(header,'strong',Number(profile.earned).toFixed(2) + '/100','total');
   }
   const list = add(section,'dl',undefined,'score-components');
   const labels = {blast:'Sequence (B)', alignment:'Alignment (A)', synteny:'Synteny (S)', structure:'Structure (D)'};
@@ -156,7 +156,7 @@ function renderProjectCard(row) {
   box.insertAdjacentHTML('beforeend',editLinks(row));
 }
 function showProjectScoreView(hash) {
-  const matrix = hash === '#heatmap';
+  const matrix = !hash || hash === '#heatmap';
   document.getElementById('scoreHeatmap').hidden = !matrix;
   document.getElementById('geneCards').hidden = matrix;
   document.getElementById(matrix?'heatmapTab':'cardTab').setAttribute('aria-current','page');

@@ -197,6 +197,10 @@ def parser():
     directed.add_argument('--frame', required=True)
     directed.add_argument('--evidence', required=True)
     directed.add_argument('--out', required=True)
+    heatmap=commands.add_parser('heatmap',help='Export the shared offline heatmap from existing score evidence')
+    heatmap.add_argument('--input',required=True,help='Stage 3 evidence.json or bgcv_score_heatmap_input_v1 JSON')
+    heatmap.add_argument('--out',required=True,help='New output directory; no scores are recalculated')
+    heatmap.add_argument('--lang',choices=['en','ru'],default='en')
     def automatic_synteny_options(command):
         command.add_argument('--genomes',help='Matching dataset TSV (GFF/GTF and full proteome/CDS/genome); projects supply this automatically')
         command.add_argument('--synteny-mode',choices=['auto','none'],help='Default: auto; none explicitly disables this component')
@@ -560,6 +564,12 @@ def main(argv=None):
             return 2
     if args.command=='evidence-report':
         args.command='stage4'
+    if args.command=='heatmap':
+        from .score_heatmap import run as heatmap
+        try:return heatmap(args)
+        except (OSError,ValueError,KeyError,TypeError) as error:
+            print('ERROR: '+str(error),file=sys.stderr)
+            return 2
     if args.command=='synteny-auto':
         try:
             if not args.genomes:raise ValueError('synteny-auto requires --genomes')

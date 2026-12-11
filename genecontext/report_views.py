@@ -4,11 +4,13 @@ from pathlib import Path
 
 from .alignment_blossom import BLOSSOM
 from .sequence import sha256
+from . import score_heatmap
 
 
 ASSETS = Path(__file__).parent
 VIEW_FILES = ('report_views.py','score_views.css','score_alignment_view.js','score_tree_view.js',
-              'stage4_card_view.js','stage4_report.txt','alignment_blossom.py')
+              'stage4_card_view.js','stage4_report.txt','alignment_blossom.py',
+              'score_heatmap.py','score_heatmap.css','score_heatmap.js')
 
 
 def script_json(value):
@@ -24,7 +26,13 @@ def score_tree_script():
 
 
 def score_views_css():
-    return (ASSETS/'score_views.css').read_text()
+    return (ASSETS/'score_views.css').read_text()+'\n'+score_heatmap.css()
+
+
+def dossier_heatmap(rows):
+    entries=[score_heatmap.model_entry(row) for row in rows
+             if row.get('classification') in ('primary_target','special_case')]
+    return score_heatmap.matrix(entries)
 
 
 def view_source_hashes():
@@ -48,6 +56,11 @@ def write_dossier_report(root, payload):
                   for sid,label in zip(leaf.get('sequence_ids',()),leaf.get('labels',()))}
         present[tree['group']] = dict(paths, labels=labels)
     html = (ASSETS/'stage4_report.txt').read_text().replace('/* SCORE_VIEWS_CSS */',score_views_css(),1)
+    heatmap=dossier_heatmap(payload['rows'])
+    (root/'conservation_heatmap.svg').write_text(score_heatmap.svg(heatmap),encoding='utf-8')
+    (root/'conservation_heatmap.tsv').write_text(score_heatmap.tsv(heatmap),encoding='utf-8')
+    html = html.replace('<!-- SCORE_HEATMAP_HTML -->',score_heatmap.render(heatmap,element_id='dossier-heatmap',svg_href='conservation_heatmap.svg',tsv_href='conservation_heatmap.tsv'),1)
+    html = html.replace('/* SCORE_HEATMAP_VIEW */',score_heatmap.javascript(),1)
     html = html.replace('/* SCORE_ALIGNMENT_VIEW */',score_alignment_script(),1)
     html = html.replace('/* SCORE_TREE_VIEW */',score_tree_script(),1)
     html = html.replace('/* PROJECT_CARD_VIEW */',(ASSETS/'stage4_card_view.js').read_text(),1)

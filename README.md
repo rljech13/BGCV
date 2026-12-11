@@ -115,7 +115,14 @@ The card shows the four contributions (up to 25 points each) and the assessed
 maximum. Open **Protein alignment** for the GeCoS Blossom view. A saved tree
 has its review status, zoom, tip search and downloads. If exact structure
 coordinates are available, the card shows a backbone preview and opens the
-interactive viewer. An asterisk in the heatmap marks a partial score.
+interactive viewer. Generated dossiers and the project overview use one shared
+heatmap: genes/copies by assembly, a fixed 0–100 colour scale, explicit missing
+components, and a link from every cell to its model card. Additional copies and
+separate cases are retained in separate display rows. The matrix is included in
+the initial HTML and exports to SVG and TSV without a network connection.
+
+To export the same heatmap from existing Stage 3 evidence without recalculating
+scores, run `bgcv heatmap --input results/evidence.json --out results/heatmap`.
 
 <details>
 <summary>See the search, review and score screens</summary>

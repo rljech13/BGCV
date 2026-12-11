@@ -10,9 +10,9 @@
 </style><meta name="application-name" content="BGCV"></head><body><main>
 <div class="eyebrow">Stage 3 · Evidence report</div><h1 id="title">Candidate dossier</h1><p class="muted">Which model represents the target gene, and what supports that choice?</p><div id="notice"></div>
 <div class="toolbar"><select id="group" aria-label="Gene"></select><input id="search" type="search" placeholder="Find species or model" aria-label="Find species or model"><span class="spacer"></span><span id="counts" class="count"></span><a href="final_table.tsv" download>Table TSV ↓</a><a href="conservation_scores.tsv" download>Scores TSV ↓</a><a href="primary_targets.proteins.faa" download>Proteins ↓</a><a href="primary_targets.cds.fna" download>CDS ↓</a></div>
-<nav class="score-tabs" aria-label="Score views"><a id="heatmapTab" href="#heatmap">Heatmap</a><a id="cardTab" href="#gene-cards" aria-current="page">Gene cards</a></nav>
-<section id="scoreHeatmap" class="panel" style="padding:16px" hidden></section>
-<div id="geneCards">
+<nav class="score-tabs" aria-label="Score views"><a id="heatmapTab" href="#heatmap" aria-current="page">Heatmap</a><a id="cardTab" href="#gene-cards">Gene cards</a></nav>
+<div id="scoreHeatmap"><!-- SCORE_HEATMAP_HTML --></div>
+<div id="geneCards" hidden>
 <label id="assemblyPick">Model <select id="modelPick" aria-label="Model"></select></label>
 <section class="panel" id="modelCard"></section>
 <details class="panel block"><summary>Scores by assembly</summary><div class="scroll"><table id="primary"><thead><tr><th>Organism</th><th>Selected model / locus</th><th>Conservation score</th><th>Target identity</th><th>Coding model</th><th>Tree review</th><th>Structure evidence</th><th>Basis of choice</th></tr></thead><tbody></tbody></table><div id="empty">No primary representative assigned in this view.</div></div></details>
@@ -25,6 +25,7 @@
 </main><script>
 const DATA=__DATA__;
 const SCORE_EVIDENCE=/* SCORE_EVIDENCE */ null;
+/* SCORE_HEATMAP_VIEW */
 /* SCORE_ALIGNMENT_VIEW */
 /* SCORE_TREE_VIEW */
 /* PROJECT_CARD_VIEW */
@@ -66,23 +67,8 @@ function scoreCard(r){
  }).join('')+'<p><small>Fixed reference: '+esc(p.reference?.id||'unavailable or ambiguous')+'.</small></p></details>';
 }
 function scoreHeatmap(rows){
- const box=document.getElementById('scoreHeatmap');if(!box)return;
- const models=rows.filter(r=>r.classification==='primary_target'),genes=[...new Set(models.map(r=>r.group))],genomes=[...new Set(models.map(r=>r.genome_id))];
- box.replaceChildren();const heading=document.createElement('h2');heading.textContent='Conservation overview';box.append(heading);
- const note=document.createElement('p');note.textContent='Component points on a fixed 0–100 scale. * marks unavailable evidence. Open a model card for the component scores and assessed maximum.';box.append(note);
- const cells=new Map(models.map(r=>[JSON.stringify([r.group,r.genome_id]),r]));
- const table=document.createElement('table'),thead=document.createElement('thead'),head=document.createElement('tr');head.append(document.createElement('th'));
- for(const id of genomes){const th=document.createElement('th');th.textContent=models.find(r=>r.genome_id===id).species;head.append(th)}thead.append(head);table.append(thead);
- const tbody=document.createElement('tbody');
- for(const gene of genes){const tr=document.createElement('tr'),name=document.createElement('th');name.textContent=models.find(r=>r.group===gene).gene;tr.append(name);
-  for(const genome of genomes){const td=document.createElement('td'),r=cells.get(JSON.stringify([gene,genome]));td.style.textAlign='center';
-   const p=r?.score_profile;if(!p||p.earned==null){td.style.background='#eee';td.title=r?(p?.reason||'No measured conservation components'):'No selected primary model';
-    if(r){const link=document.createElement('a');link.href='#model_'+encodeURIComponent(r.model_id);link.textContent='NA';td.append(link)}else td.textContent='NA';}
-   else{const link=document.createElement('a');link.href='#model_'+encodeURIComponent(r.model_id);link.textContent=p.label;link.style.color=p.earned>60?'white':'#3d2038';
-    const t=Math.max(0,Math.min(1,p.earned/100)),start=[250,246,250],end=[89,31,79];td.style.background='rgb('+start.map((x,i)=>Math.round(x+(end[i]-x)*t)).join(',')+')';
-    td.title=r.species+' · '+r.original_model+' · '+p.earned.toFixed(2)+' points; assessed maximum '+p.assessed_max;td.append(link)}tr.append(td);
-  }tbody.append(tr);
- }table.append(tbody);const scroll=document.createElement('div');scroll.className='scroll';scroll.append(table);box.append(scroll);
+ const root=document.getElementById('dossier-heatmap');if(!root||!window.BGCVHeatmap)return;
+ const ids=new Set(rows.map(r=>JSON.stringify([r.group,r.genome_id,r.model_id])));BGCVHeatmap.filter(root,e=>ids.has(JSON.stringify([e.row_id,e.column_id,e.model_id])));
 }
 
 const modelCode=id=>/^M[0-9a-f]{24}$/i.test(id||'')?'M'+id.slice(1,9).toUpperCase():'';

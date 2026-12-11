@@ -1,6 +1,15 @@
 /* A display-only score fixture checks the actual report template and tree messages. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{JSDOM,VirtualConsole}=require('jsdom');
 const template=fs.readFileSync(path.join(__dirname,'../genecontext/stage4_report.txt'),'utf8');
+const {execFileSync}=require('node:child_process');
+const heatmapJS=fs.readFileSync(path.join(__dirname,'../genecontext/score_heatmap.js'),'utf8');
+function reportFixture(data){
+ const html=execFileSync('python3',['-c',`import json,sys
+from genecontext.report_views import dossier_heatmap
+from genecontext.score_heatmap import render
+print(render(dossier_heatmap(json.load(sys.stdin)['rows']),element_id='dossier-heatmap'))`],{cwd:path.join(__dirname,'..'),input:JSON.stringify(data),encoding:'utf8'});
+ return template.replace('<!-- SCORE_HEATMAP_HTML -->',html).replace('/* SCORE_HEATMAP_VIEW */',heatmapJS).replace('__DATA__',JSON.stringify(data));
+}
 function model(id,label,partial){
  const component=p=>({measurements:{identity:.8,coverage_model:.5,coverage_reference:1,residues_in_shared_columns:4,model_residues:4,shared_columns:4,peers:['b','c'],tm_model:1,tm_reference:1},points:p,reason:p==null?'Structure not available':'',status:p==null?'unavailable':'assessed'});
  return {model_id:id,group:'generic',gene:'Arbitrary gene',species:label,genome_id:label,classification:'primary_target',original_model:id,source:'software fixture',contig:'chr',start:0,end:12,strand:'+',protein_aa:4,protein_sha256:'a'.repeat(64),protein_file:'protein.faa',cds_file:'cds.fna',identity_assessment:'Reviewed candidate',model_assessment:'Coding consistent',model_notes:'software fixture',decision_origin:'reviewed',synteny_status:'reviewed',facts:[],limitations:[],tree_score:999,tree_reviewed:false,
@@ -11,11 +20,11 @@ const partial=model('a','Species one',true),complete=model('b','Species two',fal
 partial.synteny_score={S:null,status:'disabled',reason:'Automatic synteny explicitly disabled'};
 complete.score_profile.components.structure.measurements.source='reference_sequence_identity';
 const data={rows:[partial,complete],trees:[{group:'generic',gene:'Arbitrary gene',status:'not_computed',reason:'No inference in UI fixture',leaves:[]}],counts:{},preview:false};
-const dom=new JSDOM(template.replace('__DATA__',JSON.stringify(data)),{runScripts:'dangerously',pretendToBeVisual:true,url:'http://127.0.0.1/report.html',virtualConsole:vc});
+const dom=new JSDOM(reportFixture(data),{runScripts:'dangerously',pretendToBeVisual:true,url:'http://127.0.0.1/report.html',virtualConsole:vc});
 const doc=dom.window.document;
 assert.equal(doc.querySelectorAll('#scoreHeatmap td a').length,2);
-assert.deepEqual([...doc.querySelectorAll('#scoreHeatmap td a')].map(e=>e.textContent),['35.0*','100.0']);
-assert(doc.querySelector('#scoreHeatmap').textContent.includes('fixed 0–100'));
+assert.deepEqual([...doc.querySelectorAll('#scoreHeatmap [data-heatmap-value]')].map(e=>e.textContent),['35.0','100.0']);
+assert(doc.querySelector('#scoreHeatmap').textContent.includes('Fixed scale 0–100'));
 assert(doc.querySelector('#primary tbody tr').textContent.includes('Assessed maximum 50'));
 assert(doc.querySelector('#primary tbody tr').textContent.includes('Structure not available'));
 assert(!doc.querySelector('main').textContent.includes('999'));
@@ -38,7 +47,7 @@ standardized.score_profile.version = '2';
 standardized.score_structure_source = 'reference_sequence_identity';
 standardized.score_profile.components.alignment = {points:18.5};
 const standardizedData = {...data, rows:[standardized], conservation:{standard_fingerprint:'example'}};
-const standardizedDom = new JSDOM(template.replace('__DATA__', JSON.stringify(standardizedData)),
+const standardizedDom = new JSDOM(reportFixture(standardizedData),
     {runScripts:'dangerously', pretendToBeVisual:true, url:'http://127.0.0.1/report.html', virtualConsole:vc});
 const standardizedDocument = standardizedDom.window.document;
 assert(standardizedDocument.querySelector('#score-method').textContent.includes('original query genomes'));
