@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile, mkdtemp
 from urllib.parse import quote
 
 from .project_run import status_rows
+from . import score_heatmap
 
 
 def conservation_matrix(project, statuses, state):
@@ -33,7 +34,7 @@ def conservation_matrix(project, statuses, state):
                 verify_scores(root, ref, standard_file=standard, evidence_file=saved)
                 evidence=json.loads((root/'evidence.json').read_text())
                 for row in evidence['rows']:
-                    if row['classification']!='primary_target':continue
+                    if row['classification'] not in ('primary_target','special_case'):continue
                     groups.setdefault(row['group'],[]).append(row)
                     all_rows.append(dict(target=tid,**{k:v for k,v in row.items() if not isinstance(v,(list,dict))}))
                 reason='No selected primary model'
@@ -41,40 +42,36 @@ def conservation_matrix(project, statuses, state):
                 reason=str(error)
         if groups:
             for group,models in groups.items():
-                panels.append((target['gene']+(' / '+group if len(groups)>1 else ''),models,Path(current['output'])/'report.html',reason))
-        else:panels.append((target['gene'],[],None,reason))
+                panels.append((json.dumps([tid,group]),target['gene']+(' / '+group if len(groups)>1 else ''),models,Path(current['output'])/'report.html',reason))
+        else:panels.append((json.dumps([tid,'']),target['gene'],[],None,reason))
     known={g['genome_id'] for g in genomes}
     for row in all_rows:
         if row['genome_id'] not in known:
             genomes.append(dict(genome_id=row['genome_id'],species=row['species']));known.add(row['genome_id'])
     matrix_records=[]
-    heading='<h2>Conservation overview</h2><p>Scores are on a fixed 0–100 scale. * marks an unavailable component. Open a model report for components and assessed maximum. Gene-tree review is separate.</p>'
-    header='<tr><th>Gene / group</th>'+''.join('<th>'+escape(g.get('species') or g['genome_id'])+'</th>'for g in genomes)+'</tr>'
-    body=[]
-    for name,models,report,reason in panels:
-        lookup={r['genome_id']:r for r in models};cells=[]
+    heading='<p>Every retained copy is shown separately on a fixed 0–100 scale. Open its card for components and missing-evidence reasons. Gene-tree review is separate.</p>'
+    entries=[]
+    for row_id,name,models,report,reason in panels:
+        lookup={g['genome_id']:[r for r in models if r['genome_id']==g['genome_id']] for g in genomes}
         for genome in genomes:
-            r=lookup.get(genome['genome_id']);p=r.get('score_profile') if r else None
-            matrix_records.append(dict(gene=name,genome_id=genome['genome_id'],species=genome.get('species') or genome['genome_id'],model_id=r['model_id'] if r else '',score_label=p['label'] if p else 'NA',score=p['earned'] if p else None,assessed_max=p.get('assessed_max') if p else None,status=p['status'] if p else 'unavailable',reason=p.get('reason','') if p else reason,
-                scoring_method=p.get('method','') if p else '',
-                scoring_standard=r.get('score_standard_fingerprint','') if r else ''))
-            if not p or p['earned'] is None:
-                cells.append('<td title="'+escape(reason if not p else p.get('reason') or 'No measured conservation components',quote=True)+'">NA</td>');continue
-            t=p['earned']/100;rgb=[round(a+(b-a)*t)for a,b in zip([250,246,250],[89,31,79])]
-            color='white'if p['earned']>60 else '#3d2038'
-            url=report_url(project, report)+'#model_'+quote(r['model_id'])
-            title=(f"{r['original_model']}. BGCV {p['earned']:.2f} points on the 0–100 scale. "
-                   f"Assessed maximum {p.get('assessed_max', 100)}")
-            if p.get('standard'):
-                title += f". Standard {p['standard']} {p['version']}"
-            cells.append('<td style="text-align:center;background:rgb('+','.join(map(str,rgb))+')"><a style="color:'+color+'" href="'+escape(url,quote=True)+'" title="'+escape(title,quote=True)+'">'+escape(p['label'])+'</a></td>')
-        body.append('<tr><th>'+escape(name)+'</th>'+''.join(cells)+'</tr>')
+            for r in lookup[genome['genome_id']] or [None]:
+                p=r.get('score_profile') if r else None
+                matrix_records.append(dict(gene=name,genome_id=genome['genome_id'],species=genome.get('species') or genome['genome_id'],model_id=r['model_id'] if r else '',score_label=p['label'] if p else 'NA',score=p['earned'] if p else None,assessed_max=p.get('assessed_max') if p else None,status=p['status'] if p else 'unavailable',reason=p.get('reason','') if p else reason,
+                    scoring_method=p.get('method','') if p else '',
+                    scoring_standard=r.get('score_standard_fingerprint','') if r else ''))
+                if r:entries.append(score_heatmap.model_entry(r,row_id=row_id,row_label=name,
+                    column_label=genome.get('species') or genome['genome_id'],
+                    href=report_url(project,report)+'#model_'+quote(r['model_id'],safe='')))
+    matrix=score_heatmap.matrix(entries,rows=[(rid,label) for rid,label,*_ in panels],
+        columns=[(g['genome_id'],g.get('species') or g['genome_id']) for g in genomes],title='Conservation overview')
     fields=list(dict.fromkeys(k for r in all_rows for k in r))or ['target','model_id','score_earned_100','score_assessed_max']
     cell_fields = list(matrix_records[0]) if matrix_records else ['gene','genome_id','score_label']
-    return dict(html='<div class="scroll"><table><thead>'+header+'</thead><tbody>'+''.join(body)+'</tbody></table></div>',
+    return dict(html=score_heatmap.render(matrix,element_id='study-score-heatmap'),
                 heading=heading, has_completed_report=has_completed_report, tables={
                     'project-conservation.tsv': tsv_bytes(all_rows, fields),
-                    'project-conservation-cells.tsv': tsv_bytes(matrix_records, cell_fields)})
+                    'project-conservation-cells.tsv': tsv_bytes(matrix_records, cell_fields),
+                    'project-conservation.svg':score_heatmap.svg(matrix).encode(),
+                    'project-heatmap.tsv':score_heatmap.tsv(matrix).encode()})
 
 
 def tsv_bytes(rows, fields):
@@ -152,8 +149,9 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     primary = quote(Path(exports['project-conservation.tsv']).relative_to(project.root).as_posix())
     cells = quote(Path(exports['project-conservation-cells.tsv']).relative_to(project.root).as_posix())
     if matrix['has_completed_report']:
-        scores = (matrix['heading']+f'<p><a href="{primary}" download>Current primary model scores · TSV</a>'
-                  f' · <a href="{cells}" download>All heatmap cells · TSV</a></p>'+matrix['html'])
+        svg=quote(Path(exports['project-conservation.svg']).relative_to(project.root).as_posix())
+        scores = (matrix['heading']+f'<p><a href="{primary}" download>Selected model scores · TSV</a>'
+                  f' · <a href="{cells}" download>All heatmap cells · TSV</a> · <a href="{svg}" download>Heatmap SVG</a></p>'+matrix['html'])
     else:
         scores = ('<h2>Conservation overview</h2><p>Scores appear here after Stage 3.</p>'
                   '<details><summary>Score table templates</summary>'
@@ -162,6 +160,7 @@ __SCORES__<p>Refresh this overview with __REFRESH__.</p></html>'''
     html = (html.replace('__NAME__', escape(project.data['name'])).replace('__ROWS__', ''.join(body))
             .replace('__SCORES__', scores)
             .replace('__REFRESH__', command(project, 'report')))
+    html=html.replace('</style>',score_heatmap.css()+'</style>',1).replace('</html>','<script>'+score_heatmap.javascript()+'</script></html>',1)
     with NamedTemporaryFile(mode='w', encoding='utf-8', dir=project.root, delete=False) as handle:
         temporary = Path(handle.name)
         try:
