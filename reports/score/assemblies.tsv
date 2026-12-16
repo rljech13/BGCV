@@ -1,0 +1,25 @@
+scope	species	id	accession	version	name	assembly_url	fasta	fasta_url	fasta_sha256	annotation	annotation_release	annotation_sha256	assembly_report_sha256	source
+Study assembly	Anas platyrhynchos	GCF_047663525.1	GCF_047663525.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_047663525.1/								Saved score table
+Study assembly	Coturnix japonica	GCF_054131305.1	GCF_054131305.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_054131305.1/								Saved score table
+Study assembly	Dromaius novaehollandiae	GCF_036370855.1	GCF_036370855.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_036370855.1/								Saved score table
+Study assembly	Gallus gallus	GCF_016699485.2	GCF_016699485.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_016699485.2/								Saved score table
+Study assembly	Meleagris gallopavo	GCF_905368555.1	GCF_905368555.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_905368555.1/								Saved score table
+Study assembly	Pavo cristatus	GCA_045791835.1	GCA_045791835.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_045791835.1/								Saved score table
+Study assembly	Taeniopygia guttata	GCF_048771995.1	GCF_048771995.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_048771995.1/								Saved score table
+Study assembly	Alligator mississippiensis	GCF_030867095.1	GCF_030867095.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_030867095.1/								Saved score table
+Study assembly	Anolis carolinensis	GCF_035594765.1	GCF_035594765.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_035594765.1/	GCF_035594765.1_rAnoCar3.1.pri_genomic.fna.gz	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/035/594/765/GCF_035594765.1_rAnoCar3.1.pri/GCF_035594765.1_rAnoCar3.1.pri_genomic.fna.gz	bb5e22f5db64681fd6a05499e859526fb82f8c789b5a40d7bf88e8351b7d300b					Verified manuscript genome inputs
+Study assembly	Chelonia mydas	GCF_015237465.2	GCF_015237465.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_015237465.2/								Saved score table
+Study assembly	Homo sapiens	GCF_000001405.40	GCF_000001405.40	40		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/								Saved score table
+Study assembly	Monodelphis domestica	GCF_027887165.2	GCF_027887165.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_027887165.2/								Saved score table
+Study assembly	Ambystoma mexicanum	GCF_040938575.1	GCF_040938575.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_040938575.1/								Saved score table
+Study assembly	Danio rerio	GCF_052040795.2	GCF_052040795.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_052040795.2/								Saved score table
+Study assembly	Lepisosteus oculatus	GCF_040954835.1	GCF_040954835.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_040954835.1/								Saved score table
+Study assembly	Protopterus annectens	GCF_019279795.1	GCF_019279795.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_019279795.1/	GCF_019279795.1_PAN1.0_genomic.fna.gz	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/019/279/795/GCF_019279795.1_PAN1.0/GCF_019279795.1_PAN1.0_genomic.fna.gz	33e5ee37b8d64b643e9fcbf86f1285496be9c4c34f9dcf30e503b51fdbf15d27					Verified manuscript genome inputs
+Study assembly	Scyliorhinus canicula	GCF_902713615.2	GCF_902713615.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_902713615.2/	GCF_902713615.2_sScyCan1.2_genomic.fna.gz	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/902/713/615/GCF_902713615.2_sScyCan1.2/GCF_902713615.2_sScyCan1.2_genomic.fna.gz	aaf369aaa21a3579077084a359f3145e5f8f9cd5c32b6f09a6249dd31ccd0c46					Verified manuscript genome inputs
+Alternate model source	Monodelphis domestica	GCA_027917375.1	GCA_027917375.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_027917375.1/								Saved score table
+Alternate model source	Anas platyrhynchos	GCA_037218355.1	GCA_037218355.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_037218355.1/								Saved score table
+Alternate model source	Meleagris gallopavo	local_CLR_contig_74775												Saved score table
+Alternate model source	Pavo cristatus	GCA_965225075.1	GCA_965225075.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_965225075.1/								Saved score table
+Alternate model source	Anas platyrhynchos	GCA_990024064.1	GCA_990024064.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_990024064.1/								Saved candidate table
+Alternate model source	Anas platyrhynchos	GCA_053542945.1	GCA_053542945.1	1		https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_053542945.1/								Saved candidate table
+Alternate model source	Coturnix japonica	GCF_001577835.2	GCF_001577835.2	2		https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001577835.2/								Saved candidate table

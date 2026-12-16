@@ -31,6 +31,9 @@ th,td{padding:.55rem .65rem;border-bottom:1px solid #D2DCDD;text-align:left} the
 .assembly{display:block;font-size:.8rem;color:#66767B}.pill{display:inline-block;border-radius:5px;background:#F3F5F5;padding:.05rem .4rem;font-size:.81rem}
 summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;font-weight:600;margin-bottom:.35rem}
 .score-s{font-weight:700}.links{margin-top:.8rem}
+.assembly-inputs{display:grid;grid-template-columns:minmax(10rem,max-content) minmax(0,1fr);gap:.35rem .9rem}
+.assembly-inputs dt{font-weight:600;color:#66767B}.assembly-inputs dd{margin:0;overflow-wrap:anywhere}
+.assembly-inputs code{font-size:.83em}
 .reference-score{border:1px solid #D2DCDD;border-radius:8px;overflow:hidden;margin:.75rem 0}
 .reference-score header{display:flex;justify-content:space-between;gap:.4rem 1rem;align-items:center;flex-wrap:wrap;padding:.55rem .75rem}
 .reference-score h3{margin:0;font-size:.98rem}.reference-score .total{font-size:1.16rem;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -86,11 +89,11 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <body>
 <header class="score-toolbar">
 <nav class="view-switch" aria-label="Score views">
-<a id="heatmap-link" href="#heatmap">Heatmap</a><a id="gene-link" href="#panel/DND1">Gene cards</a>
+<a id="heatmap-link" href="#heatmap">Heatmap</a><a id="gene-link" href="#panel/DND1">Gene cards</a><a id="assembly-link" href="#assemblies">Assemblies</a>
 </nav>
 <div class="score-utilities">
 <a id="project-link" href="../../index.html" target="_top" hidden>Back to study</a>
-<details id="score-downloads"><summary>Downloads</summary><div class="score-file-list"><a href="scores.tsv" download>Score table (TSV)</a><a href="nanos3.html">NANOS3 study data</a><a href="Figure_2.pdf" download>Figure 2 (PDF)</a><a href="figure2_comparison_coverage.tsv" download>Coverage table (TSV)</a></div></details>
+<details id="score-downloads"><summary>Downloads</summary><div class="score-file-list"><a href="scores.tsv" download>Score table (TSV)</a><a href="nanos3.html">NANOS3 study data</a><a href="Figure_2.pdf" download>Figure 2 (PDF)</a><a href="figure2_comparison_coverage.tsv" download>Coverage table (TSV)</a><a href="assemblies.tsv" download>Assembly versions (TSV)</a><a href="https://drive.google.com/file/d/13UxBSgdzT71UCQPqCQInHXk8HHG0jc1U/view" target="_blank" rel="noopener">Manuscript source data (ZIP)</a></div></details>
 </div>
 </header>
 <main>
@@ -123,7 +126,14 @@ summary{cursor:pointer;font-weight:600;margin:.6rem 0} caption{text-align:left;f
 <p><a href="figure2_nanos3_alternate_assemblies.tsv" download>Download alternate-assembly scores</a></p>
 <p><a href="nanos3.html">NANOS3 study data</a></p>
 </section>
+<section class="box" id="assembly-provenance" aria-labelledby="assembly-title" hidden>
+<h2 id="assembly-title">Assembly versions and input files</h2>
+<p>Study assemblies identify the heatmap columns. An alternate model source identifies the assembly or local sequence used for a particular coding model. Open an NCBI assembly record to find its genome and available annotation.</p>
+<p><a href="assemblies.tsv" download>Download assembly versions (TSV)</a> · <a href="https://drive.google.com/file/d/13UxBSgdzT71UCQPqCQInHXk8HHG0jc1U/view" target="_blank" rel="noopener">Manuscript source data (ZIP)</a></p>
+<div class="scroll"><table><thead><tr><th scope="col">Use</th><th scope="col">Species</th><th scope="col">Assembly accession</th><th scope="col">Dataset or source ID</th><th scope="col">Provenance</th></tr></thead><tbody id="assembly-rows"></tbody></table></div>
+</section>
 </main>
+<script src="assembly-provenance.js"></script>
 <script>
 'use strict';
 const savedProteinPalette = {"A":"#8bc4b4","C":"#0893fe","D":"#5fa505","E":"#dbb501","F":"#f74fa8","G":"#00d382","H":"#ff5701","I":"#9abaf3","K":"#fea527","L":"#cda5dc","M":"#f5a1b8","N":"#b5c206","P":"#10d631","Q":"#bf8527","R":"#fc9502","S":"#7e9d59","T":"#00a29c","V":"#87c0e4","W":"#fe08fb","Y":"#ff4e7a"};
@@ -589,6 +599,7 @@ function renderCard(row, showSynteny) {
   for (const [ref,title] of Object.entries(refs)) addReferenceScore(card,row,ref,title);
   if (showSynteny) add(card,'p','Synteny scores use supported neighboring-gene pairs. Open Stage 2 synteny to explore the prepared loci.');
   for (const [ref,title] of Object.entries(refs)) matchDetails(card,title,row.scores[ref],showSynteny);
+  BGCVAssemblies.addModelInputs(card,row);
   const evidence = add(card,'div',undefined,'card-evidence');
   addAlignment(evidence,row);
   addReviewedTree(evidence,row);
@@ -601,9 +612,10 @@ function renderCard(row, showSynteny) {
 }
 function render() {
   const [view,panelArg,id] = state();
+  const showAssemblies = view==='assemblies';
   const showMatrix = !view || view==='heatmap';
   const alternates = document.getElementById('alternate-nanos3');
-  alternates.hidden = !data.alternate_nanos3?.length || !(showMatrix || panelArg === 'NANOS3');
+  alternates.hidden = showAssemblies || !data.alternate_nanos3?.length || !(showMatrix || panelArg === 'NANOS3');
   const alternateBody = alternates.querySelector('tbody');
   if (!alternates.hidden && !alternateBody.childElementCount) {
     const models = new Map();
@@ -624,13 +636,19 @@ function render() {
       add(tr,'td',model.included_on_figure === 'yes' ? 'Yes' : 'No');
     }
   }
-  document.querySelector('main').classList.toggle('heatmap-view',showMatrix);
+  document.querySelector('main').classList.toggle('heatmap-view',showMatrix || showAssemblies);
   document.getElementById('overview').hidden = !showMatrix;
-  document.getElementById('gene-view').hidden = showMatrix;
+  document.getElementById('gene-view').hidden = showMatrix || showAssemblies;
+  document.getElementById('assembly-provenance').hidden = !showAssemblies;
   const heatmapLink = document.getElementById('heatmap-link');
   const geneLink = document.getElementById('gene-link');
-  (showMatrix ? geneLink : heatmapLink).removeAttribute('aria-current');
-  (showMatrix ? heatmapLink : geneLink).setAttribute('aria-current','page');
+  const assemblyLink = document.getElementById('assembly-link');
+  for (const tab of [heatmapLink,geneLink,assemblyLink]) tab.removeAttribute('aria-current');
+  (showAssemblies ? assemblyLink : showMatrix ? heatmapLink : geneLink).setAttribute('aria-current','page');
+  if (showAssemblies) {
+    BGCVAssemblies.renderIndex();
+    return;
+  }
   if (!showMatrix && panels.includes(panelArg)) {
     lastPanel = panelArg;
     lastCard = location.hash;
